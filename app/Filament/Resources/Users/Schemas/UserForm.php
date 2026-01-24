@@ -35,9 +35,9 @@ class UserForm
                 Toggle::make('is_active')
                     ->disabled(
                         fn($record) =>
-                        Auth::id() === $record->id
+                        Auth::id() === $record?->id
                             || ! Auth::user()?->can('Update:User')
-                            || $record->is_super_admin
+                            || $record?->is_super_admin
                     )
                     ->default(true),
 
