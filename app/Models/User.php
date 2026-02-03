@@ -68,4 +68,10 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->roles?->pluck('name')->join(', ') ?? '-';
     }
+
+    // Relations
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
+    }
 }

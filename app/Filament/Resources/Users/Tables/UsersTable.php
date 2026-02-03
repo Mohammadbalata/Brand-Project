@@ -18,26 +18,45 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('id')->sortable(),
-                TextColumn::make('name')->searchable(),
-                TextColumn::make('email')->searchable(),
+                TextColumn::make('id')
+                    ->label(__('app.id')) // New translation key
+                    ->sortable(),
+
+                TextColumn::make('name')
+                    ->label(__('app.name'))
+                    ->searchable(),
+
+                TextColumn::make('email')
+                    ->label(__('app.email'))
+                    ->searchable(),
+
                 TextColumn::make('role_string')
-                    ->label('Roles')
+                    ->label(__('app.roles'))
                     ->getStateUsing(fn($record) => $record->roles?->pluck('name')->join(', ')),
+
                 ToggleColumn::make('is_active')
-                    ->disabled(fn(User $record) =>
-                    Auth::id() === $record->id
-                        || ! Auth::user()?->can('Update:User')
-                        || $record->is_super_admin),
-                TextColumn::make('created_at')->date(),
+                    ->label(__('app.is_active'))
+                    ->disabled(
+                        fn(User $record) =>
+                        Auth::id() === $record->id
+                            || ! Auth::user()?->can('Update:User')
+                            || $record->is_super_admin
+                    ),
+
+                TextColumn::make('created_at')
+                    ->label(__('app.created_at')) // New translation key
+                    ->date(),
             ])
             ->filters([
                 SelectFilter::make('is_active')
+                    ->label(__('app.is_active'))
                     ->options([
-                        1 => 'Active',
-                        0 => 'Inactive',
+                        1 => __('app.active'),   // New translation key
+                        0 => __('app.inactive'), // New translation key
                     ]),
+
                 SelectFilter::make('roles')
+                    ->label(__('app.roles'))
                     ->relationship('roles', 'name')
                     ->multiple(),
             ])

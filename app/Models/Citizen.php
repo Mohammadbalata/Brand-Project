@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CitizenStatus;
+use App\Enums\CitizenVerificationStatus;
+use App\Enums\GenderStatus;
+use App\Enums\MaritalStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable; // Needed for Sanctum login
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+
+class Citizen extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable;
+
+    protected $table = 'citizens';
+    protected $appends = ['avatar_url'];
+
+
+    /**
+     * The attributes that are mass assignable.
+     */
+    protected $fillable = [
+        'national_id',
+        'full_name',
+        'avatar',
+        'phone_number',
+        'email',
+        'whatsapp_number',
+        'password',
+        'mother_name',
+        'family_members_number',
+        'place_of_birth',
+        'country',
+        'date_of_birth',
+        'gender',
+        'marital_status',
+        'status',
+        'verification_status',
+        'current_location',
+    ];
+
+    /**
+     * The attributes that should be hidden for arrays.
+     */
+    protected $hidden = [
+        'password',
+        'reset_token',
+        'reset_token_expiry',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     */
+    protected $casts = [
+        'current_location' => 'array',
+        'date_of_birth' => 'date',
+        'marital_status' => MaritalStatus::class,
+        'status' => CitizenStatus::class,
+        'gender' => GenderStatus::class,
+        'verification_status' => CitizenVerificationStatus::class,
+    ];
+
+
+
+    /**
+     * Automatically hash password when setting it.
+     */
+    public function setPasswordAttribute($value)
+    {
+        if ($value) {
+            $this->attributes['password'] = Hash::make($value);
+        }
+    }
+
+    public function getAvatarUrlAttribute()
+    {
+        if (!$this->avatar) {
+            return null;
+        }
+
+        return Storage::url($this->avatar);
+    }
+
+    /**
+     * Relations
+     */
+    public function damageReports()
+    {
+        return $this->hasMany(DamageReport::class, 'citizen_id');
+    }
+
+    /**
+     * Get the civil registry record for this citizen
+     */
+    public function civilRegistry()
+    {
+        return $this->belongsTo(CivilRegistry::class, 'national_id', 'national_id');
+    }
+}

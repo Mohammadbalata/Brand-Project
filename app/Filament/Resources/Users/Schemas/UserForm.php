@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
@@ -14,34 +15,42 @@ class UserForm
     {
         return $schema->columns(1)
             ->components([
-
                 TextInput::make('name')
-                    ->placeholder('Full Name')
+                    ->label(__('app.name'))
                     ->required(),
 
                 TextInput::make('email')
                     ->email()
+                    ->label(__('app.email'))
                     ->required()
                     ->unique(ignoreRecord: true),
 
                 TextInput::make('password')
                     ->password()
-                    ->required(fn($context) => $context === 'create') // required on create
+                    ->label(__('app.password'))
+                    ->required(fn($context) => $context === 'create')
                     ->dehydrateStateUsing(fn($state) => $state ? bcrypt($state) : null)
-                    ->label('Password')
-                    ->hint(fn($context) => $context === 'edit' ? 'Leave empty to keep current password' : null)
+                    ->hint(fn($context) => $context === 'edit' ? __('app.password_edit_hint') : null)
                     ->nullable(fn($context) => $context === 'edit'),
 
                 Toggle::make('is_active')
+                    ->label(__('app.is_active'))
                     ->disabled(
-                        fn($record) =>
-                        Auth::id() === $record?->id
-                            || ! Auth::user()?->can('Update:User')
-                            || $record?->is_super_admin
+                        fn($record) => Auth::id() === $record?->id ||
+                            ! Auth::user()?->can('Update:User') ||
+                            $record?->is_super_admin
                     )
                     ->default(true),
 
+                Select::make('neighborhood_id')
+                    ->label(__('app.neighborhood'))
+                    ->relationship('neighborhood', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
+
                 CheckboxList::make('roles')
+                    ->label(__('app.roles'))
                     ->relationship('roles', 'name')
                     ->saveRelationshipsUsing(fn($record, $state) => $record->syncRoles($state))
                     ->searchable(),
