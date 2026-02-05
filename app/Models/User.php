@@ -69,6 +69,22 @@ class User extends Authenticatable implements FilamentUser
         return $this->roles?->pluck('name')->join(', ') ?? '-';
     }
 
+    public function fieldTeamMember()
+    {
+        return $this->hasOne(FieldTeamMember::class);
+    }
+
+    public function fieldTeam()
+    {
+        return $this->hasOneThrough(
+            FieldTeam::class,
+            FieldTeamMember::class,
+            'user_id',        // FK في field_team_members
+            'id',             // PK في field_teams
+            'id',             // PK في users
+            'field_team_id'   // FK في field_team_members
+        );
+    }
     // Relations
     public function neighborhood()
     {

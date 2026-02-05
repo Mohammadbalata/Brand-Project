@@ -10,7 +10,27 @@ return [
 
     'neighborhood' => 'Neighborhood',
     'neighborhoods' => 'Neighborhoods',
-    
+
+    'field_team' => 'Field Team',
+    'field_teams' => 'Field Teams',
+
+    'field_task' => 'Field Task',
+    'field_tasks' => 'Field Tasks',
+
+    'field_report' => 'Field Report',
+    'field_reports' => 'Field Reports',
+
+    'member_role' => 'Member',
+    'leader_role' => 'Leader',
+    'member' => 'Member',
+    'activated_at' => 'Activated At',
+    'activated_by' => 'Activated By',
+    'priority' => 'Priority',
+    'sla_hours' => 'SLA Hours',
+    'activation_reason' => 'Activation Reason',
+    'feild_team_name' => 'Team name',
+    'add_member' => 'Add Member',
+    'remove_member' => 'Remove Member',
     'damage_report' => 'Damage Report',
     'damage_reports' => 'Damage Reports',
     'neighborhood_name_en' => 'Neighborhood Name EN',
@@ -22,7 +42,7 @@ return [
     'status' => 'Status',
     'initial_damage_level' => 'Initial Damage Level',
     'damage_details' => 'Damage Details',
-    
+
     'neighborhood_name' => 'Neighborhood Name',
     'id' => 'ID',
     'name' => 'Full Name',
@@ -39,7 +59,7 @@ return [
     'submitted' => 'Submitted',
     'in_progress' => 'In Progress',
     'completed' => 'Completed',
-   'pending' => 'Pending',
+    'pending' => 'Pending',
     'national_id_verified' => 'National ID Verified',
     'questions_verified' => 'Questions Verified',
     'verified' => 'Verified',
@@ -60,6 +80,10 @@ return [
     'none' => 'None',
     'alive' => 'Alive',
     'dead' => 'Dead',
+
+    'high_priority' => 'High Priority',
+    'medium_priority' => 'Medium Priority',
+    'low_priority' => 'Low Priority',
 
     'national_id_verified' => 'National ID Verified',
     'questions_verified' => 'Questions Verified',
@@ -83,6 +107,23 @@ return [
     'gender' => 'Gender',
     'marital_status' => 'Marital Status',
     'verification_status' => 'Verification Status',
+    'member_added_successfully' => 'Member Added Successfully',
+    'add_member_modal_heading' => 'Add Member to Team',
+    'add_member_modal_submit_action_label' => 'Add Member',
+    'activate_field_task' => 'Activate Field Task',
+    'activate_field_task_modal_heading' => 'Activate Field Task',
+    'activate_field_task_modal_submit_action_label' => 'Activate Field Task',
+    'member_removed_successfully' => 'Member Removed Successfully',
+    'remove_member_modal_heading' => 'Remove Member from Team',
+    'remove_member_modal_submit_action_label' => 'Remove Member',
+    'field_task_activated_successfully' => 'Field Task Activated Successfully',
+    // Notifications Messages
+    'database_notifications' => [
+        'team_member_added_title' => 'You have been added to a field team',
+        'team_member_added_body'  => 'You have been successfully added to the :team team. You can now start working on assigned tasks.',
+        'field_task_assigned_to_team' => 'New field task assigned to your team',
+        'field_task_assigned_to_team_body' => 'A new field task with report code :reprot_code has been assigned to your team.',
+    ],
 
     //Api Labels
 ];

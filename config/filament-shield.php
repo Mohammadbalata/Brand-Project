@@ -174,7 +174,7 @@ return [
             ],
         ],
         'exclude' => [
-            //
+            \Filament\Notifications\Notification::class,
         ],
     ],
 

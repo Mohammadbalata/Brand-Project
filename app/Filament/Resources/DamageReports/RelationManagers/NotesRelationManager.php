@@ -11,7 +11,10 @@ use Filament\Tables\Table;
 class NotesRelationManager extends RelationManager
 {
     protected static string $relationship = 'notes';
-
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
     public function getTableHeading(): string
     {
         return trans('app.notes');

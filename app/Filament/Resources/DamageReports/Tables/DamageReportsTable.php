@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\DamageReports\Tables;
 
 use App\Enums\DamageReportStatus;
+use App\Filament\Actions\ActivateFieldTaskAction;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -32,26 +34,11 @@ class DamageReportsTable
                     ->label(__('app.neighborhood'))
                     ->searchable()
                     ->sortable(),
-                // TextColumn::make('latitude')
-                //     ->label(__('app.latitude'))
-                //     ->searchable()
-                //     ->sortable(),
-                // TextColumn::make('longitude')
-                //     ->label(__('app.longitude'))
-                //     ->searchable()
-                //     ->sortable(),
-                // TextColumn::make('address')
-                //     ->label(__('app.address'))
-                //     ->searchable()
-                //     ->sortable(),
                 TextColumn::make('landmark')
                     ->label(__('app.landmark'))
                     ->searchable()
                     ->sortable(),
-                // TextColumn::make('description')
-                //     ->label(__('app.description'))
-                //     ->searchable()
-                //     ->sortable(),
+
                 TextColumn::make('status')
                     ->label(__('app.status'))
                     ->badge()
@@ -60,30 +47,27 @@ class DamageReportsTable
                     ->label(__('app.initial_damage_level'))
                     ->searchable()
                     ->sortable(),
-                // TextColumn::make('damage_details')
-                //     ->label(__('app.damage_details'))
-                //     ->searchable()
-                //     ->sortable(),
                 TextColumn::make('created_at')
                     ->label(__('app.created_at'))
                     ->searchable()
-                    ->sortable(),
-                // TextColumn::make('updated_at')
-                //     ->label(__('app.updated_at'))
-                //     ->searchable()
-                //     ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
             ])
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                EditAction::make(),
+                ActionGroup::make([
+                    // EditAction::make(),
+                    ActivateFieldTaskAction::make()->visible(auth()->user()->can('Create:FieldTask')),
+                ])
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
+                    // DeleteBulkAction::make(),
+                    // ForceDeleteBulkAction::make(),
+                    // RestoreBulkAction::make(),
                 ]),
             ]);
     }

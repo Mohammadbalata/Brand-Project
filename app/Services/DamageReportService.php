@@ -5,8 +5,8 @@ namespace App\Services;
 use App\Enums\DamageReportStatus;
 use App\Http\Requests\DamageReports\CreateDamageReportRequest;
 use App\Http\Requests\DamageReports\UpdateDamageReportRequest;
+use App\Models\DamageAttachment;
 use App\Models\DamageReport;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,7 +26,7 @@ class DamageReportService
         ], 200);
     }
 
-    
+
     public function createDamageReport(CreateDamageReportRequest $request)
     {
 
@@ -40,43 +40,6 @@ class DamageReportService
                 : json_decode($validated['damage_details'], true) ?? [];
         }
 
-        // before war image
-        if ($request->hasFile('before_war_image')) {
-            $path = $request->file('before_war_image')
-                ->store('before_war_images', 'public');
-
-            $damageDetails['before_war_images'] = [
-                'path' => $path,
-                'url'  => url(Storage::url($path)),
-            ];
-        }
-
-        // after war image
-        if ($request->hasFile('after_war_image')) {
-            $path = $request->file('after_war_image')
-                ->store('after_war_images', 'public');
-
-            $damageDetails['after_war_image'] = [
-                'path' => $path,
-                'url'  => url(Storage::url($path)),
-            ];
-        }
-
-        // ownership documents (keep same name)
-        if ($request->hasFile('owner_ship_documents')) {
-            $documents = [];
-
-            foreach ($request->file('owner_ship_documents') as $file) {
-                $path = $file->store('owner_ship_documents', 'public');
-
-                $documents[] = [
-                    'path' => $path,
-                    'url'  => url(Storage::url($path)),
-                ];
-            }
-
-            $damageDetails['owner_ship_documents'] = $documents;
-        }
 
         // create damage report
         $damageReport = DB::transaction(function () use ($validated, $damageDetails) {
@@ -93,6 +56,51 @@ class DamageReportService
                 'damage_details'       => $damageDetails,
             ]);
         });
+
+        // before war image
+        if ($request->hasFile('before_war_image')) {
+            $path = $request->file('before_war_image')
+                ->store('before_war_images', 'public');
+
+
+            DamageAttachment::create([
+                'damage_report_id' => $damageReport->id,
+                'file_path' => $path,
+                'file_url' => url(Storage::url($path)),
+                'file_type' => $request->file('before_war_image')->getClientMimeType(),
+                'category' => 'before_war_image',
+            ]);
+        }
+
+        // after war image
+        if ($request->hasFile('after_war_image')) {
+            $path = $request->file('after_war_image')
+                ->store('after_war_images', 'public');
+
+            DamageAttachment::create([
+                'damage_report_id' => $damageReport->id,
+                'file_path' => $path,
+                'file_url' => url(Storage::url($path)),
+                'file_type' => $request->file('after_war_image')->getClientMimeType(),
+                'category' => 'after_war_image',
+            ]);
+        }
+
+        // ownership documents (keep same name)
+        if ($request->hasFile('owner_ship_documents')) {
+            foreach ($request->file('owner_ship_documents') as $file) {
+                $path = $file->store('owner_ship_documents', 'public');
+
+                DamageAttachment::create([
+                    'damage_report_id' => $damageReport->id,
+                    'file_path' => $path,
+                    'file_url' => url(Storage::url($path)),
+                    'file_type' => $file->getClientMimeType(),
+                    'category' => 'owner_ship_document',
+                ]);
+            }
+        }
+
 
         return response()->json([
             'message' => 'Damage report created successfully',
@@ -126,35 +134,67 @@ class DamageReportService
             $path = $request->file('before_war_image')
                 ->store('before_war_images', 'public');
 
-            $damageDetails['before_war_images'] = [
-                'path' => $path,
-                'url'  => url(Storage::url($path)),
-            ];
+            DamageAttachment::create([
+                'damage_report_id' => $damageReport->id,
+                'file_path' => $path,
+                'file_url' => url(Storage::url($path)),
+                'file_type' => $request->file('after_war_image')->getClientMimeType(),
+                'category' => 'before_war_image',
+            ]);
+
+            $damageReport->attachments()
+                ->where('category', 'before_war_image')
+                ->where('file_path', '!=', $path)
+                ->get()
+                ->each(function ($oldAttachment) {
+                    Storage::disk('public')->delete($oldAttachment->file_path);
+                    $oldAttachment->delete();
+                });
         }
 
         if ($request->hasFile('after_war_image')) {
             $path = $request->file('after_war_image')
                 ->store('after_war_images', 'public');
 
-            $damageDetails['after_war_image'] = [
-                'path' => $path,
-                'url'  => url(Storage::url($path)),
-            ];
+            DamageAttachment::create([
+                'damage_report_id' => $damageReport->id,
+                'file_path' => $path,
+                'file_url' => url(Storage::url($path)),
+                'file_type' => $request->file('after_war_image')->getClientMimeType(),
+                'category' => 'after_war_image',
+            ]);
+
+            $damageReport->attachments()
+                ->where('category', 'after_war_image')
+                ->where('file_path', '!=', $path)
+                ->get()
+                ->each(function ($oldAttachment) {
+                    Storage::disk('public')->delete($oldAttachment->file_path);
+                    $oldAttachment->delete();
+                });
         }
 
         if ($request->hasFile('owner_ship_documents')) {
-            $documents = $damageDetails['owner_ship_documents'] ?? [];
-
             foreach ($request->file('owner_ship_documents') as $file) {
                 $path = $file->store('owner_ship_documents', 'public');
 
-                $documents[] = [
-                    'path' => $path,
-                    'url'  => url(Storage::url($path)),
-                ];
-            }
+                DamageAttachment::create([
+                    'damage_report_id' => $damageReport->id,
+                    'file_path' => $path,
+                    'file_url' => url(Storage::url($path)),
+                    'file_type' => $file->getClientMimeType(),
+                    'category' => 'owner_ship_document',
+                ]);
 
-            $damageDetails['owner_ship_documents'] = $documents;
+                $damageReport->attachments()
+                    ->where('category', 'owner_ship_document')
+                    ->where('file_path', '!=', $path)
+                    ->get()
+                    ->each(function ($oldAttachment) {
+                        Storage::disk('public')->delete($oldAttachment->file_path);
+                        $oldAttachment->delete();
+                    });
+            }
         }
 
         $damageReport = DB::transaction(function () use ($damageReport, $validated, $damageDetails) {

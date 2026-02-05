@@ -29,6 +29,10 @@ class UsersTable
                 TextColumn::make('email')
                     ->label(__('app.email'))
                     ->searchable(),
+                TextColumn::make('neighborhood.name')
+                    ->label(__('app.neighborhood'))
+                    ->searchable()
+                    ->sortable(),
 
                 TextColumn::make('role_string')
                     ->label(__('app.roles'))

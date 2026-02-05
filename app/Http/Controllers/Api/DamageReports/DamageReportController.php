@@ -35,9 +35,8 @@ class DamageReportController
         UpdateDamageReportRequest $request
     ) {
 
-        
+
         return $this->service->updateDamageReport(
-       
             $request,
             $reprot
         );

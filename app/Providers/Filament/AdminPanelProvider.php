@@ -3,10 +3,12 @@
 namespace App\Providers\Filament;
 
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -25,8 +27,13 @@ class AdminPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return $panel
+            // ->userMenuItems([
+            //     Action::make('settings')
+            //         // ->url(fn (): string => )
+            //         ->icon('heroicon-o-cog-6-tooth'),
+            //     // ...
+            // ])
             ->default()
-
             ->id('admin')
             ->path('admin')
             ->login()
@@ -57,6 +64,10 @@ class AdminPanelProvider extends PanelProvider
                 FilamentShieldPlugin::make(),
             )->resourceCreatePageRedirect('index')
             ->resourceEditPageRedirect('index')
+
+            ->authGuard('web')
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('60s')
             ->authMiddleware([
                 Authenticate::class,
             ]);

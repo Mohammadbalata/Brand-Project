@@ -1,10 +1,10 @@
 <?php
 
 namespace App\Filament\Resources\DamageReports;
-
 use App\Filament\Resources\DamageReports\Pages\CreateDamageReport;
 use App\Filament\Resources\DamageReports\Pages\EditDamageReport;
 use App\Filament\Resources\DamageReports\Pages\ListDamageReports;
+use App\Filament\Resources\DamageReports\Pages\ViewDamageReport;
 use App\Filament\Resources\DamageReports\RelationManagers\NotesRelationManager;
 use App\Filament\Resources\DamageReports\Schemas\DamageReportForm;
 use App\Filament\Resources\DamageReports\Tables\DamageReportsTable;
@@ -75,8 +75,9 @@ class DamageReportResource extends Resource
     {
         return [
             'index' => ListDamageReports::route('/'),
-            'create' => CreateDamageReport::route('/create'),
-            'edit' => EditDamageReport::route('/{record}/edit'),
+            // 'create' => CreateDamageReport::route('/create'),
+            'view' => ViewDamageReport::route('/{record}'),
+            // 'edit' => EditDamageReport::route('/{record}/edit'),
         ];
     }
 

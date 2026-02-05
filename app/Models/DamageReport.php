@@ -14,43 +14,6 @@ class DamageReport extends Model
     protected $table = 'damage_reports';
 
 
-    // export class AddCurrentLocationDto {
-    //   @IsOptional()
-    //   @IsNumberString()
-    //   latitude?: string;
-
-    //   @IsOptional()
-    //   @IsNumberString()
-    //   longitude?: string;
-
-    //   @IsOptional()
-    //   @IsString()
-    //   address?: string;
-
-    //   @IsOptional()
-    //   @IsString()
-    //   landmark?: string;
-
-    //   @IsOptional()
-    //   @IsString()
-    //   street?: string;
-
-    //   @IsOptional()
-    //   @IsString()
-    //   house_number?: string;
-
-    //   @IsNotEmpty()
-    //   @IsString()
-    //   neighborhood?: string;
-    // }
-
-
-    // protected $keyType = 'string';
-    // public $incrementing = false;
-
-
-
-
     protected $fillable = [
         'citizen_id',
         'neighborhood_id',
@@ -104,6 +67,16 @@ class DamageReport extends Model
     public function notes()
     {
         return $this->hasMany(DamageReportNote::class);
+    }
+
+    public function fieldTask()
+    {
+        return $this->hasOne(FieldTask::class);
+    }
+
+    public function damageAttachments()
+    {
+        return $this->hasMany(DamageAttachment::class);
     }
 
 

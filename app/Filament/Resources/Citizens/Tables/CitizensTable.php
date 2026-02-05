@@ -49,9 +49,8 @@ class CitizensTable
             ])
             ->recordActions([
                 ActionGroup::make([
-
-                EditAction::make(),
-                ViewAction::make(),
+                    // EditAction::make(),
+                    // ViewAction::make(),
                 ]),
             ])
             ->toolbarActions([

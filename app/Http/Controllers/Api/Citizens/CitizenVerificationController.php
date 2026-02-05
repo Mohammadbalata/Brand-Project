@@ -31,28 +31,15 @@ class CitizenVerificationController extends Controller
         try {
             $result = $this->verificationService->verifyNationalId($request->national_id);
 
-            return response()->json($result, 200);
+            return jsonResponse(true, 'تم التحقق بنجاح', 200, $result);
         } catch (\Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 401);
+            return jsonResponse(false, $e->getMessage(), 401);
         } catch (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 403);
+            return jsonResponse(false, $e->getMessage(), 403);
         } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $e->getStatusCode());
+            return jsonResponse(false, $e->getMessage(), $e->getStatusCode());
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'حدث خطأ غير متوقع',
-                'error' => config('app.debug') ? $e->getMessage() : null,
-            ], 500);
+            return jsonResponse(false, 'حدث خطأ غير متوقع', 500);
         }
     }
 
@@ -76,23 +63,13 @@ class CitizenVerificationController extends Controller
                 $request->answers
             );
 
-            return response()->json($result, 200);
+            return jsonResponse(true, 'تم التحقق بنجاح', 200, $result);
         } catch (\Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 401);
+            return jsonResponse(false, $e->getMessage(), 401);
         } catch (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 403);
+            return jsonResponse(false, $e->getMessage(), 403);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'حدث خطأ غير متوقع',
-                'error' => config('app.debug') ? $e->getMessage() : null,
-            ], 500);
+            return jsonResponse(false, 'حدث خطأ غير متوقع', 500);
         }
     }
 }

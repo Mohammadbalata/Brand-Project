@@ -13,7 +13,7 @@ class ListDamageReports extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->visible(auth()->user()->can('Create:DamageReport')),
+            // CreateAction::make()->visible(auth()->user()->can('Create:DamageReport')),
         ];
     }
 }

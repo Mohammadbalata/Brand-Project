@@ -53,10 +53,6 @@ class DamageReportForm
                 TextInput::make('initial_damage_level')
                     ->label(strval(__('app.initial_damage_level')))
                     ->required(),
-
-                // TextInput::make('damage_details')
-                //     ->label(strval(__('app.damage_details')))
-                //     ->required(),
             ]);
     }
 }

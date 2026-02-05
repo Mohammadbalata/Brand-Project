@@ -33,4 +33,8 @@ if (!function_exists('authUser')) {
     }
 }
 
-
+if (!function_exists(__NAMESPACE__ . '\is_assoc')) {
+    function is_assoc(array $arr): bool {
+        return array_keys($arr) !== range(0, count($arr) - 1);
+    }
+}
