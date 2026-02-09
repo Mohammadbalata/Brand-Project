@@ -49,7 +49,7 @@ class CitizensTable
             ])
             ->recordActions([
                 ActionGroup::make([
-                    // EditAction::make(),
+                    EditAction::make(),
                     // ViewAction::make(),
                 ]),
             ])

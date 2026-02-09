@@ -1,15 +1,22 @@
 <?php
 
 use App\Http\Controllers\Api\Citizens\AuthController;
+use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
+use App\Models\DamageReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/me', [CitizenProfileController::class, 'getCitizenProfile'])->middleware('auth:sanctum');
+Route::put('/me', [CitizenProfileController::class, 'updateCitizenProfile'])->middleware('auth:sanctum');
+Route::put('/current-location', [CitizenProfileController::class, 'updateCurrentLocation'])->middleware('auth:sanctum');
 Route::prefix('auth')->group(function () {
 
     Route::post('/login', [AuthController::class, 'citizenLogin']);
+    Route::post('/complete-signup', [AuthController::class, 'completeCitizenSignup']);
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+
     Route::prefix('verification')->group(function () {
         Route::post('/national-id', [CitizenVerificationController::class, 'verifyNationalId']);
         Route::post('/security-questions', [CitizenVerificationController::class, 'verifySecurityQuestions']);

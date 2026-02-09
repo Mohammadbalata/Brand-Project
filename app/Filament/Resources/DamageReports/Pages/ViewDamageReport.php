@@ -71,29 +71,17 @@ class ViewDamageReport extends ViewRecord
                             $result = [];
 
                             foreach ($state as $key => $value) {
-                                $label = ucfirst(str_replace('_', ' ', $key));
+                                $label = __('app.' . $key);
 
                                 // Text
                                 if (is_string($value) || is_numeric($value)) {
                                     $result[$label] = $value;
                                 }
 
-                                // Single image object
-                                elseif (is_array($value) && isset($value['url']) && isset($value['path'])) {
-                                    // You can render HTML to show image
-                                    $result[$label] = "<img src='{$value['url']}' style='max-height:200px;' />";
-                                }
-
-                                // Multiple images array
-                                elseif (is_array($value) && isset($value[0]['url'])) {
-                                    $imagesHtml = collect($value)->map(fn($img) => "<img src='{$img['url']}' style='max-height:150px;margin-right:5px;' />")->implode('');
-                                    $result[$label] = $imagesHtml;
-                                }
-
                                 // Nested object
                                 elseif (is_array($value) && array_keys($value) !== range(0, count($value) - 1)) {
                                     foreach ($value as $subKey => $subValue) {
-                                        $subLabel = ucfirst(str_replace('_', ' ', $subKey));
+                                        $subLabel = __('app.' . $subKey);
                                         $result[$subLabel] = $subValue;
                                     }
                                 }
@@ -113,11 +101,11 @@ class ViewDamageReport extends ViewRecord
                                     ->schema([
                                         $attachment['file_url'] && preg_match('/\.(jpg|jpeg|png|gif)$/i', $attachment['file_url'])
                                             ? ImageEntry::make('file_url')
-                                            ->label(ucfirst(str_replace('_', ' ', $attachment['category'] ?? '')))
+                                            ->label(__('app.' . $attachment['category']))
                                             ->default($attachment['file_url'] ?? '')
                                             ->imageHeight(250)
                                             : FileUpload::make('file_url')
-                                            ->label(ucfirst(str_replace('_', ' ', $attachment['category'] ?? '')))
+                                            ->label(__('app.' . $attachment['category']))
                                             ->default($attachment['file_url'] ?? '')
                                             ->downloadable(),
                                     ])

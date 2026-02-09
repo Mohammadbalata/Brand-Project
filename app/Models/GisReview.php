@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\IssueType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,18 +12,33 @@ class GisReview extends Model
 
     protected $fillable = [
         'damage_report_id',
+        // 'requested_by',
         'reviewed_by',
         'issue_type',
-        'suggested_location',
+        'suggested_latitude',
+        'suggested_longitude',
         'notes',
     ];
+
+    protected $casts = [
+        'issue_type' => IssueType::class,
+    ];
+
+    // protected static function booted()
+    // {
+    //     static::creating(function ($note) {
+    //         $note->reviewed_by = auth()->id();
+    //     });
+    // }
+
+
 
     public function damageReport()
     {
         return $this->belongsTo(DamageReport::class);
     }
 
-    public function reviewer()
+    public function user()
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }

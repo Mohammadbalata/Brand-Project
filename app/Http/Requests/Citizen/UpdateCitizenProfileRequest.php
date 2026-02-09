@@ -24,18 +24,22 @@ class UpdateCitizenProfileRequest extends FormRequest
 
        
         return [
-            'full_name' => 'nullable|string|max:255',
-            'email' => 'nullable|string|email|max:255',
+            'first_name' => 'nullable|string|max:255',
+            'father_name' => 'nullable|string|max:255',
+            'grandfather_name' => 'nullable|string|max:255',
+            'family_name' => 'nullable|string|max:255',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'whatsapp_number' => 'nullable|string|max:255',
             'mother_name' => 'nullable|string|max:255',
-            'family_members_number' => 'nullable|string|max:255',
+            'family_members_number' => 'nullable|integer|max:255',
             'place_of_birth' => 'nullable|string|max:255',
             'country' => 'nullable|string|max:255',
-            'date_of_birth' => 'nullable|string|max:255',
-            'gender' => 'nullable|string|max:255',
-            'marital_status' => 'nullable|string|max:255',
-            'status' => 'nullable|string|max:255',
-            'current_location' => 'nullable|string|max:255',
+            'date_of_birth' => 'nullable|date',
+            'gender' => 'nullable',
+            'marital_status' => 'nullable',
         ];
+        
     }
+
+    
 }

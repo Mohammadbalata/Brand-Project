@@ -16,14 +16,16 @@ class DamageReportService
     public function getMyDamageReports($citizen)
     {
         $reports = authUser()
-            ->damageReports()->with('notes')
+            ->damageReports()->with('notes', 'damageAttachments')
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return response()->json([
-            'message' => 'Damage reports retrieved successfully',
-            'data'    => $reports,
-        ], 200);
+        return jsonResponse(
+            true,
+            200,
+            __('app.api.messages.my_damage_reports_retrieved_successfully'),
+            ['damage_report' => $reports]
+        );
     }
 
 
@@ -58,60 +60,65 @@ class DamageReportService
         });
 
         // before war image
-        if ($request->hasFile('before_war_image')) {
-            $path = $request->file('before_war_image')
-                ->store('before_war_images', 'public');
+        if ($request->hasFile('before_damage_image')) {
+            $path = $request->file('before_damage_image')
+                ->store('before_damage_images', 'public');
 
 
             DamageAttachment::create([
                 'damage_report_id' => $damageReport->id,
                 'file_path' => $path,
                 'file_url' => url(Storage::url($path)),
-                'file_type' => $request->file('before_war_image')->getClientMimeType(),
-                'category' => 'before_war_image',
+                'file_type' => $request->file('before_damage_image')->getClientMimeType(),
+                'category' => 'before_damage_image',
             ]);
         }
 
         // after war image
-        if ($request->hasFile('after_war_image')) {
-            $path = $request->file('after_war_image')
-                ->store('after_war_images', 'public');
+        if ($request->hasFile('after_damage_image')) {
+            $path = $request->file('after_damage_image')
+                ->store('after_damage_images', 'public');
 
             DamageAttachment::create([
                 'damage_report_id' => $damageReport->id,
                 'file_path' => $path,
                 'file_url' => url(Storage::url($path)),
-                'file_type' => $request->file('after_war_image')->getClientMimeType(),
-                'category' => 'after_war_image',
+                'file_type' => $request->file('after_damage_image')->getClientMimeType(),
+                'category' => 'after_damage_image',
             ]);
         }
 
         // ownership documents (keep same name)
-        if ($request->hasFile('owner_ship_documents')) {
-            foreach ($request->file('owner_ship_documents') as $file) {
-                $path = $file->store('owner_ship_documents', 'public');
+        if ($request->hasFile('ownership_documentss')) {
+            foreach ($request->file('ownership_documentss') as $file) {
+                $path = $file->store('ownership_documentss', 'public');
 
                 DamageAttachment::create([
                     'damage_report_id' => $damageReport->id,
                     'file_path' => $path,
                     'file_url' => url(Storage::url($path)),
                     'file_type' => $file->getClientMimeType(),
-                    'category' => 'owner_ship_document',
+                    'category' => 'ownership_documents',
                 ]);
             }
         }
 
+        $damageReport->load('damageAttachments');
 
-        return response()->json([
-            'message' => 'Damage report created successfully',
-            'data'    => $damageReport,
-        ], 201);
+
+        return jsonResponse(
+            true,
+            201,
+            __('app.api.messages.damage_report_created_successfully'),
+            ['damage_report' => $damageReport]
+        );
     }
 
 
 
     public function updateDamageReport(UpdateDamageReportRequest $request, DamageReport $damageReport)
     {
+
         if ($damageReport->citizen_id !== authUser()->id) {
             abort(403, 'Unauthorized');
         }
@@ -130,20 +137,20 @@ class DamageReportService
             $damageDetails = array_merge($damageDetails, $newDetails);
         }
 
-        if ($request->hasFile('before_war_image')) {
-            $path = $request->file('before_war_image')
-                ->store('before_war_images', 'public');
+        if ($request->hasFile('before_damage_image')) {
+            $path = $request->file('before_damage_image')
+                ->store('before_damage_images', 'public');
 
             DamageAttachment::create([
                 'damage_report_id' => $damageReport->id,
                 'file_path' => $path,
                 'file_url' => url(Storage::url($path)),
-                'file_type' => $request->file('after_war_image')->getClientMimeType(),
-                'category' => 'before_war_image',
+                'file_type' => $request->file('before_damage_image')->getClientMimeType(),
+                'category' => 'before_damage_image',
             ]);
 
-            $damageReport->attachments()
-                ->where('category', 'before_war_image')
+            $damageReport->damageAttachments()
+                ->where('category', 'before_damage_image')
                 ->where('file_path', '!=', $path)
                 ->get()
                 ->each(function ($oldAttachment) {
@@ -152,20 +159,20 @@ class DamageReportService
                 });
         }
 
-        if ($request->hasFile('after_war_image')) {
-            $path = $request->file('after_war_image')
-                ->store('after_war_images', 'public');
+        if ($request->hasFile('after_damage_image')) {
+            $path = $request->file('after_damage_image')
+                ->store('after_damage_images', 'public');
 
             DamageAttachment::create([
                 'damage_report_id' => $damageReport->id,
                 'file_path' => $path,
                 'file_url' => url(Storage::url($path)),
-                'file_type' => $request->file('after_war_image')->getClientMimeType(),
-                'category' => 'after_war_image',
+                'file_type' => $request->file('after_damage_image')->getClientMimeType(),
+                'category' => 'after_damage_image',
             ]);
 
             $damageReport->attachments()
-                ->where('category', 'after_war_image')
+                ->where('category', 'after_damage_image')
                 ->where('file_path', '!=', $path)
                 ->get()
                 ->each(function ($oldAttachment) {
@@ -174,20 +181,20 @@ class DamageReportService
                 });
         }
 
-        if ($request->hasFile('owner_ship_documents')) {
-            foreach ($request->file('owner_ship_documents') as $file) {
-                $path = $file->store('owner_ship_documents', 'public');
+        if ($request->hasFile('ownership_documentss')) {
+            foreach ($request->file('ownership_documentss') as $file) {
+                $path = $file->store('ownership_documentss', 'public');
 
                 DamageAttachment::create([
                     'damage_report_id' => $damageReport->id,
                     'file_path' => $path,
                     'file_url' => url(Storage::url($path)),
                     'file_type' => $file->getClientMimeType(),
-                    'category' => 'owner_ship_document',
+                    'category' => 'ownership_documents',
                 ]);
 
                 $damageReport->attachments()
-                    ->where('category', 'owner_ship_document')
+                    ->where('category', 'ownership_documents')
                     ->where('file_path', '!=', $path)
                     ->get()
                     ->each(function ($oldAttachment) {
@@ -212,10 +219,15 @@ class DamageReportService
             return $damageReport->fresh();
         });
 
-        return response()->json([
-            'message' => 'Damage report updated successfully',
-            'data'    => $damageReport,
-        ]);
+
+        $damageReport->load('damageAttachments');
+
+        return jsonResponse(
+            true,
+            200,
+            __('app.api.messages.damage_report_updated_successfully'),
+            ['damage_report' => $damageReport]
+        );
     }
 
 
@@ -227,14 +239,18 @@ class DamageReportService
             ->first();
 
         if (!$damageReport) {
-            return response()->json([
-                'message' => 'Damage report not found',
-            ], 404);
+            return jsonResponse(
+                false,
+                404,
+                __('app.api.messages.damage_report_not_found'),
+            );
         }
 
-        return response()->json([
-            'message' => 'Damage report retrieved successfully',
-            'data'    => $damageReport,
-        ], 200);
+        return jsonResponse(
+            true,
+            200,
+            __('app.api.messages.damage_report_retrieved_successfully'),
+            ['damage_report' => $damageReport]
+        );
     }
 }

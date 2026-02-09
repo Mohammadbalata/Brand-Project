@@ -1,7 +1,7 @@
 <?php
 
 return [
-    //Resources Labels
+    // Resources Labels
     'user' => 'User',
     'users' => 'Users',
 
@@ -55,10 +55,11 @@ return [
     'deleted_at' => 'Deleted At',
     'updated_at' => 'Updated At',
     'restored_at' => 'Restored At',
-
+    'reject' => 'Reject',
     'submitted' => 'Submitted',
     'in_progress' => 'In Progress',
     'completed' => 'Completed',
+    'rejected' => 'Rejected',
     'pending' => 'Pending',
     'national_id_verified' => 'National ID Verified',
     'questions_verified' => 'Questions Verified',
@@ -80,15 +81,31 @@ return [
     'none' => 'None',
     'alive' => 'Alive',
     'dead' => 'Dead',
+    'report_details' => 'Report Details',
+    'gis_reviews' => 'GIS Reviews',
+    'issue_type' => 'Issue Type',
+    'suggested_latitude' => 'Suggested Latitude',
+    'suggested_longitude' => 'Suggested Longitude',
+    'wrong_location' => 'Wrong Location',
+    'wrong_damage_type' => 'Wrong Damage Type',
+    'wrong_damage_level' => 'Wrong Damage Level',
+    'wrong_damage_details' => 'Wrong Damage Details',
+    'wrong_damage_attachments' => 'Wrong Damage Attachments',
+    'wrong_damage_notes' => 'Wrong Damage Notes',
+
 
     'high_priority' => 'High Priority',
     'medium_priority' => 'Medium Priority',
     'low_priority' => 'Low Priority',
-
+    'before_damage_image' => 'Before Damage Image',
+    'after_damage_image' => 'After Damage Image',
+    'damage_attachments' => 'Damage Attachments',
+    'ownership_documents' => 'Ownership Documents',
     'national_id_verified' => 'National ID Verified',
     'questions_verified' => 'Questions Verified',
     'report_code' => 'Report Code',
 
+    'request_gis_review' => 'Request GIS Review',
     'divorced' => 'Divorced',
     'widowed' => 'Widowed',
     'active' => 'Active',
@@ -113,10 +130,21 @@ return [
     'activate_field_task' => 'Activate Field Task',
     'activate_field_task_modal_heading' => 'Activate Field Task',
     'activate_field_task_modal_submit_action_label' => 'Activate Field Task',
+    'reject_damage_report' => 'Reject Damage Report',
+    'reject_damage_report_modal_heading' => 'Reject Damage Report',
+    'reject_damage_report_modal_submit_action_label' => 'Reject Damage Report',
+    'reject_reason' => 'Reject Reason',
+    'damage_report_rejected_successfully' => 'Damage Report Rejected Successfully',
     'member_removed_successfully' => 'Member Removed Successfully',
     'remove_member_modal_heading' => 'Remove Member from Team',
     'remove_member_modal_submit_action_label' => 'Remove Member',
     'field_task_activated_successfully' => 'Field Task Activated Successfully',
+    'gis_review_requested_successfully' => 'GIS Review Requested Successfully',
+    'gis_review_requested_modal_heading' => 'Request GIS Review',
+    'gis_review_requested_modal_submit_action_label' => 'Request GIS Review',
+
+
+
     // Notifications Messages
     'database_notifications' => [
         'team_member_added_title' => 'You have been added to a field team',
@@ -125,5 +153,114 @@ return [
         'field_task_assigned_to_team_body' => 'A new field task with report code :reprot_code has been assigned to your team.',
     ],
 
+
+
+
+    // Building Types & Attributes
+    'building_type' => 'Building Type',
+    'independent_building' => 'Independent Building',
+    'apartment_inside_building' => 'Apartment Inside Building',
+    'residential_building' => 'Residential Building',
+    'tower' => 'Tower',
+    'comp_house' => 'Comp House',
+    'additional_buildings' => 'Additional Buildings',
+
+    'number_of_floors' => 'Number Of Floors',
+    'floors_count' => 'Number Of Floors',
+    'ground_floor_area' => 'Ground Floor Area',
+    'common_floor_area' => 'Common Floor Area',
+    'roof_type' => 'Roof Type',
+    'wall_type' => 'Wall Type',
+    'building_age' => 'Building Age',
+    'damage_percentage' => 'Damage Percentage',
+    'damage_type' => 'Damage Type',
+    'damage_types' => 'Damage Types',
+    'is_habitable' => 'Is Habitable',
+    'additional_notes' => 'Additional Notes',
+    'property_type' => 'Property Type',
+    'property_owner_name' => 'Property Owner Name',
+
+    'floor_number' => 'Floor Number',
+    'apartment_number' => 'Apartment Number',
+    'property_area' => 'Property Area',
+    'usage_type' => 'Usage Type',
+    'main_building_damage' => 'Main Building Damage',
+
+    'apartments_per_floor' => 'Apartments Per Floor',
+    'other_usage_type' => 'Other Usage Type',
+    'collapsed_floors' => 'Collapsed Floors',
+    'partial_collapses' => 'Partial Collapses',
+    'critical_column_damage' => 'Critical Column Damage',
+    'critical_shear_wall_damage' => 'Critical Shear Wall Damage',
+    'critical_roof_belts' => 'Critical Roof Belts',
+    'unusable_floors' => 'Unusable Floors',
+    'mixed_usage' => 'Mixed Usage',
+    'units_count' => 'Units Count',
+
+    'room_type' => 'Room Type',
+    'other_room_type' => 'Other Room Type',
+    'construction_type' => 'Construction Type',
+
+
+
+
+
     //Api Labels
+
+    'api' => [
+        'messages' => [
+            'citizen_profile_retrieved_successfully' => 'Citizen profile retrieved successfully',
+            'my_damage_reports_retrieved_successfully' => 'My damage reports retrieved successfully',
+            'citizen_profile_updated_successfully' => 'Citizen profile updated successfully',
+            'damage_report_created_successfully' => 'Damage report created successfully',
+            'damage_report_updated_successfully' => 'Damage report updated successfully',
+            'damage_report_retrieved_successfully' => 'Damage report retrieved successfully',
+            'damage_report_not_found' => 'Damage report not found',
+
+
+            'citizen_not_found' => 'Citizen not found',
+            'citizen_already_registered' => 'Citizen already registered',
+            'citizen_verification_required' => 'Citizen verification required',
+            'citizen_signup_completed_successfully' => 'Citizen signup completed successfully',
+            'email_already_registered' => 'Email already registered',
+            'phone_number_already_registered' => 'Phone number already registered',
+            'whatsapp_number_already_registered' => 'Whatsapp number already registered',
+            'data_already_registered' => 'Data already registered',
+            'citizen_signup_not_completed' => 'Citizen signup not completed',
+            'invalid_credentials' => 'Invalid credentials',
+            'password_changed_successfully' => 'Password changed successfully',
+            'logout_successfully' => 'Logged out successfully',
+            'old_password_mismatch' => 'Old password mismatch',
+            'old_password_required' => 'Old password required',
+            'new_password_required' => 'New password required',
+            'new_password_min' => 'New password min',
+            'login_successfully' => 'Logged in successfully',
+            'citizen_profile_updated_successfully' => 'Citizen profile updated successfully',
+        ],
+
+        'validation_messages' => [
+            'national_id_required' => 'National ID is required',
+            'avatar_required' => 'Avatar is required',
+            'avatar_image' => 'Avatar must be an image',
+            'avatar_mimes' => 'Avatar must be of type jpeg, png, jpg, gif',
+            'avatar_max' => 'Avatar must be of size 2MB at least',
+            'first_name_required' => 'First name is required',
+            'father_name_required' => 'Father name is required',
+            'grandfather_name_required' => 'Grandfather name is required',
+            'family_name_required' => 'Family name is required',
+            'password_required' => 'Password is required',
+            'password_min' => 'Password must be at least 6 characters',
+            'family_members_number_required' => 'Family members number is required',
+            'family_members_number_integer' => 'Family members number must be an integer',
+            'family_members_number_min' => 'Family members number must be at least 1',
+            'phone_number_required' => 'Phone number is required',
+            'email_required' => 'Email is required',
+            'email_invalid' => 'Email is invalid',
+            'national_id_exists' => 'National ID already exists',
+            'whatsapp_number_required' => 'Whatsapp number is required',
+            'whatsapp_number_string' => 'Whatsapp number must be a string',
+        ],
+    ],
+
+
 ];

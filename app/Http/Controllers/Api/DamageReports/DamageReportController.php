@@ -31,14 +31,13 @@ class DamageReportController
     }
 
     public function updateDamageReport(
-        DamageReport $reprot,
+        DamageReport $damageReport,
         UpdateDamageReportRequest $request
     ) {
 
-
         return $this->service->updateDamageReport(
             $request,
-            $reprot
+            $damageReport
         );
     }
 }

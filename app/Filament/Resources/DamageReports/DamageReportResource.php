@@ -5,6 +5,7 @@ use App\Filament\Resources\DamageReports\Pages\CreateDamageReport;
 use App\Filament\Resources\DamageReports\Pages\EditDamageReport;
 use App\Filament\Resources\DamageReports\Pages\ListDamageReports;
 use App\Filament\Resources\DamageReports\Pages\ViewDamageReport;
+use App\Filament\Resources\DamageReports\RelationManagers\GisReviewRelationManager;
 use App\Filament\Resources\DamageReports\RelationManagers\NotesRelationManager;
 use App\Filament\Resources\DamageReports\Schemas\DamageReportForm;
 use App\Filament\Resources\DamageReports\Tables\DamageReportsTable;
@@ -68,6 +69,7 @@ class DamageReportResource extends Resource
     {
         return [
             NotesRelationManager::class,
+            GisReviewRelationManager::class,
         ];
     }
 

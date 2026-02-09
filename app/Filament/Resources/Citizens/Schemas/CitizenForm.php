@@ -10,6 +10,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Image;
 use Filament\Schemas\Schema;
 
 class CitizenForm
@@ -29,12 +30,9 @@ class CitizenForm
                     ->required(),
 
                 FileUpload::make('avatar')
-                    ->label(__('app.avatar'))
-                    ->image() // Optional: restricts to images and shows a preview
-                    ->directory('avatars') // Good practice: organize files in a folder
-                    ->nullable()
-                    ->deletable(),
-                    
+                    ->directory('avatars')
+                    ->imageEditor(),
+
                 TextInput::make('phone_number')
                     ->label(__('app.phone_number'))
                     ->nullable()

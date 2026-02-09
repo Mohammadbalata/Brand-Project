@@ -4,12 +4,15 @@ namespace App\Filament\Resources\DamageReports\Tables;
 
 use App\Enums\DamageReportStatus;
 use App\Filament\Actions\ActivateFieldTaskAction;
+use App\Filament\Actions\RejectDamageReportAction;
+use App\Filament\Actions\RequestGISReviewAction;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
@@ -25,7 +28,8 @@ class DamageReportsTable
                     ->sortable(),
                 TextColumn::make('report_code')
                     ->label(__('app.report_code'))
-                    ->searchable(),
+                    ->searchable()
+                    ->copyable(),
                 TextColumn::make('citizen.full_name')
                     ->label(__('app.citizen'))
                     ->searchable()
@@ -41,8 +45,7 @@ class DamageReportsTable
 
                 TextColumn::make('status')
                     ->label(__('app.status'))
-                    ->badge()
-                    ->sortable(),
+                    ->badge(),
                 TextColumn::make('initial_damage_level')
                     ->label(__('app.initial_damage_level'))
                     ->searchable()
@@ -60,7 +63,9 @@ class DamageReportsTable
             ->recordActions([
                 ActionGroup::make([
                     // EditAction::make(),
-                    ActivateFieldTaskAction::make()->visible(auth()->user()->can('Create:FieldTask')),
+                    ActivateFieldTaskAction::make(),
+                    RejectDamageReportAction::make(),
+                    RequestGISReviewAction::make(),
                 ])
             ])
             ->toolbarActions([

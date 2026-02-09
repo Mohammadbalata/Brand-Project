@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Citizens;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Citizen\CompleteCitizenSignupRequest;
 use Illuminate\Http\Request;
 use App\Services\CitizenAuthService;
 
@@ -22,23 +23,9 @@ class AuthController extends Controller
         return $this->authService->citizenLogin($request->national_id, $request->password);
     }
 
-    public function completeCitizenSignup(Request $request)
+    public function completeCitizenSignup(CompleteCitizenSignupRequest $request)
     {
-        $request->validate([
-            'nationalId' => 'required|string',
-            'firstName' => 'required|string',
-            'fatherName' => 'required|string',
-            'grandfatherName' => 'required|string',
-            'familyName' => 'required|string',
-            'password' => 'required|string|min:6',
-            'familyMembersNumber' => 'required|integer|min:1',
-            'phoneNumber' => 'required|string',
-            'email' => 'required|email',
-        ]);
-
-        $uploads = $request->file();
-
-        return $this->authService->completeCitizenSignup($request->all(), $uploads);
+        return $this->authService->completeCitizenSignup($request);
     }
 
     public function changePassword(Request $request)

@@ -228,7 +228,32 @@ return [
     |
     */
 
-    'custom_permissions' => [],
+    'custom_permissions' => [
+        // 'Reject:DamageReport' => [
+        //     'name' => 'Reject Damage Report',
+        //     'description' => 'Reject a damage report',
+        // ],
+        // 'Request:GISReview' => [
+        //     'name' => 'Request GIS Review',
+        //     'description' => 'Request a GIS review',
+        // ],
+        // 'Preapprove:DamageReport' => [
+        //     'name' => 'Preapprove Damage Report',
+        //     'description' => 'Preapprove a damage report',
+        // ],
+        // 'Activate:FieldTask' => [
+        //     'name' => 'Activate Field Task',
+        //     'description' => 'Activate a field task',
+        // ],
+        // 'AddMember:FieldTeam' => [
+        //     'name' => 'Add Member to Field Team',
+        //     'description' => 'Add a member to a field team',
+        // ],
+        // 'RemoveMember:FieldTeam' => [
+        //     'name' => 'Remove Member from Field Team',
+        //     'description' => 'Remove a member from a field team',
+        // ],
+    ],
 
     /*
     |--------------------------------------------------------------------------

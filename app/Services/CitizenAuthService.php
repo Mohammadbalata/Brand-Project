@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\CitizenVerificationStatus;
+use App\Http\Requests\Citizen\CompleteCitizenSignupRequest;
 use App\Models\Citizen;
 use App\Services\StorageService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\ForbiddenHttpException;
@@ -14,52 +17,45 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class CitizenAuthService
 {
-    // protected StorageService $storageService;
-
-    // public function __construct(StorageService $storageService)
-    // {
-    //     $this->storageService = $storageService;
-    // }
-
     /**
      * Complete citizen signup
      */
-    public function completeCitizenSignup(array $dto, $uploads = null)
+    public function completeCitizenSignup(CompleteCitizenSignupRequest $request)
     {
-        $citizen = Citizen::where('national_id', $dto['nationalId'])->first();
+        $citizen = Citizen::where('national_id', $request->national_id)->first();
 
         if (!$citizen) {
-            return jsonResponse(false, 401, 'المستخدم غير موجود');
+            return jsonResponse(false, 401, __('app.api.messages.citizen_not_found'));
         }
 
         if ($citizen->password) {
-            return jsonResponse(false, 409, 'تم إكمال التسجيل مسبقاً. يرجى تسجيل الدخول.');
+            return jsonResponse(false, 409, __('app.api.messages.citizen_already_registered'));
         }
 
-        if ($citizen->verification_status !== 'NATIONAL_ID_VERIFIED') {
-            return jsonResponse(false, 403, 'يجب إكمال التحقق من الهوية قبل التسجيل');
+        if ($citizen->verification_status !== CitizenVerificationStatus::NATIONAL_ID_VERIFIED) {
+            return jsonResponse(false, 403, __('app.api.citizen_verification_required'));
         }
 
-        // $avatar = null;
-        // if ($uploads && isset($uploads['avatar'])) {
-        //     $file = $this->storageService->handleUpload($uploads['avatar'], 'avatars');
-        //     $avatar = $file['url'];
-        // }
 
-        $hashed = Hash::make($dto['password']);
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')
+                ->store('avatars', 'public');
+        }
+
+        $hashed = Hash::make($request->password);
 
         try {
             DB::beginTransaction();
 
             $citizen->update([
-                // 'avatar' => $avatar,
+                'avatar' => $path ?? null,
                 'password' => $hashed,
-                'family_members_number' => (int)$dto['familyMembersNumber'],
-                'full_name' => "{$dto['firstName']} {$dto['fatherName']} {$dto['grandfatherName']} {$dto['familyName']}",
-                'phone_number' => $dto['phoneNumber'],
-                'email' => $dto['email'],
-                'whatsapp_number' => $dto['whatsappNumber'],
-                'verification_status' => 'QUESTIONS_VERIFIED',
+                'family_members_number' => (int)$request->family_members_number,
+                'full_name' => "{$request->first_name} {$request->father_name} {$request->grandfather_name} {$request->family_name}",
+                'phone_number' => $request->phone_number,
+                'email' => $request->email,
+                'whatsapp_number' => $request->whatsapp_number,
+                'verification_status' => CitizenVerificationStatus::QUESTIONS_VERIFIED,
             ]);
 
             DB::commit();
@@ -68,8 +64,8 @@ class CitizenAuthService
 
             return [
                 'success' => true,
-                'message' => 'تم إكمال التسجيل بنجاح',
-                'user' => $citizen->makeHidden('password'),
+                'message' => __('app.api.messages.citizen_signup_completed_successfully'),
+                'citizen' => $citizen->makeHidden('password'),
                 'token' => $token,
             ];
         } catch (\Illuminate\Database\QueryException $e) {
@@ -79,15 +75,15 @@ class CitizenAuthService
             if ($e->getCode() === '23000') { // SQLSTATE 23000 = integrity constraint violation
                 $msg = $e->getMessage();
                 if (str_contains($msg, 'email')) {
-                    throw new ConflictHttpException('البريد الإلكتروني مستخدم بالفعل');
+                    throw new ConflictHttpException(__('app.api.validation_messages.email_already_registered'));
                 }
                 if (str_contains($msg, 'phone_number')) {
-                    throw new ConflictHttpException('رقم الهاتف مستخدم بالفعل');
+                    throw new ConflictHttpException(__('app.api.validation_messages.phone_number_already_registered'));
                 }
                 if (str_contains($msg, 'whatsapp_number')) {
-                    throw new ConflictHttpException('رقم الواتساب مستخدم بالفعل');
+                    throw new ConflictHttpException(__('app.api.validation_messages.whatsapp_number_already_registered'));
                 }
-                throw new ConflictHttpException('البيانات المدخلة مستخدمة بالفعل');
+                throw new ConflictHttpException(__('app.api.validation_messages.data_already_registered'));
             }
 
             throw $e;
@@ -102,24 +98,22 @@ class CitizenAuthService
         $citizen = Citizen::where('national_id', $nationalId)->first();
 
         if (!$citizen) {
-            // throw new UnauthorizedHttpException('', 'المستخدم غير موجود');
-            return jsonResponse(false, 401, 'المستخدم غير موجود');
+            return jsonResponse(false, 401, __('app.api.messages.citizen_not_found'));
         }
 
         if (!$citizen->password) {
-            return jsonResponse(false, 403, 'لم يتم إكمال التسجيل بعد');
+            return jsonResponse(false, 403, __('app.api.messages.citizen_signup_not_completed'));
         }
 
         if (!Hash::check($password, $citizen->password)) {
-            // throw new UnauthorizedHttpException('', 'كلمة المرور غير صحيحة');
-            return jsonResponse(false, 401, 'كلمة المرور غير صحيحة');
+            return jsonResponse(false, 401, __('app.api.messages.invalid_credentials'));
         }
 
         $token = $citizen->createToken('api-token')->plainTextToken;
 
         return [
             'success' => true,
-            'message' => 'تم تسجيل الدخول بنجاح',
+            'message' => __('app.api.messages.login_successfully'),
             'user' => $citizen->makeHidden('password'),
             'token' => $token,
         ];
@@ -133,15 +127,15 @@ class CitizenAuthService
         $existingCitizen = Citizen::where('id', $citizen->id)->first(['id', 'password']);
 
         if (!$existingCitizen) {
-            return jsonResponse(false, 401, 'المستخدم غير موجود');
+            return jsonResponse(false, 401, __('app.api.messages.citizen_not_found'));
         }
 
         if (!$existingCitizen->password) {
-            return jsonResponse(false, 403, 'التسجيل غير مكتمل');
+            return jsonResponse(false, 403, __('app.api.messages.citizen_signup_not_completed'));
         }
 
         if (!Hash::check($dto['oldPassword'], $existingCitizen->password)) {
-            return jsonResponse(false, 401, 'كلمة المرور القديمة غير صحيحة');
+            return jsonResponse(false, 401, __('app.api.messages.invalid_credentials'));
         }
 
         $existingCitizen->password = $dto['newPassword'];
@@ -149,7 +143,7 @@ class CitizenAuthService
 
         return [
             'success' => true,
-            'message' => 'تم تغيير كلمة المرور بنجاح',
+            'message' => __('app.api.messages.password_changed_successfully'),
         ];
     }
 }

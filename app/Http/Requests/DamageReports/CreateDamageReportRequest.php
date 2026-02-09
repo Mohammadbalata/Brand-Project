@@ -29,10 +29,10 @@ class CreateDamageReportRequest extends FormRequest
             'neighborhood_id' => ['required', 'integer', 'exists:neighborhoods,id'],
             'landmark' => ['nullable', 'string', 'max:255'],
             'damage_details' => ['required', 'json', 'max:1000'],
-            'before_war_image' => ['nullable', 'file', 'image', 'max:5120'],
-            'after_war_image' => ['nullable', 'file', 'image', 'max:5120'],
-            'owner_ship_documents' => ['nullable', 'array', 'max:5'],
-            'owner_ship_documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'before_damage_image' => ['nullable', 'file', 'image', 'max:5120'],
+            'after_damage_image' => ['nullable', 'file', 'image', 'max:5120'],
+            'ownership_documentss' => ['nullable', 'array', 'max:5'],
+            'ownership_documentss.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
     }
 }

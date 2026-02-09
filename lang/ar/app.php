@@ -2,7 +2,7 @@
 
 return [
 
-    //Resources Labels
+    // Resources Labels
     'user' => 'مستخدم',
     'users' => 'المستخدمون',
     'citizen' => 'مواطن',
@@ -58,6 +58,7 @@ return [
     'submitted' => 'مرسل',
     'in_progress' => 'قيد التنفيذ',
     'completed' => 'منجز',
+    'rejected' => 'مرفوض',
     'pending' => 'قيد الانتظار',
     'national_id_verified' => 'الرقم الوطني موثق',
     'questions_verified' => 'أسئلة التحقق موثقة',
@@ -75,9 +76,8 @@ return [
     'note' => 'الملاحظة',
     'added_by' => 'أضيف بواسطة',
 
-
-
-
+    'request_gis_review' => 'طلب مراجعة GIS',
+    
     'report_code' => 'رمز البلاغ',
     'low' => 'منخفض',
     'medium' => 'متوسط',
@@ -85,20 +85,36 @@ return [
     'very_high' => 'عالي جدا',
     'critical' => 'حرج',
     'very_critical' => 'حرج جدا',
-
-
+    
+    'reject' => 'رفض',
+    
     'none' => 'لا شيء',
-
+    
     'active' => 'نشط',
     'inactive' => 'غير نشط',
     'password_edit_hint' => 'اتركه فارغًا للاحتفاظ بكلمة المرور الحالية',
-
-
+    'gis_review' => 'مراجعة نظم المعلومات الجغرافية',
+    'gis_reviews' => 'مراجعات نظم المعلومات الجغرافية',
+    'issue_type' => 'نوع المشكلة',
+    'suggested_latitude' => 'خط العرض المقترح',
+    'suggested_longitude' => 'خط الطول المقترح',
+    
+    'wrong_location' => 'موقع خاطئ',
+    'wrong_damage_type' => 'نوع الضرر خاطئ',
+    'wrong_damage_level' => 'مستوى الضرر خاطئ',
+    'wrong_damage_details' => 'تفاصيل الضرر خاطئة',
+    'wrong_damage_attachments' => 'مرفقات الضرر خاطئة',
+    'wrong_damage_notes' => 'ملاحظات الضرر خاطئة',
+    
+    
     'high_priority' => 'أولوية عالية',
     'medium_priority' => 'أولوية متوسطة',
     'low_priority' => 'أولوية منخفضة',
-
-
+    'report_details' => 'تفاصيل البلاغ',
+    'before_damage_image' => 'صورة ما قبل الدمار',
+    'after_damage_image' => 'صورة ما بعد الدمار',
+    'damage_attachments' => 'مرفقات الضرر',
+    'ownership_documents' => 'وثائق الملكية',
     'national_id' => 'رقم الهوية',
     'full_name' => 'الاسم الكامل',
     'avatar' => 'الصورة الشخصية',
@@ -119,11 +135,21 @@ return [
     'activate_field_task' => 'تفعيل المهمة الميدانية',
     'activate_field_task_modal_heading' => 'تفعيل المهمة الميدانية',
     'activate_field_task_modal_submit_action_label' => 'تفعيل المهمة الميدانية',
-
+    'reject_damage_report' => 'رفض البلاغ',
+    'reject_damage_report_modal_heading' => 'رفض البلاغ',
+    'reject_damage_report_modal_submit_action_label' => 'رفض البلاغ',
+    'reject_reason' => 'سبب الرفض',
+    'damage_report_rejected_successfully' => 'تم رفض البلاغ بنجاح',
     'member_removed_successfully' => 'تمت إزالة العضو',
     'remove_member_modal_heading' => 'إزالة عضو من الفريق',
     'remove_member_modal_submit_action_label' => 'إزالة عضو',
     'field_task_activated_successfully' => 'تم تفعيل المهمة الميدانية بنجاح',
+    'gis_review_requested_successfully' => 'تم طلب مراجعة نظم المعلومات الجغرافية بنجاح',
+    'gis_review_requested_modal_heading' => 'طلب مراجعة نظم المعلومات الجغرافية',
+    'gis_review_requested_modal_submit_action_label' => 'طلب مراجعة نظم المعلومات الجغرافية',
+   
+   
+   
     // Notifications Messages
     'database_notifications' => [
         'team_member_added_title' => 'تمت إضافتك إلى فريق ميداني',
@@ -134,7 +160,109 @@ return [
 
 
 
+
+
+
+    // Building Types & Attributes
+    'building_type' => 'نوع المبنى',
+    'independent_building' => 'مبنى مستقل',
+    'apartment_inside_building' => 'شقة داخل مبنى',
+    'residential_building' => 'مبنى سكني',
+    'tower' => 'برج',
+    'comp_house' => 'منزل مجمع',
+    'additional_buildings' => 'مباني إضافية',
+
+    'number_of_floors' => 'عدد الطوابق',
+    'floors_count' => 'عدد الطوابق',
+    'ground_floor_area' => 'مساحة الطابق الأرضي',
+    'common_floor_area' => 'مساحة الطابق المتكرر',
+    'roof_type' => 'نوع السقف',
+    'wall_type' => 'نوع الجدران',
+    'building_age' => 'عمر البناء',
+    'damage_percentage' => 'نسبة الضرر',
+    'damage_type' => 'نوع الضرر',
+    'damage_types' => 'أنواع الضرر',
+    'is_habitable' => 'صالح للسكن',
+    'additional_notes' => 'ملاحظات إضافية',
+    'property_type' => 'نوع العقار',
+    'property_owner_name' => 'اسم مالك العقار',
+
+    'floor_number' => 'رقم الطابق',
+    'apartment_number' => 'رقم الشقة',
+    'property_area' => 'مساحة العقار',
+    'usage_type' => 'نوع الاستخدام',
+    'main_building_damage' => 'ضرر المبنى الرئيسي',
+
+    'apartments_per_floor' => 'عدد الشقق في الطابق',
+    'other_usage_type' => 'نوع استخدام آخر',
+    'collapsed_floors' => 'الطوابق المنهارة',
+    'partial_collapses' => 'انهيارات جزئية',
+    'critical_column_damage' => 'ضرر جسيم في الأعمدة',
+    'critical_shear_wall_damage' => 'ضرر جسيم في جدران القص',
+    'critical_roof_belts' => 'ضرر جسيم في أحزمة السقف',
+    'unusable_floors' => 'طوابق غير صالحة للاستخدام',
+    'mixed_usage' => 'استخدام مختلط',
+    'units_count' => 'عدد الوحدات',
+
+    'room_type' => 'نوع الغرفة',
+    'other_room_type' => 'نوع غرفة آخر',
+    'construction_type' => 'نوع البناء',
+
     //Api Labels
+    'api' => [
+        'messages' => [
+            'citizen_profile_retrieved_successfully' => 'تم الحصول على الملف الشخصي بنجاح',
+            'my_damage_reports_retrieved_successfully' => 'تم الحصول على بلاغات الضرر الخاصة بك بنجاح',
+            'citizen_profile_updated_successfully' => 'تم تحديث الملف الشخصي بنجاح',
+            'damage_report_created_successfully' => 'تم إنشاء بلاغ الضرر بنجاح',
+            'damage_report_updated_successfully' => 'تم تحديث بلاغ الضرر بنجاح',
+            'damage_report_retrieved_successfully' => 'تم الحصول على بلاغ الضرر بنجاح',
+            'damage_report_not_found' => 'بلاغ الضرر غير موجود',
+
+
+            'citizen_not_found' => 'المستخدم غير موجود',
+            'citizen_already_registered' => 'تم إكمال التسجيل مسبقاً. يرجى تسجيل الدخول.',
+            'citizen_verification_required' => 'يجب إكمال التحقق من الهوية قبل التسجيل',
+            'citizen_signup_completed_successfully' => 'تم إكمال التسجيل بنجاح',
+            'email_already_registered' => 'البريد الإلكتروني مستخدم بالفعل',
+            'phone_number_already_registered' => 'رقم الهاتف مستخدم بالفعل',
+            'whatsapp_number_already_registered' => 'رقم الواتساب مستخدم بالفعل',
+            'data_already_registered' => 'البيانات المدخلة مستخدمة بالفعل',
+            'citizen_signup_not_completed' => 'التسجيل غير مكتمل',
+            'invalid_credentials' => 'كلمة المرور غير صحيحة',
+            'password_changed_successfully' => 'تم تغيير كلمة المرور بنجاح',
+            'logout_successfully' => 'تم تسجيل الخروج بنجاح',
+            'old_password_mismatch' => 'كلمة المرور القديمة غير صحيحة',
+            'old_password_required' => 'كلمة المرور القديمة مطلوبة',
+            'new_password_required' => 'كلمة المرور الجديدة مطلوبة',
+            'new_password_min' => 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل',
+            'login_successfully' => 'تم تسجيل الدخول بنجاح',
+            'citizen_profile_updated_successfully' => 'تم تحديث الملف الشخصي بنجاح',
+        ],
+
+        'validation_messages' => [
+            'national_id_required' => 'الرقم الوطني مطلوب',
+            'national_id_exists' => 'الرقم الوطني موجود بالفعل',
+            'avatar_required' => 'الصورة مطلوبة',
+            'avatar_image' => 'الصورة يجب أن تكون صورة',
+            'avatar_mimes' => 'الصورة يجب أن تكون من نوع jpeg, png, jpg, gif',
+            'avatar_max' => 'الصورة يجب أن تكون بحجم 2 ميجابايت على الأقل',
+            'first_name_required' => 'الاسم الأول مطلوب',
+            'father_name_required' => 'اسم الأب مطلوب',
+            'grandfather_name_required' => 'اسم الجد مطلوب',
+            'family_name_required' => 'اسم العائلة مطلوب',
+            'password_required' => 'كلمة المرور مطلوبة',
+            'password_min' => 'كلمة المرور يجب أن تكون 6 أحرف على الأقل',
+            'family_members_number_required' => 'عدد أفراد الأسرة مطلوب',
+            'family_members_number_integer' => 'عدد أفراد الأسرة يجب أن يكون رقمًا',
+            'family_members_number_min' => 'عدد أفراد الأسرة يجب أن يكون 1 على الأقل',
+            'phone_number_required' => 'رقم الهاتف مطلوب',
+            'email_required' => 'البريد الإلكتروني مطلوب',
+            'email_invalid' => 'البريد الإلكتروني غير صحيح',
+            'whatsapp_number_required' => 'رقم الواتساب مطلوب',
+            'whatsapp_number_string' => 'رقم الواتساب يجب أن يكون نصًا',
+        ],
+    ],
 
 
 ];
