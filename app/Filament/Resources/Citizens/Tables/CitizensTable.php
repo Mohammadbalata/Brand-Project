@@ -9,6 +9,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
 class CitizensTable
@@ -31,18 +32,27 @@ class CitizensTable
                 TextColumn::make('phone_number')
                     ->label(__('app.phone_number'))
                     ->searchable(),
+
                 TextColumn::make('email')
                     ->label(__('app.email'))
                     ->searchable(),
+                ToggleColumn::make('is_active')
+                    ->label(__('app.is_active')),
                 TextColumn::make('gender')
                     ->label(__('app.gender'))
-                    ->badge(),
+                    ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('verification_status')
                     ->label(__('app.verification_status'))
-                    ->badge(),
+                    ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('status')
                     ->label(__('app.status'))
                     ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
             ])
             ->filters([
                 //

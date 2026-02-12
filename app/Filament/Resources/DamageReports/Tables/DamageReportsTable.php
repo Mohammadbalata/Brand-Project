@@ -12,8 +12,10 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 
@@ -59,6 +61,10 @@ class DamageReportsTable
             ])
             ->filters([
                 TrashedFilter::make(),
+                // Filter::make('status')->schema([
+                //     Select::make('status')
+                //     ->options(DamageReportStatus::options())
+                // ])
             ])
             ->recordActions([
                 ActionGroup::make([

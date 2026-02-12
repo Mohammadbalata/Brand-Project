@@ -105,6 +105,10 @@ class DamageReport extends Model
         return $this->hasMany(GisReview::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(DamageReportReview::class);
+    }
 
 
     public static function generateReportCode(): string

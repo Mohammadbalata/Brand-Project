@@ -5,6 +5,7 @@ namespace App\Filament\Resources\DamageReports\Pages;
 use App\Filament\Resources\DamageReports\DamageReportResource;
 use App\Models\DamageReport;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Concerns\InteractsWithForms;
 // use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Schema;
@@ -13,13 +14,13 @@ use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Illuminate\Database\Eloquent\Model;
 
 class ViewDamageReport extends ViewRecord
 {
     protected static string $resource = DamageReportResource::class;
 
-
-
+    
     public function infolist(Schema $schema): Schema
     {
 
@@ -37,6 +38,7 @@ class ViewDamageReport extends ViewRecord
 
                     TextEntry::make('citizen.full_name')
                         ->label(__('app.citizen')),
+                   
 
                     TextEntry::make('neighborhood.name')
                         ->label(__('app.neighborhood')),
@@ -53,6 +55,7 @@ class ViewDamageReport extends ViewRecord
                     TextEntry::make('description')
                         ->label(__('app.description'))
                         ->columnSpanFull(),
+
                 ])
                 ->columns(2),
 

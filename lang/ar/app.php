@@ -218,7 +218,7 @@ return [
             'damage_report_updated_successfully' => 'تم تحديث بلاغ الضرر بنجاح',
             'damage_report_retrieved_successfully' => 'تم الحصول على بلاغ الضرر بنجاح',
             'damage_report_not_found' => 'بلاغ الضرر غير موجود',
-
+            'unable_to_login' => 'هذا الحساب غير نشط',
 
             'citizen_not_found' => 'المستخدم غير موجود',
             'citizen_already_registered' => 'تم إكمال التسجيل مسبقاً. يرجى تسجيل الدخول.',
