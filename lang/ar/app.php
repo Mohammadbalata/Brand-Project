@@ -105,7 +105,12 @@ return [
     'wrong_damage_details' => 'تفاصيل الضرر خاطئة',
     'wrong_damage_attachments' => 'مرفقات الضرر خاطئة',
     'wrong_damage_notes' => 'ملاحظات الضرر خاطئة',
-    
+    'verification' => 'التحقق',
+    'approve' => 'اعتماد',
+    'pass' => 'تمرير',
+    'field_task_report' => 'تقرير مهمة ميدانية',
+    'field_task_reports' => 'تقارير المهمات الميدانية',
+
     
     'high_priority' => 'أولوية عالية',
     'medium_priority' => 'أولوية متوسطة',

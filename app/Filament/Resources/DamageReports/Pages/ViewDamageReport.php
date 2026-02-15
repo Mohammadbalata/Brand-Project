@@ -4,132 +4,313 @@ namespace App\Filament\Resources\DamageReports\Pages;
 
 use App\Filament\Resources\DamageReports\DamageReportResource;
 use App\Models\DamageReport;
+use App\Models\DamageReportReview;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Concerns\InteractsWithForms;
-// use Filament\Actions\EditAction;
-use Filament\Resources\Pages\ViewRecord;
-use Filament\Schemas\Schema;
-use Filament\Infolists\Components\TextEntry;
-use Filament\Infolists\Components\ImageEntry;
-use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Schemas\Components\Grid;
+use Filament\Forms\Components\Radio;
 use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Schema;
+use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Components\Group;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
+use Filament\Forms\Get;
+use Filament\Forms\Components\Placeholder;
 
-class ViewDamageReport extends ViewRecord
+class ViewDamageReport extends EditRecord
 {
     protected static string $resource = DamageReportResource::class;
 
-    
-    public function infolist(Schema $schema): Schema
+    public function form(Schema $schema): Schema
     {
+        return $schema
+            ->components([
+                Section::make(__('app.report_details'))
+                    ->schema([
+                        $this->createVerificationRow('report_code', 'report_code', true),
+                        $this->createVerificationRow('status', 'status', true),
+                        $this->createVerificationRow('citizen.full_name', 'citizen', true),
+                        $this->createVerificationRow('neighborhood.name', 'neighborhood', true),
+                        $this->createVerificationRow('address', 'address'),
+                        $this->createVerificationRow('landmark', 'landmark'),
+                        $this->createVerificationRow('initial_damage_level', 'initial_damage_level'),
+                        $this->createVerificationRow('description', 'description', false, true),
+                    ]),
 
+                Section::make(__('app.damage_details'))
+                    ->schema(function (Model $record) {
+                        $components = [];
+                        $details = $record->damage_details ?? [];
 
-        return $schema->columns(1)->components([
-            Section::make(__('app.report_details'))
-                ->schema([
-                    TextEntry::make('report_code')
-                        ->label(__('app.report_code'))
-                        ->copyable(),
+                        // Handle empty details
+                        if (empty($details)) {
+                            return [TextEntry::make('no_details')->state(__('app.no_details'))];
+                        }
 
-                    TextEntry::make('status')
-                        ->label(__('app.status'))
-                        ->badge(),
+                        foreach ($details as $key => $value) {
+                            $label = __('app.' . $key);
 
-                    TextEntry::make('citizen.full_name')
-                        ->label(__('app.citizen')),
-                   
-
-                    TextEntry::make('neighborhood.name')
-                        ->label(__('app.neighborhood')),
-
-                    TextEntry::make('address')
-                        ->label(__('app.address')),
-
-                    TextEntry::make('landmark')
-                        ->label(__('app.landmark')),
-
-                    TextEntry::make('initial_damage_level')
-                        ->label(__('app.initial_damage_level')),
-
-                    TextEntry::make('description')
-                        ->label(__('app.description'))
-                        ->columnSpanFull(),
-
-                ])
-                ->columns(2),
-
-
-            Section::make(__('app.damage_details'))
-                ->schema([
-                    KeyValueEntry::make('damage_details')
-                        ->getStateUsing(function ($record) {
-
-                            $state = $record->damage_details;
-
-                            if (empty($state)) {
-                                return [];
-                            }
-
-                            $result = [];
-
-                            foreach ($state as $key => $value) {
-                                $label = __('app.' . $key);
-
-                                // Text
-                                if (is_string($value) || is_numeric($value)) {
-                                    $result[$label] = $value;
-                                }
-
-                                // Nested object
-                                elseif (is_array($value) && array_keys($value) !== range(0, count($value) - 1)) {
-                                    foreach ($value as $subKey => $subValue) {
-                                        $subLabel = __('app.' . $subKey);
-                                        $result[$subLabel] = $subValue;
-                                    }
+                            if (is_string($value) || is_numeric($value)) {
+                                $components[] = $this->createDynamicVerificationOk($key, $label, $value);
+                            } elseif (is_array($value)) {
+                                foreach ($value as $subKey => $subValue) {
+                                    $subLabel = __('app.' . $subKey);
+                                    // Combine keys for unique field name
+                                    $combinedKey = $key . '_' . $subKey; // Sanitize logic moved here
+                                    $components[] = $this->createDynamicVerificationOk($combinedKey, "$label - $subLabel", $subValue);
                                 }
                             }
+                        }
+                        return $components;
+                    }),
 
-                            return $result;
-                        }),
-                ]),
+                Section::make(__('app.damage_attachments'))
+                    ->schema(function (Model $record) {
+                        $attachments = $record->damageAttachments ?? [];
+                        return collect($attachments)->map(function ($attachment, $index) {
+                            $isImage = $attachment['file_url'] && preg_match('/\.(jpg|jpeg|png|gif)$/i', $attachment['file_url']);
+                            $category = $attachment['category'] ?? 'General';
+                            $key = 'attachment_' . $attachment['id'];
 
-            Section::make(__('app.damage_attachments'))
-                ->schema([
-                    Grid::make(2)
-                        ->schema(function ($record) {
-                            $attachments = $record->damageAttachments ?? [];
-                            return collect($attachments)->map(
-                                fn($attachment) => Grid::make(1)
-                                    ->schema([
-                                        $attachment['file_url'] && preg_match('/\.(jpg|jpeg|png|gif)$/i', $attachment['file_url'])
-                                            ? ImageEntry::make('file_url')
-                                            ->label(__('app.' . $attachment['category']))
-                                            ->default($attachment['file_url'] ?? '')
-                                            ->imageHeight(250)
-                                            : FileUpload::make('file_url')
-                                            ->label(__('app.' . $attachment['category']))
-                                            ->default($attachment['file_url'] ?? '')
-                                            ->downloadable(),
-                                    ])
-                            )->toArray();
-                        }),
-                ])
-                ->columns(1),
+                            return Group::make()
+                                ->schema([
+                                    Grid::make(12)
+                                        ->schema([
+                                            // Label
+                                            Placeholder::make('lbl_' . $key)
+                                                ->hiddenLabel()
+                                                ->content(__('app.' . $category))
+                                                ->extraAttributes(['class' => 'font-bold'])
+                                                ->columnSpan(2),
 
+                                            // content
+                                            Placeholder::make('display_' . $key)
+                                                ->hiddenLabel()
+                                                ->content(
+                                                    $isImage
+                                                        ? new HtmlString("<img src='{$attachment['file_url']}' style='max-height: 100px; border-radius: 6px;' />")
+                                                        : new HtmlString("<a href='{$attachment['file_url']}' target='_blank' class='text-primary-600 underline'>Download File</a>")
+                                                )
+                                                ->columnSpan(3),
 
+                                            // Radio
+                                            Radio::make("reviews.{$key}.is_checked")
+                                                ->hiddenLabel()
+                                                ->inline()
+                                                ->boolean()
+                                                ->options([
+                                                    true => __('app.approve'),
+                                                    false => __('app.pass'),
+                                                ])
+                                                ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                                                ->columnSpan(3),
 
+                                            // Note
+                                            TextInput::make("reviews.{$key}.note")
+                                                ->hiddenLabel()
+                                                ->placeholder(__('app.note'))
+                                                ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                                                ->columnSpan(4),
+                                        ])->extraAttributes(['class' => 'items-center']),
 
+                                    // Other Reviews Summary
+                                    Placeholder::make('summary_' . $key)
+                                        ->hiddenLabel()
+                                        ->content(fn() => new HtmlString($this->getOthersReviewsHtml($key)))
+                                        ->visible(fn() => !empty($this->getOthersReviewsHtml($key))),
+                                ])->extraAttributes(['class' => 'border-b pb-4 mb-4']);
+                        })->toArray();
+                    }),
+            ]);
+    }
 
-        ]);
+    // Helper to create a row with Display + Verification controls
+    protected function createVerificationRow(string $attribute, string $labelKey, bool $isRelation = false, bool $isTextarea = false)
+    {
+        $fieldName = str_replace('.', '_', $attribute);
+
+        return Group::make()
+            ->schema([
+                Grid::make(12)
+                    ->schema([
+                        // Label
+                        \Filament\Forms\Components\Placeholder::make('label_' . $fieldName)
+                            ->hiddenLabel()
+                            ->content(__('app.' . $labelKey))
+                            ->extraAttributes(['class' => 'font-bold'])
+                            ->columnSpan(2),
+
+                        // Value
+                        \Filament\Forms\Components\Placeholder::make('value_' . $fieldName)
+                            ->hiddenLabel()
+                            ->content(fn($record) => data_get($record, $attribute))
+                            ->columnSpan(3),
+
+                        // Radio
+                        Radio::make("reviews.{$fieldName}.is_checked")
+                            ->hiddenLabel()
+                            ->inline()
+                            ->boolean()
+                            ->options([
+                                true => __('app.approve'),
+                                false => __('app.pass'),
+                            ])
+                            ->disabled(fn($record) => $record->reviews->where('field_name', $fieldName)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                            ->columnSpan(3),
+
+                        // Note
+                        TextInput::make("reviews.{$fieldName}.note")
+                            ->hiddenLabel()
+                            ->placeholder(__('app.note'))
+                            ->disabled(fn($record) => $record->reviews->where('field_name', $fieldName)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                            ->columnSpan(4),
+                    ])->extraAttributes(['class' => 'items-center']),
+
+                // Other Reviews Summary
+                \Filament\Forms\Components\Placeholder::make('summary_' . $fieldName)
+                    ->hiddenLabel()
+                    ->content(fn() => new HtmlString($this->getOthersReviewsHtml($fieldName)))
+                    ->visible(fn() => !empty($this->getOthersReviewsHtml($fieldName))),
+            ])
+            ->extraAttributes(['class' => 'border-b pb-2 mb-2']);
+    }
+
+    protected function createDynamicVerificationOk(string $key, string $label, $value)
+    {
+        $safeKey = str_replace('.', '_', $key);
+
+        return Group::make()
+            ->schema([
+                Grid::make(12)
+                    ->schema([
+                        // Label
+                        \Filament\Forms\Components\Placeholder::make('dyn_label_' . $safeKey)
+                            ->hiddenLabel()
+                            ->content($label)
+                            ->extraAttributes(['class' => 'font-bold'])
+                            ->columnSpan(2),
+
+                        // Value
+                        \Filament\Forms\Components\Placeholder::make('dyn_val_' . $safeKey)
+                            ->hiddenLabel()
+                            ->content($value)
+                            ->columnSpan(3),
+
+                        // Radio
+                        Radio::make("reviews.{$safeKey}.is_checked")
+                            ->hiddenLabel()
+                            ->inline()
+                            ->boolean()
+                            ->options([
+                                true => __('app.approve'),
+                                false => __('app.pass'),
+                            ])
+                            ->disabled(fn($record) => $record->reviews->where('field_name', $safeKey)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                            ->columnSpan(3),
+
+                        // Note
+                        TextInput::make("reviews.{$safeKey}.note")
+                            ->hiddenLabel()
+                            ->placeholder(__('app.note'))
+                            ->disabled(fn($record) => $record->reviews->where('field_name', $safeKey)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                            ->columnSpan(4),
+                    ])->extraAttributes(['class' => 'items-center']),
+
+                // Other Reviews Summary
+                \Filament\Forms\Components\Placeholder::make('dyn_summary_' . $safeKey)
+                    ->hiddenLabel()
+                    ->content(fn() => new HtmlString($this->getOthersReviewsHtml($safeKey)))
+                    ->visible(fn() => !empty($this->getOthersReviewsHtml($safeKey))),
+            ])
+            ->extraAttributes(['class' => 'border-b pb-2 mb-2']);
+    }
+
+    protected function getOthersReviewsHtml(string $fieldName): string
+    {
+        if (!$this->record || !$this->record->exists) return '';
+
+        $reviews = $this->record->reviews()
+            ->where('field_name', $fieldName)
+            ->where('reviewed_by', '!=', Auth::id())
+            ->with('reviewer')
+            ->get();
+
+        if ($reviews->isEmpty()) return '';
+
+        return $reviews->map(function ($review) {
+            $reviewerName = $review->reviewer->name ?? 'Unknown User';
+
+            if ($review->is_checked) {
+                // Approved
+                return "<div class='text-sm text-green-600 font-medium'>✓ Approved by {$reviewerName}</div>";
+            } else {
+                // Passed - only show if there is a note
+                if (!empty($review->note)) {
+                    return "<div class='text-sm text-amber-600'>Cannot Verify by {$reviewerName}: \"{$review->note}\"</div>";
+                }
+                return "";
+            }
+        })->filter()->implode('');
+    }
+
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        // Load existing reviews for the current user
+        if ($this->record && $this->record->exists) {
+            $reviews = $this->record->reviews()
+                ->where('reviewed_by', Auth::id())
+                ->get();
+
+            foreach ($reviews as $review) {
+                // Ensure key is safe
+                $safeKey = str_replace('.', '_', $review->field_name);
+                $data['reviews'][$safeKey]['is_checked'] = (bool) $review->is_checked;
+                $data['reviews'][$safeKey]['note'] = $review->note;
+            }
+        }
+
+        return $data;
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        $reviewsData = $data['reviews'] ?? [];
+
+        // Save reviews
+        foreach ($reviewsData as $fieldName => $reviewData) {
+            // Skip if no decision made
+            if (!isset($reviewData['is_checked'])) {
+                continue;
+            }
+
+            DamageReportReview::updateOrCreate(
+                [
+                    'damage_report_id' => $record->id,
+                    'field_name' => $fieldName,
+                    'reviewed_by' => Auth::id(),
+                ],
+                [
+                    'is_checked' => $reviewData['is_checked'],
+                    'note' => $reviewData['note'] ?? null,
+                    'reviewed_at' => now(),
+                ]
+            );
+        }
+
+        return $record;
     }
 
     protected function getHeaderActions(): array
     {
-        return [
-            // EditAction::make()->visible(
-            //     auth()->user()->can('Update:DamageReport')
-            // ),
-        ];
+        return [];
     }
 }
+
+/*
+
+   
+*/

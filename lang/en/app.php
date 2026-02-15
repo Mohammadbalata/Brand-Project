@@ -105,6 +105,15 @@ return [
     'questions_verified' => 'Questions Verified',
     'report_code' => 'Report Code',
 
+
+
+    'verification' => 'verification',
+    'approve' => 'approve',
+    'pass' => 'pass',
+    'field_task_report' => 'Field Task Report',
+    'field_task_reports' => 'Field Task Reports',
+
+
     'request_gis_review' => 'Request GIS Review',
     'divorced' => 'Divorced',
     'widowed' => 'Widowed',
