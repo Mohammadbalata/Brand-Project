@@ -7,18 +7,31 @@ use Filament\Support\Contracts\HasColor;
 
 enum DamageReportStatus: string implements HasLabel, HasColor
 {
-    case SUBMITTED = 'SUBMITTED';
-    case IN_PROGRESS = 'IN_PROGRESS';
-    case COMPLETED = 'COMPLETED';
-    case REJECTED = 'REJECTED';
 
-    public function getLabel(): ?string // Rename label() to getLabel()
+    case SUBMITTED = 'SUBMITTED';
+    case UNDER_REVIEW = 'UNDER_REVIEW';
+    case NEED_COMPLETION = 'NEED_COMPLETION';
+    case PRE_APPROVED = 'PRE_APPROVED';
+    case REJECTED = 'REJECTED';
+    case FIELD_VERIFICATION_REQUIRED = 'FIELD_VERIFICATION_REQUIRED';
+    case FIELD_VERIFICATION_IN_PROGRESS = 'FIELD_VERIFICATION_IN_PROGRESS';
+    case FIELD_VERIFIED = 'FIELD_VERIFIED';
+    case APPROVED = 'APPROVED';
+    case ESCALATED = 'ESCALATED';
+
+    public function getLabel(): ?string
     {
         return match ($this) {
             self::SUBMITTED   => __('app.submitted'),
-            self::IN_PROGRESS => __('app.in_progress'),
-            self::COMPLETED   => __('app.completed'),
+            self::UNDER_REVIEW   => __('app.under_review'),
+            self::NEED_COMPLETION => __('app.need_completion'),
+            self::PRE_APPROVED   => __('app.pre_approved'),
             self::REJECTED   => __('app.rejected'),
+            self::FIELD_VERIFICATION_REQUIRED   => __('app.field_verification_required'),
+            self::FIELD_VERIFICATION_IN_PROGRESS   => __('app.field_verification_in_progress'),
+            self::FIELD_VERIFIED   => __('app.field_verified'),
+            self::APPROVED   => __('app.approved'),
+            self::ESCALATED   => __('app.escalated'),
         };
     }
 
@@ -26,9 +39,15 @@ enum DamageReportStatus: string implements HasLabel, HasColor
     {
         return match ($this) {
             self::SUBMITTED => 'gray',
-            self::IN_PROGRESS => 'warning',
-            self::COMPLETED => 'success',
+            self::UNDER_REVIEW => 'info',
+            self::NEED_COMPLETION => 'warning',
+            self::PRE_APPROVED => 'success',
             self::REJECTED => 'danger',
+            self::FIELD_VERIFICATION_REQUIRED => 'warning',
+            self::FIELD_VERIFICATION_IN_PROGRESS => 'warning',
+            self::FIELD_VERIFIED => 'success',
+            self::APPROVED => 'success',
+            self::ESCALATED => 'danger',
         };
     }
 

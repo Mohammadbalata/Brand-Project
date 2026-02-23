@@ -77,7 +77,7 @@ return [
     'added_by' => 'أضيف بواسطة',
 
     'request_gis_review' => 'طلب مراجعة GIS',
-    
+
     'report_code' => 'رمز البلاغ',
     'low' => 'منخفض',
     'medium' => 'متوسط',
@@ -85,11 +85,11 @@ return [
     'very_high' => 'عالي جدا',
     'critical' => 'حرج',
     'very_critical' => 'حرج جدا',
-    
+
     'reject' => 'رفض',
-    
+
     'none' => 'لا شيء',
-    
+
     'active' => 'نشط',
     'inactive' => 'غير نشط',
     'password_edit_hint' => 'اتركه فارغًا للاحتفاظ بكلمة المرور الحالية',
@@ -98,7 +98,7 @@ return [
     'issue_type' => 'نوع المشكلة',
     'suggested_latitude' => 'خط العرض المقترح',
     'suggested_longitude' => 'خط الطول المقترح',
-    
+
     'wrong_location' => 'موقع خاطئ',
     'wrong_damage_type' => 'نوع الضرر خاطئ',
     'wrong_damage_level' => 'مستوى الضرر خاطئ',
@@ -110,8 +110,13 @@ return [
     'pass' => 'تمرير',
     'field_task_report' => 'تقرير مهمة ميدانية',
     'field_task_reports' => 'تقارير المهمات الميدانية',
+    'under_review' => 'قيد المراجعة',
+    'all' => 'الكل',
+    'recommendation' => 'توصية',
+    'recommendations' => 'التوصيات',
+    'recommended_by' => 'أوصى بواسطة',
+    'recommendation_type' => 'نوع التوصية',
 
-    
     'high_priority' => 'أولوية عالية',
     'medium_priority' => 'أولوية متوسطة',
     'low_priority' => 'أولوية منخفضة',
@@ -152,9 +157,19 @@ return [
     'gis_review_requested_successfully' => 'تم طلب مراجعة نظم المعلومات الجغرافية بنجاح',
     'gis_review_requested_modal_heading' => 'طلب مراجعة نظم المعلومات الجغرافية',
     'gis_review_requested_modal_submit_action_label' => 'طلب مراجعة نظم المعلومات الجغرافية',
-   
-   
-   
+    'recommend_damage_report_rejection_modal_heading' => 'توصية برفض البلاغ',
+    'recommend_damage_report_rejection_successfully' => 'تم التوصية برفض البلاغ بنجاح',
+    'recommend_damage_report_preapproval_successfully' => 'تم التوصية بالموافقة المسبقة بنجاح',
+    'recommend_damage_report_preapproval_modal_heading' => 'توصية بالموافقة المسبقة',
+    'recommend_damage_report_field_task_activation_successfully' => 'تم التوصية بتفعيل المهمة الميدانية بنجاح',
+    'recommend_damage_report_field_task_activation_modal_heading' => 'توصية بتفعيل المهمة الميدانية',
+    'change_status_to_need_completion_successfully' => 'تم تغيير حالة البلاغ إلى الإكمال المطلوب بنجاح',
+    'change_status_to_need_completion_modal_heading' => 'تغيير حالة البلاغ إلى الإكمال المطلوب',
+
+    'change_to_need_completion' => 'طلب إكمال البيانات',
+    'preapproval' => 'موافقة مسبقة',
+    'rejection' => 'رفض',
+
     // Notifications Messages
     'database_notifications' => [
         'team_member_added_title' => 'تمت إضافتك إلى فريق ميداني',
@@ -208,10 +223,25 @@ return [
     'unusable_floors' => 'طوابق غير صالحة للاستخدام',
     'mixed_usage' => 'استخدام مختلط',
     'units_count' => 'عدد الوحدات',
-
+    'export_damage_report' => 'تصدير بلاغ الضرر',
     'room_type' => 'نوع الغرفة',
     'other_room_type' => 'نوع غرفة آخر',
     'construction_type' => 'نوع البناء',
+
+
+    'need_completion' => 'الإكمال المطلوب',
+    'pre_approved' => 'تم الموافقة المسبقة',
+    'field_verification_required' => 'التحقق الميداني المطلوب',
+    'field_verification_in_progress' => 'التحقق الميداني في التقدم',
+    'field_verified' => 'تم التحقق الميداني',
+    'approved' => 'تم الموافقة',
+    'escalated' => 'تم الترقي',
+
+
+    'preapproval_recommendation' => 'توصية بالموافقة المسبقة',
+    'rejection_recommendation' => 'توصية بالرفض',
+    'field_task_activation_recommendation' => 'توصية بتفعيل المهمة الميدانية',
+
 
     //Api Labels
     'api' => [
@@ -243,6 +273,7 @@ return [
             'new_password_min' => 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل',
             'login_successfully' => 'تم تسجيل الدخول بنجاح',
             'citizen_profile_updated_successfully' => 'تم تحديث الملف الشخصي بنجاح',
+            'neighborhoods_retrieved_successfully' => 'تم استرجاع الأحياء بنجاح',
         ],
 
         'validation_messages' => [

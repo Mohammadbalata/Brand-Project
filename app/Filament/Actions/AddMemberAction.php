@@ -21,7 +21,7 @@ class AddMemberAction extends Action
     {
         parent::setUp();
         $this->label(__('app.add_member'))
-            ->visible(auth()->user()->can('Create:FieldTeam'))
+            ->visible(auth()->user()->can('AddMember:FieldTeam'))
             ->icon('heroicon-o-user-plus')
             ->schema([
                 Select::make('user_id')

@@ -23,7 +23,7 @@ class ActivateFieldTaskAction extends Action
         parent::setUp();
 
         $this->label(__('app.activate_field_task'))
-            ->visible(fn($record): bool => !$record->fieldTask()->exists() && auth()->user()->can('Create:FieldTask'))
+            ->visible(fn($record): bool => !$record->fieldTask()->exists() && auth()->user()->can('Activate:FieldTask'))
             ->icon('heroicon-o-clipboard-document-check')
             ->schema([
                 Select::make('field_team_id')

@@ -19,7 +19,7 @@ class RejectDamageReportAction extends Action
 
         $this->label(__('app.reject'))
             ->visible(fn($record): bool =>
-            auth()->user()->hasRole('neighborhood_supervisor')
+            auth()->user()->can('Reject:DamageReport')
                 && $record->status == DamageReportStatus::SUBMITTED)
             ->icon('heroicon-o-x-circle')
             ->color('danger')

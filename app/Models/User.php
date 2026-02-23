@@ -74,7 +74,7 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasOne(FieldTeamMember::class);
     }
 
-   
+
     public function fieldTeam()
     {
         return $this->hasOneThrough(

@@ -3,21 +3,15 @@
 namespace App\Filament\Resources\DamageReports\Tables;
 
 use App\Enums\DamageReportStatus;
-use App\Filament\Actions\ActivateFieldTaskAction;
-use App\Filament\Actions\RejectDamageReportAction;
-use App\Filament\Actions\RequestGISReviewAction;
+use App\Filament\Exports\DamageReportExporter;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreBulkAction;
-use Filament\Forms\Components\Select;
-use Filament\Tables\Columns\SelectColumn;
+use Filament\Actions\ExportAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class DamageReportsTable
 {
@@ -61,21 +55,30 @@ class DamageReportsTable
             ])
             ->filters([
                 TrashedFilter::make(),
-                // Filter::make('status')->schema([
-                //     Select::make('status')
-                //     ->options(DamageReportStatus::options())
-                // ])
+                SelectFilter::make('status')
+                    ->label(__('app.status'))
+                    ->options(DamageReportStatus::options())
+                    ->searchable()
+                    ->preload()
             ])
             ->recordActions([
                 ActionGroup::make([
-                    // EditAction::make(),
-                    ActivateFieldTaskAction::make(),
-                    RejectDamageReportAction::make(),
-                    RequestGISReviewAction::make(),
+                    ExportAction::make()
+                        ->label(__('app.export_damage_report'))
+                        ->visible(auth()->user()->can('Export:DamageReport'))
+                        ->modifyQueryUsing(fn(Builder $query, $record) => $query->where('id', $record->id))
+                        ->exporter(DamageReportExporter::class),
+
+
+
+                    // RequestGISReviewAction::make(),
                 ])
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    // ExportBulkAction::make()
+                    //     ->visible(auth()->user()->can('Export:DamageReport'))
+                    //     ->exporter(DamageReportExporter::class),
                     // DeleteBulkAction::make(),
                     // ForceDeleteBulkAction::make(),
                     // RestoreBulkAction::make(),

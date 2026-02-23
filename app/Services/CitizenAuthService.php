@@ -101,7 +101,7 @@ class CitizenAuthService
             return jsonResponse(false, 401, __('app.api.messages.citizen_not_found'));
         }
 
-        if($citizen->is_active){
+        if (!$citizen->is_active) {
             return jsonResponse(false, 401, __('app.api.messages.unable_to_login'));
         }
 

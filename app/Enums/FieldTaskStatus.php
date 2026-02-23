@@ -10,6 +10,8 @@ enum FieldTaskStatus: string implements HasLabel, HasColor
     case PENDING = 'PENDING';
     case IN_PROGRESS = 'IN_PROGRESS';
     case COMPLETED = 'COMPLETED';
+    case APPROVED = 'APPROVED';
+    case REJECTED = 'REJECTED';
 
     public function getLabel(): ?string
     {
@@ -17,6 +19,8 @@ enum FieldTaskStatus: string implements HasLabel, HasColor
             self::PENDING => __('app.pending'),
             self::IN_PROGRESS => __('app.in_progress'),
             self::COMPLETED => __('app.completed'),
+            self::APPROVED => __('app.approved'),
+            self::REJECTED => __('app.rejected'),
         };
     }
 
@@ -26,6 +30,8 @@ enum FieldTaskStatus: string implements HasLabel, HasColor
             self::PENDING => 'danger',
             self::IN_PROGRESS => 'warning',
             self::COMPLETED => 'success',
+            self::APPROVED => 'success',
+            self::REJECTED => 'danger',
         };
     }
 

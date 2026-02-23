@@ -4,13 +4,22 @@ use App\Http\Controllers\Api\Citizens\AuthController;
 use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
-use App\Models\DamageReport;
+use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+
+
+Route::get('/neighborhoods', [NeighborhoodController::class, 'index']);
+
+
 
 Route::get('/me', [CitizenProfileController::class, 'getCitizenProfile'])->middleware('auth:sanctum');
 Route::put('/me', [CitizenProfileController::class, 'updateCitizenProfile'])->middleware('auth:sanctum');
 Route::put('/current-location', [CitizenProfileController::class, 'updateCurrentLocation'])->middleware('auth:sanctum');
+
+
+
 Route::prefix('auth')->group(function () {
 
     Route::post('/login', [AuthController::class, 'citizenLogin']);

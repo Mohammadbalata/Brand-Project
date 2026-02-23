@@ -23,7 +23,7 @@ return [
             'pages' => true,
             'widgets' => true,
             'resources' => true,
-            'custom_permissions' => false,
+            'custom_permissions' => true,
         ],
     ],
 
@@ -122,8 +122,17 @@ return [
         'merge' => true,
         'generate' => true,
         'methods' => [
-            'viewAny', 'view', 'create', 'update', 'delete', 'restore',
-            'forceDelete', 'forceDeleteAny', 'restoreAny', 'replicate', 'reorder',
+            'viewAny',
+            'view',
+            'create',
+            'update',
+            'delete',
+            'restore',
+            'forceDelete',
+            'forceDeleteAny',
+            'restoreAny',
+            'replicate',
+            'reorder',
         ],
         'single_parameter_methods' => [
             'viewAny',
@@ -229,30 +238,17 @@ return [
     */
 
     'custom_permissions' => [
-        // 'Reject:DamageReport' => [
-        //     'name' => 'Reject Damage Report',
-        //     'description' => 'Reject a damage report',
-        // ],
-        // 'Request:GISReview' => [
-        //     'name' => 'Request GIS Review',
-        //     'description' => 'Request a GIS review',
-        // ],
-        // 'Preapprove:DamageReport' => [
-        //     'name' => 'Preapprove Damage Report',
-        //     'description' => 'Preapprove a damage report',
-        // ],
-        // 'Activate:FieldTask' => [
-        //     'name' => 'Activate Field Task',
-        //     'description' => 'Activate a field task',
-        // ],
-        // 'AddMember:FieldTeam' => [
-        //     'name' => 'Add Member to Field Team',
-        //     'description' => 'Add a member to a field team',
-        // ],
-        // 'RemoveMember:FieldTeam' => [
-        //     'name' => 'Remove Member from Field Team',
-        //     'description' => 'Remove a member from a field team',
-        // ],
+        // Damage Report Workflow
+        'Approve:DamageReport' => 'الموافقة على التقرير',
+        'Reject:DamageReport' => 'رفض التقرير',
+        'Preapprove:DamageReport' => 'موافقة مسبقة على التقرير',
+        'ChangeStatus:DamageReport' => 'تغيير حالة التقرير',
+        'Export:DamageReport' => 'تصدير تقرير الضرر',
+        'Create:Recommendation' => 'إضافة توصية',
+        'Activate:FieldTask' => 'تفعيل مهمة ميدانية',
+        'AddMember:FieldTeam' => 'إضافة عضو في الفريق',
+        'RemoveMember:FieldTeam' => 'إزالة عضو من الفريق',
+
     ],
 
     /*

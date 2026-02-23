@@ -110,6 +110,29 @@ class DamageReport extends Model
         return $this->hasMany(DamageReportReview::class);
     }
 
+    public function recommendations()
+    {
+        return $this->hasMany(Recommendation::class);
+    }
+
+    public function gisFlags()
+    {
+        return $this->hasMany(GisFlag::class);
+    }
+
+    public function spatialCorrectionRequests()
+    {
+        return $this->hasMany(SpatialCorrectionRequest::class);
+    }
+
+    /**
+     * Prevent hard deletion.
+     */
+    public function forceDelete()
+    {
+        throw new \RuntimeException('Hard deletion of damage reports is not allowed.');
+    }
+
 
     public static function generateReportCode(): string
     {

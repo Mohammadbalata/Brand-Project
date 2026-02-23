@@ -2,9 +2,16 @@
 
 namespace App\Filament\Resources\DamageReports\Pages;
 
+use App\Filament\Actions\ActivateFieldTaskAction;
+use App\Filament\Actions\ChangeStatusToNeedCompletionAction;
+use App\Filament\Actions\RecommendPreapprovalAction;
+use App\Filament\Actions\RecommendRejectionAction;
+use App\Filament\Actions\RecommendFeildTaskActivationAction;
+use App\Filament\Actions\RejectDamageReportAction;
 use App\Filament\Resources\DamageReports\DamageReportResource;
 use App\Models\DamageReport;
 use App\Models\DamageReportReview;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Grid;
 use Filament\Forms\Components\Radio;
@@ -18,8 +25,6 @@ use Filament\Schemas\Components\Group;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
-use Filament\Forms\Get;
-use Filament\Forms\Components\Placeholder;
 
 class ViewDamageReport extends EditRecord
 {
@@ -27,18 +32,18 @@ class ViewDamageReport extends EditRecord
 
     public function form(Schema $schema): Schema
     {
-        return $schema
+        return $schema->columns(1)
             ->components([
                 Section::make(__('app.report_details'))
                     ->schema([
-                        $this->createVerificationRow('report_code', 'report_code', true),
-                        $this->createVerificationRow('status', 'status', true),
-                        $this->createVerificationRow('citizen.full_name', 'citizen', true),
-                        $this->createVerificationRow('neighborhood.name', 'neighborhood', true),
+                        $this->createVerificationRow('report_code', 'report_code', false),
+                        $this->createVerificationRow('status', 'status', false),
+                        $this->createVerificationRow('citizen.full_name', 'citizen'),
+                        $this->createVerificationRow('neighborhood.name', 'neighborhood'),
                         $this->createVerificationRow('address', 'address'),
                         $this->createVerificationRow('landmark', 'landmark'),
                         $this->createVerificationRow('initial_damage_level', 'initial_damage_level'),
-                        $this->createVerificationRow('description', 'description', false, true),
+                        $this->createVerificationRow('description', 'description'),
                     ]),
 
                 Section::make(__('app.damage_details'))
@@ -81,16 +86,16 @@ class ViewDamageReport extends EditRecord
                                     Grid::make(12)
                                         ->schema([
                                             // Label
-                                            Placeholder::make('lbl_' . $key)
+                                            TextEntry::make('lbl_' . $key)
                                                 ->hiddenLabel()
-                                                ->content(__('app.' . $category))
+                                                ->state(__('app.' . $category))
                                                 ->extraAttributes(['class' => 'font-bold'])
                                                 ->columnSpan(2),
 
                                             // content
-                                            Placeholder::make('display_' . $key)
+                                            TextEntry::make('display_' . $key)
                                                 ->hiddenLabel()
-                                                ->content(
+                                                ->state(
                                                     $isImage
                                                         ? new HtmlString("<img src='{$attachment['file_url']}' style='max-height: 100px; border-radius: 6px;' />")
                                                         : new HtmlString("<a href='{$attachment['file_url']}' target='_blank' class='text-primary-600 underline'>Download File</a>")
@@ -118,9 +123,9 @@ class ViewDamageReport extends EditRecord
                                         ])->extraAttributes(['class' => 'items-center']),
 
                                     // Other Reviews Summary
-                                    Placeholder::make('summary_' . $key)
+                                    TextEntry::make('summary_' . $key)
                                         ->hiddenLabel()
-                                        ->content(fn() => new HtmlString($this->getOthersReviewsHtml($key)))
+                                        ->state(fn() => new HtmlString($this->getOthersReviewsHtml($key)))
                                         ->visible(fn() => !empty($this->getOthersReviewsHtml($key))),
                                 ])->extraAttributes(['class' => 'border-b pb-4 mb-4']);
                         })->toArray();
@@ -129,7 +134,7 @@ class ViewDamageReport extends EditRecord
     }
 
     // Helper to create a row with Display + Verification controls
-    protected function createVerificationRow(string $attribute, string $labelKey, bool $isRelation = false, bool $isTextarea = false)
+    protected function createVerificationRow(string $attribute, string $labelKey, bool $isHidden = true)
     {
         $fieldName = str_replace('.', '_', $attribute);
 
@@ -138,20 +143,21 @@ class ViewDamageReport extends EditRecord
                 Grid::make(12)
                     ->schema([
                         // Label
-                        \Filament\Forms\Components\Placeholder::make('label_' . $fieldName)
+                        TextEntry::make('label_' . $fieldName)
                             ->hiddenLabel()
-                            ->content(__('app.' . $labelKey))
+                            ->state(__('app.' . $labelKey))
                             ->extraAttributes(['class' => 'font-bold'])
                             ->columnSpan(2),
 
                         // Value
-                        \Filament\Forms\Components\Placeholder::make('value_' . $fieldName)
+                        TextEntry::make('value_' . $fieldName)
                             ->hiddenLabel()
-                            ->content(fn($record) => data_get($record, $attribute))
+                            ->state(fn($record) => data_get($record, $attribute))
                             ->columnSpan(3),
 
                         // Radio
                         Radio::make("reviews.{$fieldName}.is_checked")
+                            ->visible($isHidden)
                             ->hiddenLabel()
                             ->inline()
                             ->boolean()
@@ -164,6 +170,7 @@ class ViewDamageReport extends EditRecord
 
                         // Note
                         TextInput::make("reviews.{$fieldName}.note")
+                            ->visible($isHidden)
                             ->hiddenLabel()
                             ->placeholder(__('app.note'))
                             ->disabled(fn($record) => $record->reviews->where('field_name', $fieldName)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
@@ -171,9 +178,9 @@ class ViewDamageReport extends EditRecord
                     ])->extraAttributes(['class' => 'items-center']),
 
                 // Other Reviews Summary
-                \Filament\Forms\Components\Placeholder::make('summary_' . $fieldName)
+                TextEntry::make('summary_' . $fieldName)
                     ->hiddenLabel()
-                    ->content(fn() => new HtmlString($this->getOthersReviewsHtml($fieldName)))
+                    ->state(fn() => new HtmlString($this->getOthersReviewsHtml($fieldName)))
                     ->visible(fn() => !empty($this->getOthersReviewsHtml($fieldName))),
             ])
             ->extraAttributes(['class' => 'border-b pb-2 mb-2']);
@@ -188,16 +195,16 @@ class ViewDamageReport extends EditRecord
                 Grid::make(12)
                     ->schema([
                         // Label
-                        \Filament\Forms\Components\Placeholder::make('dyn_label_' . $safeKey)
+                        TextEntry::make('dyn_label_' . $safeKey)
                             ->hiddenLabel()
-                            ->content($label)
+                            ->state($label)
                             ->extraAttributes(['class' => 'font-bold'])
                             ->columnSpan(2),
 
                         // Value
-                        \Filament\Forms\Components\Placeholder::make('dyn_val_' . $safeKey)
+                        TextEntry::make('dyn_val_' . $safeKey)
                             ->hiddenLabel()
-                            ->content($value)
+                            ->state($value)
                             ->columnSpan(3),
 
                         // Radio
@@ -221,9 +228,9 @@ class ViewDamageReport extends EditRecord
                     ])->extraAttributes(['class' => 'items-center']),
 
                 // Other Reviews Summary
-                \Filament\Forms\Components\Placeholder::make('dyn_summary_' . $safeKey)
+                TextEntry::make('dyn_summary_' . $safeKey)
                     ->hiddenLabel()
-                    ->content(fn() => new HtmlString($this->getOthersReviewsHtml($safeKey)))
+                    ->state(fn() => new HtmlString($this->getOthersReviewsHtml($safeKey)))
                     ->visible(fn() => !empty($this->getOthersReviewsHtml($safeKey))),
             ])
             ->extraAttributes(['class' => 'border-b pb-2 mb-2']);
@@ -306,7 +313,15 @@ class ViewDamageReport extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            ActionGroup::make([
+                RecommendRejectionAction::make(),
+                RecommendPreapprovalAction::make(),
+                RecommendFeildTaskActivationAction::make(),
+                RejectDamageReportAction::make(),
+                ChangeStatusToNeedCompletionAction::make(),
+            ])
+        ];
     }
 }
 

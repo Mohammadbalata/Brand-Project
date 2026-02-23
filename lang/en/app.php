@@ -104,15 +104,34 @@ return [
     'national_id_verified' => 'National ID Verified',
     'questions_verified' => 'Questions Verified',
     'report_code' => 'Report Code',
+    'under_review' => 'Under Review',
 
+    'all' => 'All',
+    'recommendation' => 'Recommendation',
+    'recommendations' => 'Recommendations',
+    'recommended_by' => 'Recommended By',
+    'recommendation_type' => 'Recommendation Type',
 
+    'preapproval_recommendation' => 'Preapproval Recommendation',
+    'rejection_recommendation' => 'Rejection Recommendation',
+    'field_task_activation_recommendation' => 'Field Task Activation Recommendation',
 
     'verification' => 'verification',
     'approve' => 'approve',
     'pass' => 'pass',
     'field_task_report' => 'Field Task Report',
     'field_task_reports' => 'Field Task Reports',
+    'preapproval' => 'Preapproval',
+    'rejection' => 'Recommendation Rejection',
 
+
+    'need_completion' => 'Need Completion',
+    'pre_approved' => 'Pre Approved',
+    'field_verification_required' => 'Field Verification Required',
+    'field_verification_in_progress' => 'Field Verification In Progress',
+    'field_verified' => 'Field Verified',
+    'approved' => 'Approved',
+    'escalated' => 'Escalated',
 
     'request_gis_review' => 'Request GIS Review',
     'divorced' => 'Divorced',
@@ -136,9 +155,9 @@ return [
     'member_added_successfully' => 'Member Added Successfully',
     'add_member_modal_heading' => 'Add Member to Team',
     'add_member_modal_submit_action_label' => 'Add Member',
-    'activate_field_task' => 'Activate Field Task',
-    'activate_field_task_modal_heading' => 'Activate Field Task',
-    'activate_field_task_modal_submit_action_label' => 'Activate Field Task',
+    '' => 'Activate Field Task',
+    '_modal_heading' => 'Activate Field Task',
+    '_modal_submit_action_label' => 'Activate Field Task',
     'reject_damage_report' => 'Reject Damage Report',
     'reject_damage_report_modal_heading' => 'Reject Damage Report',
     'reject_damage_report_modal_submit_action_label' => 'Reject Damage Report',
@@ -151,8 +170,12 @@ return [
     'gis_review_requested_successfully' => 'GIS Review Requested Successfully',
     'gis_review_requested_modal_heading' => 'Request GIS Review',
     'gis_review_requested_modal_submit_action_label' => 'Request GIS Review',
-
-
+    'recommend_damage_report_rejection_modal_heading' => 'Recommend Damage Report Rejection',
+    'recommend_damage_report_rejection_successfully' => 'Damage Report Rejection Recommended Successfully',
+    'recommend_damage_report_preapproval_successfully' => 'Damage Report Preapproval Recommended Successfully',
+    'recommend_damage_report_preapproval_modal_heading' => 'Recommend Damage Report Preapproval',
+    'recommend_damage_report_field_task_activation_successfully' => 'Damage Report Field Task Activation Recommended Successfully',
+    'recommend_damage_report_field_task_activation_modal_heading' => 'Recommend Damage Report Field Task Activation',
 
     // Notifications Messages
     'database_notifications' => [
@@ -209,10 +232,10 @@ return [
     'room_type' => 'Room Type',
     'other_room_type' => 'Other Room Type',
     'construction_type' => 'Construction Type',
+    'export_damage_report' => 'Export Damage Report',
 
-
-
-
+    'preaproval' => 'Preaproval',
+    'rejection' => 'Rejection',
 
     //Api Labels
 
@@ -226,7 +249,7 @@ return [
             'damage_report_retrieved_successfully' => 'Damage report retrieved successfully',
             'damage_report_not_found' => 'Damage report not found',
             'unable_to_login' => 'This account is not active',
-            
+
 
             'citizen_not_found' => 'Citizen not found',
             'citizen_already_registered' => 'Citizen already registered',
@@ -246,6 +269,7 @@ return [
             'new_password_min' => 'New password min',
             'login_successfully' => 'Logged in successfully',
             'citizen_profile_updated_successfully' => 'Citizen profile updated successfully',
+            'neighborhoods_retrieved_successfully' => 'Neighborhoods retrieved successfully',
         ],
 
         'validation_messages' => [

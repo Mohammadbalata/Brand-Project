@@ -16,7 +16,7 @@ class RemoveMemberAction extends Action
         parent::setUp();
 
         $this->label(__('app.remove_member'))
-            ->visible(fn($record): bool => auth()->user()->can('Create:FieldTeam') && $record->members()->count() > 0)
+            ->visible(fn($record): bool => auth()->user()->can('RemoveMember:FieldTeam') && $record->members()->count() > 0)
             ->icon('heroicon-o-user-minus')
             ->color('danger')
             ->requiresConfirmation()
