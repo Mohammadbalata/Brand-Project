@@ -26,6 +26,8 @@ jobs:
             --exclude=".git" \
             --exclude="node_modules" \
             --exclude=".env" \
+            --exclude="storage" \
+            --exclude="bootstrap/cache" \
             ./ first-laravel@${{ secrets.EC2_HOST }}:/home/first-laravel/code
 
       - name: Run Laravel commands
