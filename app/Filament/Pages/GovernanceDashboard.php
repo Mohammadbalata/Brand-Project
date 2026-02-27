@@ -21,8 +21,7 @@ class GovernanceDashboard extends Page
 
     public static function canAccess(): bool
     {
-        return false;
-        // return auth()->user()?->can('View:GovernanceDashboard') ?? false;
+        return authPanelUser()?->can('View:GovernanceDashboard');
     }
 
     public function getTitle(): string

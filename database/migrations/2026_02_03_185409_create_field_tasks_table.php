@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('activated_by')->constrained('users');
             $table->string('priority')->default('medium'); // low, medium, high, urgent
             $table->integer('sla_hours')->nullable();
-            $table->string('status')->default('active'); // active, completed, cancelled
+            $table->string('status')->default('PENDING'); 
             $table->text('activation_reason');
             $table->timestamps();
         });

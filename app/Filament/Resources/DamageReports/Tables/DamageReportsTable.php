@@ -7,6 +7,7 @@ use App\Filament\Exports\DamageReportExporter;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ExportAction;
+use Filament\Actions\ExportBulkAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -65,20 +66,16 @@ class DamageReportsTable
                 ActionGroup::make([
                     ExportAction::make()
                         ->label(__('app.export_damage_report'))
-                        ->visible(auth()->user()->can('Export:DamageReport'))
+                        ->visible(checkPermission('Export:DamageReport'))
                         ->modifyQueryUsing(fn(Builder $query, $record) => $query->where('id', $record->id))
                         ->exporter(DamageReportExporter::class),
-
-
-
-                    // RequestGISReviewAction::make(),
                 ])
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    // ExportBulkAction::make()
-                    //     ->visible(auth()->user()->can('Export:DamageReport'))
-                    //     ->exporter(DamageReportExporter::class),
+                    ExportBulkAction::make()
+                        ->visible(checkPermission('Export:DamageReport'))
+                        ->exporter(DamageReportExporter::class),
                     // DeleteBulkAction::make(),
                     // ForceDeleteBulkAction::make(),
                     // RestoreBulkAction::make(),

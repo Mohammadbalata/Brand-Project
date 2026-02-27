@@ -62,7 +62,7 @@ class DamageReportService
         // before war image
         if ($request->hasFile('before_damage_image')) {
             $path = $request->file('before_damage_image')
-                ->store('before_damage_images', 'public');
+                ->store('before_damage_images', config('filesystems.default'));
 
 
             DamageAttachment::create([
@@ -77,7 +77,7 @@ class DamageReportService
         // after war image
         if ($request->hasFile('after_damage_image')) {
             $path = $request->file('after_damage_image')
-                ->store('after_damage_images', 'public');
+                ->store('after_damage_images', config('filesystems.default'));
 
             DamageAttachment::create([
                 'damage_report_id' => $damageReport->id,
@@ -91,7 +91,7 @@ class DamageReportService
         // ownership documents (keep same name)
         if ($request->hasFile('ownership_documentss')) {
             foreach ($request->file('ownership_documentss') as $file) {
-                $path = $file->store('ownership_documentss', 'public');
+                $path = $file->store('ownership_documentss', config('filesystems.default'));
 
                 DamageAttachment::create([
                     'damage_report_id' => $damageReport->id,
@@ -139,7 +139,7 @@ class DamageReportService
 
         if ($request->hasFile('before_damage_image')) {
             $path = $request->file('before_damage_image')
-                ->store('before_damage_images', 'public');
+                ->store('before_damage_images', config('filesystems.default'));
 
             DamageAttachment::create([
                 'damage_report_id' => $damageReport->id,
@@ -154,14 +154,14 @@ class DamageReportService
                 ->where('file_path', '!=', $path)
                 ->get()
                 ->each(function ($oldAttachment) {
-                    Storage::disk('public')->delete($oldAttachment->file_path);
+                    Storage::disk(config('filesystems.default'))->delete($oldAttachment->file_path);
                     $oldAttachment->delete();
                 });
         }
 
         if ($request->hasFile('after_damage_image')) {
             $path = $request->file('after_damage_image')
-                ->store('after_damage_images', 'public');
+                ->store('after_damage_images', config('filesystems.default'));
 
             DamageAttachment::create([
                 'damage_report_id' => $damageReport->id,
@@ -176,14 +176,14 @@ class DamageReportService
                 ->where('file_path', '!=', $path)
                 ->get()
                 ->each(function ($oldAttachment) {
-                    Storage::disk('public')->delete($oldAttachment->file_path);
+                    Storage::disk(config('filesystems.default'))->delete($oldAttachment->file_path);
                     $oldAttachment->delete();
                 });
         }
 
         if ($request->hasFile('ownership_documentss')) {
             foreach ($request->file('ownership_documentss') as $file) {
-                $path = $file->store('ownership_documentss', 'public');
+                $path = $file->store('ownership_documentss', config('filesystems.default'));
 
                 DamageAttachment::create([
                     'damage_report_id' => $damageReport->id,
@@ -198,7 +198,7 @@ class DamageReportService
                     ->where('file_path', '!=', $path)
                     ->get()
                     ->each(function ($oldAttachment) {
-                        Storage::disk('public')->delete($oldAttachment->file_path);
+                        Storage::disk(config('filesystems.default'))->delete($oldAttachment->file_path);
                         $oldAttachment->delete();
                     });
             }

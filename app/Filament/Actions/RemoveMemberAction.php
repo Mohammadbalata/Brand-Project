@@ -2,6 +2,7 @@
 
 namespace App\Filament\Actions;
 
+use App\Services\FieldTeamService;
 use Filament\Actions\Action;
 
 class RemoveMemberAction extends Action
@@ -16,7 +17,7 @@ class RemoveMemberAction extends Action
         parent::setUp();
 
         $this->label(__('app.remove_member'))
-            ->visible(fn($record): bool => auth()->user()->can('RemoveMember:FieldTeam') && $record->members()->count() > 0)
+            ->visible(fn($record): bool => checkPermission('RemoveMember:FieldTeam') && $record->members()->count() > 0)
             ->icon('heroicon-o-user-minus')
             ->color('danger')
             ->requiresConfirmation()
@@ -44,10 +45,8 @@ class RemoveMemberAction extends Action
                     ->getOptionLabelUsing(fn($value): ?string => \App\Models\User::find($value)?->name),
             ])
             ->action(function (array $data, $record) {
-                // Remove the team member
-                \App\Models\FieldTeamMember::where('field_team_id', $record->id)
-                    ->where('user_id', $data['user_id'])
-                    ->delete();
+
+                app(FieldTeamService::class)->removeMemberFromFieldTeam($record, $data);
 
                 // Send success notification
                 \Filament\Notifications\Notification::make()

@@ -6,6 +6,7 @@ use App\Enums\DamageReportStatus;
 use App\Filament\Resources\DamageReports\DamageReportResource;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Support\Facades\Auth;
 
 class ListDamageReports extends ListRecords
 {
@@ -14,7 +15,7 @@ class ListDamageReports extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            // CreateAction::make()->visible(auth()->user()->can('Create:DamageReport')),
+            // CreateAction::make()->visible(checkPermission('Create:DamageReport')),
         ];
     }
 
@@ -22,50 +23,26 @@ class ListDamageReports extends ListRecords
     public function getTabs(): array
     {
         return [
+            'pending_review' => Tab::make(__('app.pending_review'))
+                ->modifyQueryUsing(function ($query) {
+                    $query->whereDoesntHave('reviews', function ($query) {
+                        $query->where('reviewed_by', authPanelUser()->id);
+                    });
+                }),
+
+            'damage_reports_under_review' => Tab::make(__('app.damage_reports_under_review'))
+                ->modifyQueryUsing(function ($query) {
+                    $query->whereHas('reviews', function ($query) {
+                        $query->where('reviewed_by', authPanelUser()->id);
+                    });
+                }),
+            'has_unapproved_recommendations' => Tab::make(__('app.has_unapproved_recommendations'))
+                ->modifyQueryUsing(function ($query) {
+                    $query->whereHas('recommendations', function ($query) {
+                        $query->where('is_approved', false);
+                    });
+                }),
             'all' => Tab::make(__('app.all')),
-            'submitted' => Tab::make(__('app.submitted'))
-                ->modifyQueryUsing(function ($query) {
-                    $query->where('status', DamageReportStatus::SUBMITTED);
-                }),
-            'under_review' => Tab::make(__('app.under_review'))
-                ->modifyQueryUsing(function ($query) {
-                    // $query->whereHas('recommendations')->orWhereHas('notes');
-                    $query->where('status', DamageReportStatus::UNDER_REVIEW);
-                }),
-            'need_completion' => Tab::make(__('app.need_completion'))
-                ->modifyQueryUsing(function ($query) {
-                    $query->where('status', DamageReportStatus::NEED_COMPLETION);
-                }),
-            'pre_approved' => Tab::make(__('app.pre_approved'))
-                ->modifyQueryUsing(function ($query) {
-                    $query->where('status', DamageReportStatus::PRE_APPROVED);
-                }),
-            'rejected' => Tab::make(__('app.rejected'))
-                ->modifyQueryUsing(function ($query) {
-                    $query->where('status', DamageReportStatus::REJECTED);
-                }),
-
-
-            // 'field_verification_required' => Tab::make(__('app.field_verification_required'))
-            //     ->modifyQueryUsing(function ($query) {
-            //         $query->where('status', DamageReportStatus::FIELD_VERIFICATION_REQUIRED);
-            //     }),
-            // 'field_verification_in_progress' => Tab::make(__('app.field_verification_in_progress'))
-            //     ->modifyQueryUsing(function ($query) {
-            //         $query->where('status', DamageReportStatus::FIELD_VERIFICATION_IN_PROGRESS);
-            //     }),
-            // 'field_verified' => Tab::make(__('app.field_verified'))
-            //     ->modifyQueryUsing(function ($query) {
-            //         $query->where('status', DamageReportStatus::FIELD_VERIFIED);
-            //     }),
-            // 'approved' => Tab::make(__('app.approved'))
-            //     ->modifyQueryUsing(function ($query) {
-            //         $query->where('status', DamageReportStatus::APPROVED);
-            //     }),
-            // 'escalated' => Tab::make(__('app.escalated'))
-            //     ->modifyQueryUsing(function ($query) {
-            //         $query->where('status', DamageReportStatus::ESCALATED);
-            //     }),
         ];
     }
 }

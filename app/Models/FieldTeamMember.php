@@ -25,6 +25,11 @@ class FieldTeamMember extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function isLeader()
+    {
+        return $this->role === FieldTeamRole::LEADER;
+    }
+
     public function fieldTeam()
     {
         return $this->belongsTo(FieldTeam::class);

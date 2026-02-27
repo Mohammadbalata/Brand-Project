@@ -69,7 +69,7 @@ class UsersTable
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()->visible(
-                    auth()->user()->can('Delete:User')
+                    checkPermission('Delete:User')
                 ),
                 ExportBulkAction::make(),
             ]);

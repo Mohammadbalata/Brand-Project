@@ -30,16 +30,24 @@ class ViewDamageReport extends EditRecord
 {
     protected static string $resource = DamageReportResource::class;
 
+    protected function authorizeAccess(): void {}
+
     public function form(Schema $schema): Schema
     {
         return $schema->columns(1)
+                ->disabled(!checkPermission('Review:DamageReport'))
             ->components([
                 Section::make(__('app.report_details'))
                     ->schema([
                         $this->createVerificationRow('report_code', 'report_code', false),
                         $this->createVerificationRow('status', 'status', false),
-                        $this->createVerificationRow('citizen.full_name', 'citizen'),
+                        $this->createVerificationRow('citizen.full_name', 'full_name'),
+                        $this->createVerificationRow('citizen.national_id', 'national_id'),
+                        $this->createVerificationRow('citizen.phone_number', 'phone_number'),
+                        $this->createVerificationRow('citizen.family_members_number', 'family_members_number'),
                         $this->createVerificationRow('neighborhood.name', 'neighborhood'),
+                        $this->createVerificationRow('latitude', 'latitude'),
+                        $this->createVerificationRow('longitude', 'longitude'),
                         $this->createVerificationRow('address', 'address'),
                         $this->createVerificationRow('landmark', 'landmark'),
                         $this->createVerificationRow('initial_damage_level', 'initial_damage_level'),
@@ -315,6 +323,8 @@ class ViewDamageReport extends EditRecord
     {
         return [
             ActionGroup::make([
+                \App\Filament\Actions\ApproveDamageReportAction::make(),
+                \App\Filament\Actions\EscalateDamageReportAction::make(),
                 RecommendRejectionAction::make(),
                 RecommendPreapprovalAction::make(),
                 RecommendFeildTaskActivationAction::make(),

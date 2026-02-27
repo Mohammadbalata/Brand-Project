@@ -60,7 +60,8 @@ class User extends Authenticatable implements FilamentUser
 
     public function getIsSuperAdminAttribute(): bool
     {
-        return $this->roles->contains('name', 'super_admin');
+        return $this->roles->contains('name', 'super_admin') ||
+            $this->roles->contains('name', 'مشرف النظام');
     }
 
     // app/Models/User.php

@@ -4,6 +4,7 @@ namespace App\Filament\Actions;
 
 use App\Enums\DamageReportStatus;
 use App\Enums\RecommendationTypes;
+use App\Services\RecommendationService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 
@@ -20,9 +21,9 @@ class RecommendFeildTaskActivationAction extends Action
 
         $this->label(__('app.field_task_activation_recommendation'))
             ->visible(fn($record): bool =>
-            auth()->user()->can('Create:Recommendation')
+            checkPermission('AddFieldTaskActivation:Recommendation')
                 && $record->status == DamageReportStatus::SUBMITTED
-                && !$record->recommendations()->where('user_id', auth()->id())->where('type', RecommendationTypes::ACTIVATE_FIELD_TASK->value)->exists())
+                && !$record->recommendations()->where('user_id', authPanelUser()->id)->where('type', RecommendationTypes::ACTIVATE_FIELD_TASK->value)->exists())
             ->icon('heroicon-o-check-circle')
             ->color('secondary')
             ->requiresConfirmation()
@@ -33,19 +34,12 @@ class RecommendFeildTaskActivationAction extends Action
                     ->maxLength(500),
             ])
             ->action(function (array $data, $record) {
-                $record->recommendations()->create([
-                    'user_id' => auth()->id(),
-                    'notes' => $data['notes'],
-                    'type' => RecommendationTypes::ACTIVATE_FIELD_TASK->value
-                ]);
-
-                // activity()
-                //     ->causedBy(auth()->user())
-                //     ->performedOn($record)
-                //     ->withProperties([
-                //         'status' => DamageReportStatus::PREAPPROVED,
-                //     ])
-                //     ->log('preapprove damage report');
+                app(RecommendationService::class)->createRecommendation(
+                    $record,
+                    authPanelUser(),
+                    RecommendationTypes::ACTIVATE_FIELD_TASK,
+                    $data['notes']
+                );
 
                 // Send success notification
                 \Filament\Notifications\Notification::make()

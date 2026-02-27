@@ -20,9 +20,9 @@ class RecommendPreapprovalAction extends Action
 
         $this->label(__('app.preapproval_recommendation'))
             ->visible(fn($record): bool =>
-            auth()->user()->can('Create:Recommendation')
-                && $record->status == DamageReportStatus::SUBMITTED
-                && !$record->recommendations()->where('user_id', auth()->id())->where('type', RecommendationTypes::PREAPPROVAL->value)->exists())
+            checkPermission('AddPreapproval:Recommendation')
+                && ($record->status == DamageReportStatus::SUBMITTED || $record->status == DamageReportStatus::NEED_COMPLETION)
+                && !$record->recommendations()->where('user_id', authPanelUser()->id)->where('type', RecommendationTypes::PREAPPROVAL->value)->exists())
             ->icon('heroicon-o-check-circle')
             ->color('success')
             ->requiresConfirmation()
@@ -33,19 +33,13 @@ class RecommendPreapprovalAction extends Action
                     ->maxLength(500),
             ])
             ->action(function (array $data, $record) {
-                $record->recommendations()->create([
-                    'user_id' => auth()->id(),
-                    'notes' => $data['notes'],
-                    'type' => RecommendationTypes::PREAPPROVAL->value
-                ]);
 
-                // activity()
-                //     ->causedBy(auth()->user())
-                //     ->performedOn($record)
-                //     ->withProperties([
-                //         'status' => DamageReportStatus::PREAPPROVED,
-                //     ])
-                //     ->log('preapprove damage report');
+                app(\App\Services\RecommendationService::class)->createRecommendation(
+                    $record,
+                    authPanelUser(),
+                    \App\Enums\RecommendationTypes::PREAPPROVAL,
+                    $data['notes']
+                );
 
                 // Send success notification
                 \Filament\Notifications\Notification::make()

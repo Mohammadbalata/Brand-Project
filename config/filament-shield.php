@@ -239,16 +239,41 @@ return [
 
     'custom_permissions' => [
         // Damage Report Workflow
-        'Approve:DamageReport' => 'الموافقة على التقرير',
-        'Reject:DamageReport' => 'رفض التقرير',
-        'Preapprove:DamageReport' => 'موافقة مسبقة على التقرير',
-        'ChangeStatus:DamageReport' => 'تغيير حالة التقرير',
-        'Export:DamageReport' => 'تصدير تقرير الضرر',
-        'Create:Recommendation' => 'إضافة توصية',
-        'Activate:FieldTask' => 'تفعيل مهمة ميدانية',
-        'AddMember:FieldTeam' => 'إضافة عضو في الفريق',
-        'RemoveMember:FieldTeam' => 'إزالة عضو من الفريق',
+        'Approve:DamageReport' => 'اعتماد البلاغ',
+        'Reject:DamageReport' => 'رفض البلاغ',
+        'Escalate:DamageReport' => 'تصعيد البلاغ',
+        'AddRejection:Recommendation' => 'توصية رفض',
+        'AddPreapproval:Recommendation' => 'توصية اعتماد مبدئي',
+        'AddFieldTaskActivation:Recommendation' => 'توصية تفعيل مهمة ميدانية',
+        'ChangeStatus:DamageReport' => 'تغيير حالة البلاغ',
+        // 'Transition:DamageReport' => 'نقل الحالة',
+        'Export:DamageReport' => 'تصدير البيانات',
+        'Reroute:DamageReport' => 'إعادة توجيه البلاغ',
+        'Create:GisFlag' => 'إضافة علامة Gis',
+        'Review:DamageReport' => 'مراجعة البلاغ',
+        // Recommendations
+        'Approve:Recommendation' => 'اعتماد التوصية',
 
+        // Field Tasks
+        'Activate:FieldTask' => 'تفعيل مهمة ميدانية',
+        'Approve:FieldTask' => 'اعتماد نتيجة الميدان',
+        'Complete:FieldTask' => 'إتمام المهمة الميدانية',
+        'Submit:FieldTaskReport' => 'رفع التقرير الميداني',
+
+        // Field Teams
+        'AddMember:FieldTeam' => 'إضافة عضو فريق',
+        'RemoveMember:FieldTeam' => 'إزالة عضو فريق',
+
+        // GIS
+        'Propose:SpatialCorrection' => 'اقتراح تعديل مكاني',
+        'Approve:SpatialCorrection' => 'اعتماد التعديل المكاني',
+        'Reject:SpatialCorrection' => 'رفض التعديل المكاني',
+
+        // Governance
+        'View:GovernanceDashboard' => 'لوحة المتابعة والحوكمة',
+        'Download:FieldTaskPdf' => 'تحميل تكليف المهمة PDF',
+        'Finalize:EscalatedReport' => 'البت النهائي في البلاغات المصعدة',
+        'Resolve:Dispute' => 'حل النزاعات والاعتراضات الكبرى',
     ],
 
     /*

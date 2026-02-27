@@ -16,13 +16,13 @@ class EditDamageReport extends EditRecord
     {
         return [
             DeleteAction::make()->visible(
-                auth()->user()->can('Delete:DamageReport')
+                checkPermission('Delete:DamageReport')
             ),
             ForceDeleteAction::make()->visible(
-                auth()->user()->can('ForceDelete:DamageReport')
+                checkPermission('ForceDelete:DamageReport')
             ),
             RestoreAction::make()->visible(
-                auth()->user()->can('Restore:DamageReport')
+                checkPermission('Restore:DamageReport')
             ),
         ];
     }

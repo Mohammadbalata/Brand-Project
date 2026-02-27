@@ -6,13 +6,11 @@ use App\Enums\DamageReportStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Models\Activity;
 
 class DamageReport extends Model
 {
-    use LogsActivity,
-        SoftDeletes;
+    use SoftDeletes;
 
     protected $table = 'damage_reports';
 
@@ -38,24 +36,7 @@ class DamageReport extends Model
         'status' => DamageReportStatus::class,
     ];
 
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()
-            ->logOnly([
-                'status',
-                'description',
-                'damage_details',
-                'neighborhood_id',
-                'initial_damage_level',
-                'reject_reason',
-            ])
-            ->logOnlyDirty()
-            ->useLogName('damage_report')
-            ->dontSubmitEmptyLogs()
-            ->setDescriptionForEvent(function (string $eventName) {
-                return "Damage report was {$eventName}";
-            });
-    }
+
 
 
 
@@ -103,6 +84,11 @@ class DamageReport extends Model
     public function gisReviews()
     {
         return $this->hasMany(GisReview::class);
+    }
+
+    public function activities()
+    {
+        return $this->morphMany(Activity::class, 'subject');
     }
 
     public function reviews()

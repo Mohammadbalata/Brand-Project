@@ -3,13 +3,12 @@
 namespace App\Filament\Actions;
 
 use App\Enums\FieldTaskPriority;
-use App\Models\FieldTask;
+use App\Enums\NotificationType;
 use App\Models\FieldTeam;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
 
 class ActivateFieldTaskAction extends Action
 {
@@ -23,7 +22,7 @@ class ActivateFieldTaskAction extends Action
         parent::setUp();
 
         $this->label(__('app.activate_field_task'))
-            ->visible(fn($record): bool => !$record->fieldTask()->exists() && auth()->user()->can('Activate:FieldTask'))
+            ->visible(fn($record): bool => !$record->fieldTask()->exists() && checkPermission('Activate:FieldTask'))
             ->icon('heroicon-o-clipboard-document-check')
             ->schema([
                 Select::make('field_team_id')
@@ -46,23 +45,48 @@ class ActivateFieldTaskAction extends Action
 
             ])
             ->action(function (array $data, $record): void {
-                $fieldTeam = FieldTeam::find($data['field_team_id']);
+                $fieldTaskPolicy = app(\App\Services\FieldTaskPolicyService::class);
+                $workflow = app(\App\Services\DamageReportWorkflowService::class);
 
-                Notification::make()
-                    ->title(__('app.database_notifications.field_task_assigned_to_team', [], 'ar'))
-                    ->body(__('app.database_notifications.field_task_assigned_to_team_body', ['reprot_code' => $record->report_code], 'ar'))
-                    ->icon('heroicon-o-user-plus')
-                    ->sendToDatabase($fieldTeam->users);
+                // Validate activation against governance policy
+                $validation = $fieldTaskPolicy->validateActivation($record, $data['notes']);
+                if (!$validation['allowed']) {
+                    Notification::make()
+                        ->title(__('app.activation_denied'))
+                        ->body($validation['reason'])
+                        ->danger()
+                        ->send();
+                    return;
+                }
 
+                \Illuminate\Support\Facades\DB::transaction(function () use ($data, $record, $workflow) {
+                    $fieldTeam = FieldTeam::find($data['field_team_id']);
 
-                FieldTask::create([
-                    'damage_report_id' => $record->id,
-                    'assigned_team_id' => $data['field_team_id'],
-                    'priority' => $data['priority'],
-                    'sla_hours' => 24,
-                    'activation_reason' => $data['notes'],
-                    'activated_by' => Auth::id(),
-                ]);
+                    // Create the task via service
+                    $fieldTask = app(\App\Services\FieldExecutionService::class)->createFieldTask(
+                        $record,
+                        authPanelUser(),
+                        $data['field_team_id'],
+                        $data['priority'],
+                        $data['notes']
+                    );
+
+                    // Transition the report status
+                    $workflow->transitionTo(
+                        $record,
+                        \App\Enums\DamageReportStatus::FIELD_VERIFICATION_REQUIRED,
+                        authPanelUser(),
+                        "Field verification activated: " . $data['notes']
+                    );
+
+                    sendDatabaseNotification(
+                        $fieldTeam->users,
+                        __('app.database_notifications.field_task_assigned_to_team', [], 'ar'),
+                        __('app.database_notifications.field_task_assigned_to_team_body', ['reprot_code' => $record->report_code], 'ar'),
+                        'heroicon-o-user-plus',
+                        NotificationType::Success
+                    );
+                });
 
                 Notification::make()
                     ->title(__('app.field_task_activated_successfully'))

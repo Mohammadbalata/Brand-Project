@@ -13,7 +13,7 @@ class ListUsers extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->visible(auth()->user()->can('Create:User')),
+            CreateAction::make()->visible(checkPermission('Create:User')),
         ];
     }
 }

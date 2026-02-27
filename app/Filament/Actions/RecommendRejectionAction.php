@@ -20,12 +20,12 @@ class RecommendRejectionAction extends Action
 
         $this->label(__('app.rejection_recommendation'))
             ->visible(fn($record): bool =>
-            auth()->user()->can('Create:Recommendation')
+            checkPermission('AddRejection:Recommendation')
                 && $record->status == DamageReportStatus::SUBMITTED
-                && !$record->recommendations()->where('user_id', auth()->id())
+                && !$record->recommendations()->where('user_id', authPanelUser()->id)
                     ->exists())
             ->icon('heroicon-o-x-circle')
-            ->color('warning')
+            ->color('danger')
             ->requiresConfirmation()
             ->schema([
                 Textarea::make('notes')
@@ -34,19 +34,12 @@ class RecommendRejectionAction extends Action
                     ->maxLength(500),
             ])
             ->action(function (array $data, $record) {
-                $record->recommendations()->create([
-                    'user_id' => auth()->id(),
-                    'notes' => $data['notes'],
-                    'type' => RecommendationTypes::REJECTION->value
-                ]);
-
-                // activity()
-                //     ->causedBy(auth()->user())
-                //     ->performedOn($record)
-                //     ->withProperties([
-                //         'status' => DamageReportStatus::REJECTED,
-                //     ])
-                //     ->log('reject damage report');
+                app(\App\Services\RecommendationService::class)->createRecommendation(
+                    $record,
+                    authPanelUser(),
+                    \App\Enums\RecommendationTypes::REJECTION,
+                    $data['notes']
+                );
 
                 // Send success notification
                 \Filament\Notifications\Notification::make()

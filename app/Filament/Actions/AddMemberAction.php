@@ -3,12 +3,14 @@
 namespace App\Filament\Actions;
 
 use App\Enums\FieldTeamRole;
+use App\Enums\NotificationType;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 use Filament\Forms\Components\Select;
 use App\Models\User;
 use App\Models\FieldTeamMember;
+use App\Services\FieldTeamService;
 
 class AddMemberAction extends Action
 {
@@ -21,7 +23,7 @@ class AddMemberAction extends Action
     {
         parent::setUp();
         $this->label(__('app.add_member'))
-            ->visible(auth()->user()->can('AddMember:FieldTeam'))
+            ->visible(checkPermission('AddMember:FieldTeam'))
             ->icon('heroicon-o-user-plus')
             ->schema([
                 Select::make('user_id')
@@ -53,27 +55,13 @@ class AddMemberAction extends Action
                     ->default(FieldTeamRole::MEMBER),
             ])
             ->action(function (array $data, $record) {
-
-                FieldTeamMember::create([
-                    'field_team_id' => $record->id,
-                    'user_id' => $data['user_id'],
-                    'role' => $data['role'],
-                ]);
+                app(FieldTeamService::class)->addMemberToFieldTeam($record, $data);
 
                 // Send success notification
                 Notification::make()
                     ->title(__('app.member_added_successfully'))
                     ->success()
                     ->send();
-
-                $user = User::find($data['user_id']);
-
-                Notification::make()
-                    ->title(__('app.database_notifications.team_member_added_title', [], 'ar'))
-                    ->body(__('app.database_notifications.team_member_added_body', ['team' => $record->name], 'ar'))
-                    ->icon('heroicon-o-user-group')
-                    ->success()
-                    ->sendToDatabase($user);
             })
             ->modalHeading(__('app.add_member_modal_heading'))
             ->modalSubmitActionLabel(__('app.add_member_modal_submit_action_label'))

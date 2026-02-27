@@ -5,9 +5,10 @@ namespace App\Filament\Resources\DamageReports;
 use App\Enums\DamageReportStatus;
 use App\Filament\Resources\DamageReports\Pages\ListDamageReports;
 use App\Filament\Resources\DamageReports\Pages\ViewDamageReport;
-use App\Filament\Resources\DamageReports\RelationManagers\GisReviewRelationManager;
+use App\Filament\Resources\DamageReports\RelationManagers\GisFlagsRelationManager;
 use App\Filament\Resources\DamageReports\RelationManagers\NotesRelationManager;
 use App\Filament\Resources\DamageReports\RelationManagers\RecommendationsRelationManager;
+use App\Filament\Resources\DamageReports\RelationManagers\SpatialCorrectionRequestsRelationManager;
 use App\Filament\Resources\DamageReports\Schemas\DamageReportForm;
 use App\Filament\Resources\DamageReports\Tables\DamageReportsTable;
 use App\Models\DamageReport;
@@ -53,7 +54,7 @@ class DamageReportResource extends Resource
         $user = Auth::user();
 
         // High-level roles and Super Admin see everything across all neighborhoods
-        if ($user->is_super_admin || $user->hasAnyRole(['مشرف النظام', 'مشرف الأحياء', 'نظم المعلومات الجغرافية'])) {
+        if ($user->is_super_admin) {
             return parent::getEloquentQuery();
         }
 
@@ -77,9 +78,11 @@ class DamageReportResource extends Resource
     public static function getRelations(): array
     {
         return [
-            NotesRelationManager::class,
-            RecommendationsRelationManager::class,
-            GisReviewRelationManager::class,
+            RelationManagers\ActivitiesRelationManager::class,
+            RelationManagers\NotesRelationManager::class,
+            RelationManagers\RecommendationsRelationManager::class,
+            RelationManagers\GisFlagsRelationManager::class,
+            RelationManagers\SpatialCorrectionRequestsRelationManager::class,
         ];
     }
 

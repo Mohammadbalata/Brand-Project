@@ -11,7 +11,7 @@ class DamageReportNote extends Model
     protected static function booted()
     {
         static::creating(function ($note) {
-            $note->user_id = auth()->id();
+            $note->user_id = authPanelUser()->id;
         });
     }
 

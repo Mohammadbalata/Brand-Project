@@ -5,6 +5,7 @@ namespace App\Filament\Resources\FieldTasks;
 use App\Filament\Resources\FieldTasks\Pages\CreateFieldTask;
 use App\Filament\Resources\FieldTasks\Pages\EditFieldTask;
 use App\Filament\Resources\FieldTasks\Pages\ListFieldTasks;
+use App\Filament\Resources\FieldTasks\Pages\ViewFieldTask;
 use App\Filament\Resources\FieldTasks\Schemas\FieldTaskForm;
 use App\Filament\Resources\FieldTasks\Tables\FieldTasksTable;
 use App\Models\FieldTask;
@@ -52,7 +53,7 @@ class FieldTaskResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\FieldTaskReportsRelationManager::class,
         ];
     }
 
@@ -62,8 +63,7 @@ class FieldTaskResource extends Resource
             'index' => ListFieldTasks::route('/'),
             'create' => CreateFieldTask::route('/create'),
             'edit' => EditFieldTask::route('/{record}/edit'),
+            'view' => ViewFieldTask::route('/{record}/view'),
         ];
     }
-
-    
 }

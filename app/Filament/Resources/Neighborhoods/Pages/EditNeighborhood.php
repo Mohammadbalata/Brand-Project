@@ -14,7 +14,7 @@ class EditNeighborhood extends EditRecord
     {
         return [
             DeleteAction::make()->visible(
-                auth()->user()->can('Delete:Neighborhood')
+                checkPermission('Delete:Neighborhood')
             ),
         ];
     }

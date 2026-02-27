@@ -14,7 +14,7 @@ class EditCitizen extends EditRecord
     {
         return [
             DeleteAction::make()->visible(
-                auth()->user()->can('Delete:Citizen')
+                checkPermission('Delete:Citizen')
             ),
         ];
     }

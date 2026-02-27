@@ -20,7 +20,7 @@ class RequestGISReviewAction extends Action
         $this->label(__('app.request_gis_review'))
             ->visible(
                 fn($record): bool =>
-                auth()->user()->can('Request:GISReview')
+                checkPermission('Request:GISReview')
                     && $record->status == DamageReportStatus::SUBMITTED
             )
             ->icon('heroicon-o-map-pin')

@@ -27,7 +27,7 @@ class GisReview extends Model
     // protected static function booted()
     // {
     //     static::creating(function ($note) {
-    //         $note->reviewed_by = auth()->id();
+    //         $note->reviewed_by = authPanelUser()->id;
     //     });
     // }
 

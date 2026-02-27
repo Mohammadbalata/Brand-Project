@@ -14,8 +14,8 @@ class EditUser extends EditRecord
     {
         return [
             DeleteAction::make()->visible(
-                auth()->user()->can('Delete:User') &&
-                auth()->user()->id !== $this->record->id 
+                checkPermission('Delete:User') &&
+                authPanelUser()->id !== $this->record->id 
             ),
         ];
     }

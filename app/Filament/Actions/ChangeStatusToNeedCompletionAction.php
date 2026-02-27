@@ -20,7 +20,7 @@ class ChangeStatusToNeedCompletionAction extends Action
 
         $this->label(__('app.change_to_need_completion'))
             ->visible(fn($record): bool =>
-            auth()->user()->can('ChangeStatus:DamageReport')
+            checkPermission('ChangeStatus:DamageReport')
                 && $record->status == DamageReportStatus::SUBMITTED)
             ->icon('heroicon-o-exclamation-circle')
             ->color('warning')
@@ -32,22 +32,12 @@ class ChangeStatusToNeedCompletionAction extends Action
                     ->maxLength(500),
             ])
             ->action(function (array $data, $record) {
-                $record->notes()->create([
-                    'user_id' => auth()->id(),
-                    'note' => $data['notes'],
-                ]);
-
-                $record->update([
-                    'status' => DamageReportStatus::NEED_COMPLETION->value
-                ]);
-
-                // activity()
-                //     ->causedBy(auth()->user())
-                //     ->performedOn($record)
-                //     ->withProperties([
-                //         'status' => DamageReportStatus::PREAPPROVED,
-                //     ])
-                //     ->log('preapprove damage report');
+                app(\App\Services\DamageReportWorkflowService::class)->transitionTo(
+                    $record,
+                    DamageReportStatus::NEED_COMPLETION,
+                    authPanelUser(),
+                    $data['notes']
+                );
 
                 // Send success notification
                 \Filament\Notifications\Notification::make()

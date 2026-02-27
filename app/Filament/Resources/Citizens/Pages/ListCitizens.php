@@ -13,7 +13,7 @@ class ListCitizens extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->visible(auth()->user()->can('Create:Citizen')),
+            CreateAction::make()->visible(checkPermission('Create:Citizen')),
         ];
     }
 }

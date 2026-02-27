@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FieldTeamRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,7 +16,9 @@ class FieldTeam extends Model
         'neighborhood_id',
     ];
 
-    
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 
     public function neighborhood()
     {
@@ -37,6 +40,18 @@ class FieldTeam extends Model
             'id',            // PK في field_teams
             'user_id'        // FK في field_team_members
         );
+    }
+
+    public function leader()
+    {
+        return $this->hasOneThrough(
+            User::class,
+            FieldTeamMember::class,
+            'field_team_id', // FK في field_team_members
+            'id',            // PK في users
+            'id',            // PK في field_teams
+            'user_id'        // FK في field_team_members
+        )->where('role', FieldTeamRole::LEADER);
     }
 
     // المهام المخصصة للفريق

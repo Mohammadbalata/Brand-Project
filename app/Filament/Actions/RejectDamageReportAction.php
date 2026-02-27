@@ -19,7 +19,7 @@ class RejectDamageReportAction extends Action
 
         $this->label(__('app.reject'))
             ->visible(fn($record): bool =>
-            auth()->user()->can('Reject:DamageReport')
+            checkPermission('Reject:DamageReport')
                 && $record->status == DamageReportStatus::SUBMITTED)
             ->icon('heroicon-o-x-circle')
             ->color('danger')
@@ -31,18 +31,12 @@ class RejectDamageReportAction extends Action
                     ->maxLength(500),
             ])
             ->action(function (array $data, $record) {
-                $record->update([
-                    'status' => DamageReportStatus::REJECTED,
-                    'reject_reason' => $data['reject_reason'],
-                ]);
-
-                // activity()
-                //     ->causedBy(auth()->user())
-                //     ->performedOn($record)
-                //     ->withProperties([
-                //         'status' => DamageReportStatus::REJECTED,
-                //     ])
-                //     ->log('reject damage report');
+                app(\App\Services\DamageReportWorkflowService::class)->transitionTo(
+                    $record,
+                    DamageReportStatus::REJECTED,
+                    authPanelUser(),
+                    $data['reject_reason']
+                );
 
                 // Send success notification
                 \Filament\Notifications\Notification::make()
