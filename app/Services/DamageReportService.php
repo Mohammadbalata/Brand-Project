@@ -31,7 +31,6 @@ class DamageReportService
 
     public function createDamageReport(CreateDamageReportRequest $request)
     {
-
         $validated = $request->validated();
 
         // extract damage_details (extra data)
@@ -87,11 +86,11 @@ class DamageReportService
                 'category' => 'after_damage_image',
             ]);
         }
-
-        // ownership documents (keep same name)
-        if ($request->hasFile('ownership_documentss')) {
-            foreach ($request->file('ownership_documentss') as $file) {
-                $path = $file->store('ownership_documentss', config('filesystems.default'));
+        
+        // ownership documents
+        if ($request->hasFile('ownership_documents')) {
+            foreach ($request->file('ownership_documents') as $file) {
+                $path = $file->store('ownership_documents', config('filesystems.default'));
 
                 DamageAttachment::create([
                     'damage_report_id' => $damageReport->id,

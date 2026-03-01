@@ -4,7 +4,7 @@ use App\Http\Controllers\FieldTaskDownloadController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('filament.dashboard.pages.dashboard');
 });
 
 Route::get('/field-tasks/{fieldTask}/download', [FieldTaskDownloadController::class, 'download'])
