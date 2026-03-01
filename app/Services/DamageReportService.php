@@ -24,7 +24,7 @@ class DamageReportService
             true,
             200,
             __('app.api.messages.my_damage_reports_retrieved_successfully'),
-            ['damage_report' => $reports]
+            ['damage_reports' => $reports]
         );
     }
 

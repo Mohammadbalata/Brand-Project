@@ -28,7 +28,7 @@ class CreateDamageReportRequest extends FormRequest
             'address' => ['required', 'string', 'max:255'],
             'neighborhood_id' => ['required', 'integer', 'exists:neighborhoods,id'],
             'landmark' => ['nullable', 'string', 'max:255'],
-            'damage_details' => ['required', 'json', 'max:1000'],
+            'damage_details' => ['required', 'json'],
             'before_damage_image' => ['nullable', 'file', 'image', 'max:5120'],
             'after_damage_image' => ['nullable', 'file', 'image', 'max:5120'],
             'ownership_documentss' => ['nullable', 'array', 'max:5'],
