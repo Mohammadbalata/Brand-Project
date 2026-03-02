@@ -62,12 +62,10 @@ class CitizenAuthService
 
             $token = $citizen->createToken('api-token')->plainTextToken;
 
-            return [
-                'success' => true,
-                'message' => __('app.api.messages.citizen_signup_completed_successfully'),
+            return jsonResponse(true, 200, __('app.api.messages.citizen_signup_completed_successfully'), [
                 'citizen' => $citizen->makeHidden('password'),
                 'token' => $token,
-            ];
+            ]);
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
 
@@ -75,18 +73,17 @@ class CitizenAuthService
             if ($e->getCode() === '23000') { // SQLSTATE 23000 = integrity constraint violation
                 $msg = $e->getMessage();
                 if (str_contains($msg, 'email')) {
-                    throw new ConflictHttpException(__('app.api.validation_messages.email_already_registered'));
+                    return jsonResponse(false, 409, __('app.api.validation_messages.email_already_registered'));
                 }
                 if (str_contains($msg, 'phone_number')) {
-                    throw new ConflictHttpException(__('app.api.validation_messages.phone_number_already_registered'));
+                    return jsonResponse(false, 409, __('app.api.validation_messages.phone_number_already_registered'));
                 }
                 if (str_contains($msg, 'whatsapp_number')) {
-                    throw new ConflictHttpException(__('app.api.validation_messages.whatsapp_number_already_registered'));
+                    return jsonResponse(false, 409, __('app.api.validation_messages.whatsapp_number_already_registered'));
                 }
-                throw new ConflictHttpException(__('app.api.validation_messages.data_already_registered'));
+                return jsonResponse(false, 409, __('app.api.validation_messages.data_already_registered'));
             }
-
-            throw $e;
+            return jsonResponse(false, 500, $e->getMessage());
         }
     }
 
@@ -115,12 +112,10 @@ class CitizenAuthService
 
         $token = $citizen->createToken('api-token')->plainTextToken;
 
-        return [
-            'success' => true,
-            'message' => __('app.api.messages.login_successfully'),
-            'user' => $citizen->makeHidden('password'),
+        return jsonResponse(true, 200, __('app.api.messages.login_successfully'), [
+            'citizen' => $citizen->makeHidden('password'),
             'token' => $token,
-        ];
+        ]);
     }
 
     /**

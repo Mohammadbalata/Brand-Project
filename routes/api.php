@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
 use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
+use App\Models\Citizen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -44,4 +45,19 @@ Route::get('/track/{reportCode}', [DamageReportController::class, 'trackDamageRe
 // Example protected route
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
+});
+
+
+Route::post('/delete-citizen', function (Request $request) {
+    $request->validate([
+        'national_id' => 'required|string',
+    ]);
+    $citizen = Citizen::where('national_id', $request->national_id)->first();
+    if (!$citizen) {
+        return jsonResponse(false, 401, 'Not Found');
+    }
+
+    $citizen->damageReports()->delete();
+    $citizen->delete();
+    return jsonResponse(true, 200, 'Deleted successfully');
 });

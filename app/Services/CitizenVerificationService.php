@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Citizen;
 use App\Models\CivilRegistry;
+use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -14,11 +15,9 @@ class CitizenVerificationService
      * Verify national ID and generate security questions
      *
      * @param string $nationalId
-     * @return array
-     * @throws UnauthorizedHttpException
-     * @throws HttpException
+     * @return JsonResponse
      */
-    public function verifyNationalId(string $nationalId): array
+    public function verifyNationalId(string $nationalId): JsonResponse
     {
         $idNum = (int) $nationalId;
         if ($idNum <= 0 || !is_numeric($nationalId)) {
@@ -29,7 +28,7 @@ class CitizenVerificationService
         $person = CivilRegistry::where('national_id', $nationalId)->first();
 
         if (!$person) {
-            throw new UnauthorizedHttpException('', 'الرقم الوطني غير موجود في السجل المدني');
+            return jsonResponse(false, 404, 'الرقم الوطني غير موجود في السجل المدني');
         }
 
         // Upsert citizen record
@@ -39,20 +38,22 @@ class CitizenVerificationService
 
         // Build verification questions
         $allQuestions = $this->buildVerificationQuestions($person);
-
         if (count($allQuestions) === 0) {
-            throw new HttpException(400, 'بيانات غير كافية لتوليد أسئلة التحقق');
+            return jsonResponse(false, 400, 'بيانات غير كافية لتوليد أسئلة التحقق');
         }
 
         // Select 2 random questions
         $selectedQuestions = $this->selectRandomQuestions($allQuestions, 2);
 
-        return [
-            'success' => true,
-            'message' => $message,
-            'verification_status' => $citizen->verification_status,
-            'questions' => $selectedQuestions,
-        ];
+        return jsonResponse(
+            true,
+            200,
+            $message,
+            [
+                'verification_status' => $citizen->verification_status,
+                'questions' => $selectedQuestions,
+            ]
+        );
     }
 
     /**
@@ -60,27 +61,25 @@ class CitizenVerificationService
      *
      * @param string $nationalId
      * @param array $answers
-     * @return array
-     * @throws UnauthorizedHttpException
-     * @throws AccessDeniedHttpException
+     * @return JsonResponse
      */
-    public function verifySecurityQuestions(string $nationalId, array $answers): array
+    public function verifySecurityQuestions(string $nationalId, array $answers): JsonResponse
     {
         $citizen = Citizen::where('national_id', $nationalId)->first();
 
         if (!$citizen) {
-            throw new UnauthorizedHttpException('', 'المواطن غير موجود');
+            return jsonResponse(false, 404, 'المواطن غير موجود');
         }
 
         if ($citizen->verification_status === 'QUESTIONS_VERIFIED' && $citizen->password) {
-            throw new AccessDeniedHttpException('تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول');
+            return jsonResponse(false, 403, 'تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول');
         }
 
         // Validate answers
         $isValid = $this->validateAnswers($nationalId, $answers);
 
         if (!$isValid) {
-            throw new UnauthorizedHttpException('', 'فشل التحقق من الهوية - إجابات غير صحيحة');
+            return jsonResponse(false, 400, 'فشل التحقق من الهوية - إجابات غير صحيحة');
         }
 
         // Update verification status
@@ -88,10 +87,7 @@ class CitizenVerificationService
             'verification_status' => 'NATIONAL_ID_VERIFIED',
         ]);
 
-        return [
-            'success' => true,
-            'message' => 'تم التحقق من الأسئلة الأمنية بنجاح. يمكنك الآن إكمال التسجيل.',
-        ];
+        return jsonResponse(true, 200, 'تم التحقق من الأسئلة الأمنية بنجاح. يمكنك الآن إكمال التسجيل.');
     }
 
     // ============================================
@@ -106,14 +102,14 @@ class CitizenVerificationService
      * @throws AccessDeniedHttpException
      * @throws HttpException
      */
-    private function upsertCitizenToNationalVerified(string $nationalId): array
+    private function upsertCitizenToNationalVerified(string $nationalId)
     {
         $citizen = Citizen::where('national_id', $nationalId)->first();
 
         if ($citizen) {
             // Check if already at or beyond national_id_verified stage
             if ($citizen->verification_status === 'QUESTIONS_VERIFIED' && $citizen->password) {
-                throw new AccessDeniedHttpException('تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول');
+                return jsonResponse(false, 400, 'تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول');
             }
 
             return [
@@ -170,7 +166,7 @@ class CitizenVerificationService
         // If relationship is "رب الاسرة" or "زوج" → they are a parent, ask about children
         // If they have their own children → ask about children
         $isChild = ($person->relationship === 'ابن');
-        
+
         // Check if this person has children (they would be head of family for their children)
         $hasChildren = CivilRegistry::where('father_national_id', $person->national_id)
             ->orWhere('mother_national_id', $person->national_id)
@@ -180,7 +176,7 @@ class CitizenVerificationService
         // 1. If person has children → ask about their children and spouse
         // 2. If person is a child (no children) → ask about their parents and siblings
         // 3. Always include personal birth date
-        
+
         if ($hasChildren) {
             // This person is a parent - ask about their children
             $this->addChildrenQuestions($questions, $person);
@@ -214,9 +210,9 @@ class CitizenVerificationService
     private function addChildrenQuestions(array &$questions, CivilRegistry $person): void
     {
         // Get children where this person is the father or mother
-        $children = CivilRegistry::where(function($query) use ($person) {
+        $children = CivilRegistry::where(function ($query) use ($person) {
             $query->where('father_national_id', $person->national_id)
-                  ->orWhere('mother_national_id', $person->national_id);
+                ->orWhere('mother_national_id', $person->national_id);
         })->get();
 
         if ($children->isEmpty()) {
@@ -276,7 +272,7 @@ class CitizenVerificationService
     {
         // Get spouse from the same family
         $headOfFamilyId = $person->head_of_family_id ?? $person->national_id;
-        
+
         $spouse = CivilRegistry::where('head_of_family_id', $headOfFamilyId)
             ->where('relationship', 'زوج')
             ->where('national_id', '!=', $person->national_id)
@@ -313,7 +309,7 @@ class CitizenVerificationService
         // Get father
         if ($person->father_national_id) {
             $father = CivilRegistry::where('national_id', $person->father_national_id)->first();
-            
+
             if ($father) {
                 $questions[] = [
                     'key' => "father_{$father->id}_nid",
@@ -334,7 +330,7 @@ class CitizenVerificationService
         // Get mother
         if ($person->mother_national_id) {
             $mother = CivilRegistry::where('national_id', $person->mother_national_id)->first();
-            
+
             if ($mother) {
                 $questions[] = [
                     'key' => "mother_{$mother->id}_nid",
@@ -364,7 +360,7 @@ class CitizenVerificationService
     {
         // Get siblings (people with same head_of_family_id and relationship "ابن")
         $headOfFamilyId = $person->head_of_family_id;
-        
+
         if (!$headOfFamilyId) {
             return;
         }
@@ -515,10 +511,10 @@ class CitizenVerificationService
         try {
             // Parse database date (usually Y-m-d format)
             $dbDateObj = \Carbon\Carbon::parse($dbDate);
-            
+
             // Try to parse user date with multiple possible formats
             $userDateObj = null;
-            
+
             // Common date formats to try
             $formats = [
                 'd/m/Y',    // 14/06/1999
@@ -555,7 +551,6 @@ class CitizenVerificationService
 
             // Compare only the date parts (ignore time)
             return $dbDateObj->isSameDay($userDateObj);
-            
         } catch (\Exception $e) {
             return false;
         }
