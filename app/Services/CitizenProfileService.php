@@ -105,6 +105,8 @@ class CitizenProfileService
             'landmark' => $request->landmark ?? $citizen->current_location['landmark'],
             'street' => $request->street ?? $citizen->current_location['street'],
             'house_number' => $request->house_number ?? $citizen->current_location['house_number'],
+            'created_at' => !$citizen->current_location['created_at'] ?? now(),
+            'updated_at' => now(),
         ];
         $citizen->update([
             'current_location' => $data,

@@ -142,8 +142,9 @@ class ViewDamageReport extends EditRecord
     }
 
     // Helper to create a row with Display + Verification controls
-    protected function createVerificationRow(string $attribute, string $labelKey, bool $isHidden = true)
+    protected function createVerificationRow(string $attribute, string $labelKey, bool $isVisible = true)
     {
+        $isVisible = $isVisible ? checkPermission('Review:DamageReport') : false;
         $fieldName = str_replace('.', '_', $attribute);
 
         return Group::make()
@@ -165,7 +166,7 @@ class ViewDamageReport extends EditRecord
 
                         // Radio
                         Radio::make("reviews.{$fieldName}.is_checked")
-                            ->visible($isHidden)
+                            ->visible($isVisible)
                             ->hiddenLabel()
                             ->inline()
                             ->boolean()
@@ -178,7 +179,7 @@ class ViewDamageReport extends EditRecord
 
                         // Note
                         TextInput::make("reviews.{$fieldName}.note")
-                            ->visible($isHidden)
+                            ->visible($isVisible)
                             ->hiddenLabel()
                             ->placeholder(__('app.note'))
                             ->disabled(fn($record) => $record->reviews->where('field_name', $fieldName)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
