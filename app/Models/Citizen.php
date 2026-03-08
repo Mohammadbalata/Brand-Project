@@ -94,6 +94,11 @@ class Citizen extends Authenticatable
         return $this->hasMany(DamageReport::class, 'citizen_id');
     }
 
+    public function complaints()
+    {
+        return $this->hasMany(Complaint::class);
+    }
+
     /**
      * Get the civil registry record for this citizen
      */

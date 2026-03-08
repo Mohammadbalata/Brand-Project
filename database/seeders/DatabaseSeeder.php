@@ -4,14 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Citizen;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
@@ -19,23 +15,23 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        
+
         $this->call([
             // NeighborhoodSeeder::class,
         ]);
 
 
-        // $user = User::create([
-        //     'name' => 'Super Admin',
-        //     'email' => 'superadmin@example.com',
-        //     'password' => bcrypt('StrongPassword123'),
-        //     'is_active' => true,
-        // ]);
+        $user = User::create([
+            'name' => 'Super Admin',
+            'email' => 'superadmin@example.com',
+            'password' => bcrypt('password'),
+            'is_active' => true,
+        ]);
 
 
-        // $user->assignRole('super_admin');
+        $user->assignRole('super_admin');
 
-        // $user->save();
+        $user->save();
 
 
         // Citizen::create([

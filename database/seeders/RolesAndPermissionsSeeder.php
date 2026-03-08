@@ -96,6 +96,22 @@ class RolesAndPermissionsSeeder extends Seeder
 
         // 3. Create Roles and Assign Permissions
 
+        // ── Complaint Permissions ──
+        $complaintPermissions = [
+            'ViewAny:Complaint',
+            'View:Complaint',
+            'Respond:Complaint',
+            'Reject:Complaint',
+            'Escalate:Complaint',
+            'Reopen:Complaint',
+            'ViewInternalNotes:Complaint',
+            'Delete:Complaint',
+        ];
+
+        foreach ($complaintPermissions as $permission) {
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
+        }
+
         // super_admin
         $superAdmin = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
         $superAdmin->syncPermissions(Permission::all());
@@ -111,6 +127,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'ChangeStatus:DamageReport',
             'ViewAny:Citizen',
             'ViewAny:Neighborhood',
+            // Complaint permissions
+            'ViewAny:Complaint',
+            'View:Complaint',
+            'Respond:Complaint',
+            'Reject:Complaint',
+            'Escalate:Complaint',
+            'ViewInternalNotes:Complaint',
         ])->get());
 
         // general_supervisor
@@ -135,6 +158,9 @@ class RolesAndPermissionsSeeder extends Seeder
                 'Update:FieldTeam',
                 'ViewAny:User',
                 'View:User',
+                // Extra complaint permissions for general supervisor
+                'Reopen:Complaint',
+                'Delete:Complaint',
             ]
         )))->get());
 
