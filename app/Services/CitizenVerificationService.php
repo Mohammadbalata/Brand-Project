@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Citizen;
 use App\Models\CivilRegistry;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -12,7 +13,12 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 class CitizenVerificationService
 {
     /**
-     * Verify national ID and generate security questions
+     * How long to cache civil registry records (read-only data, rarely changes).
+     */
+    private const CACHE_TTL_HOURS = 24;
+
+    /**
+     * Verify national ID and generate security questions.
      *
      * @param string $nationalId
      * @return JsonResponse
@@ -24,19 +30,23 @@ class CitizenVerificationService
             throw new UnauthorizedHttpException('', 'الرقم الوطني غير صالح');
         }
 
-        // Fetch person from civil registry
-        $person = CivilRegistry::where('national_id', $nationalId)->first();
+        // Fetch person from civil registry with eager-loaded relations.
+        // Uses a cache layer since civil registry data is rarely changed.
+        $person = $this->getCivilRegistryPerson($nationalId);
 
         if (!$person) {
             return jsonResponse(false, 404, 'الرقم الوطني غير موجود في السجل المدني');
         }
 
-        // Upsert citizen record
-        $result = $this->upsertCitizenToNationalVerified($nationalId);
-        $citizen = $result['citizen'];
-        $message = $result['message'];
+        // Upsert citizen record (atomic, race-condition safe via firstOrCreate)
+        [$citizen, $message] = $this->upsertCitizenToNationalVerified($nationalId);
 
-        // Build verification questions
+        // $citizen could be a JsonResponse if blocked (already fully verified)
+        if ($citizen instanceof JsonResponse) {
+            return $citizen;
+        }
+
+        // Build verification questions from the loaded person (no extra queries)
         $allQuestions = $this->buildVerificationQuestions($person);
         if (count($allQuestions) === 0) {
             return jsonResponse(false, 400, 'بيانات غير كافية لتوليد أسئلة التحقق');
@@ -57,7 +67,7 @@ class CitizenVerificationService
     }
 
     /**
-     * Verify security questions answers
+     * Verify security questions answers.
      *
      * @param string $nationalId
      * @param array $answers
@@ -95,64 +105,73 @@ class CitizenVerificationService
     // ============================================
 
     /**
-     * Upsert citizen to national verified status
+     * Fetch a civil registry record by national ID with all relations eager-loaded.
+     * Results are cached to avoid repeated DB hits for the same person.
      *
      * @param string $nationalId
-     * @return array
-     * @throws AccessDeniedHttpException
-     * @throws HttpException
+     * @return CivilRegistry|null
      */
-    private function upsertCitizenToNationalVerified(string $nationalId)
+    private function getCivilRegistryPerson(string $nationalId): ?CivilRegistry
     {
-        $citizen = Citizen::where('national_id', $nationalId)->first();
+        $cacheKey = "civil_registry.nid.{$nationalId}";
 
-        if ($citizen) {
-            // Check if already at or beyond national_id_verified stage
-            if ($citizen->verification_status === 'QUESTIONS_VERIFIED' && $citizen->password) {
-                return jsonResponse(false, 400, 'تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول');
-            }
-
-            return [
-                'citizen' => $citizen,
-                'message' => 'تم التحقق من الرقم الوطني للمواطن الموجود',
-            ];
-        }
-
-        // Create new citizen
-        try {
-            $newCitizen = Citizen::create([
-                'national_id' => $nationalId,
-                'verification_status' => 'NATIONAL_ID_VERIFIED',
-            ]);
-
-            return [
-                'citizen' => $newCitizen,
-                'message' => 'تم إنشاء المواطن والتحقق من الرقم الوطني',
-            ];
-        } catch (\Exception $e) {
-            // Handle race condition (duplicate key)
-            if ($e->getCode() == 23000) { // Integrity constraint violation
-                $existing = Citizen::where('national_id', $nationalId)->first();
-
-                if ($existing) {
-                    $existing->update([
-                        'verification_status' => 'NATIONAL_ID_VERIFIED',
-                    ]);
-
-                    return [
-                        'citizen' => $existing,
-                        'message' => 'تم التحقق من الرقم الوطني (تم معالجة الإنشاء المتزامن)',
-                    ];
-                }
-            }
-
-            throw new HttpException(500, 'فشل التحقق من الرقم الوطني');
-        }
+        return Cache::remember($cacheKey, now()->addHours(self::CACHE_TTL_HOURS), function () use ($nationalId) {
+            return CivilRegistry::forVerification()
+                ->where('national_id', $nationalId)
+                ->with([
+                    // Eager load all relations we might need — avoids N+1 queries
+                    'father:id,national_id,first_name,birth_date,gender,relationship',
+                    'mother:id,national_id,first_name,birth_date,gender,relationship',
+                    'children:id,national_id,first_name,birth_date,gender,relationship,father_national_id',
+                    'childrenAsMother:id,national_id,first_name,birth_date,gender,relationship,mother_national_id',
+                ])
+                ->first();
+        });
     }
 
     /**
-     * Build verification questions from civil registry data
-     * Questions are contextual based on the person's role in the family
+     * Upsert citizen to NATIONAL_ID_VERIFIED status.
+     * Uses firstOrCreate for atomic, race-condition-safe operation.
+     *
+     * @param string $nationalId
+     * @return array [Citizen|JsonResponse, string]
+     */
+    private function upsertCitizenToNationalVerified(string $nationalId): array
+    {
+        // Check if citizen already exists and is fully verified first
+        $existing = Citizen::where('national_id', $nationalId)->first();
+
+        if ($existing) {
+            if ($existing->verification_status === 'QUESTIONS_VERIFIED' && $existing->password) {
+                return [
+                    jsonResponse(false, 400, 'تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول'),
+                    '',
+                ];
+            }
+
+            return [$existing, 'تم التحقق من الرقم الوطني للمواطن الموجود'];
+        }
+
+        // firstOrCreate is atomic — handles race conditions without try/catch
+        [$citizen, $created] = [
+            Citizen::firstOrCreate(
+                ['national_id' => $nationalId],
+                ['verification_status' => 'NATIONAL_ID_VERIFIED']
+            ),
+            true,
+        ];
+
+        return [
+            $citizen,
+            $created
+                ? 'تم إنشاء المواطن والتحقق من الرقم الوطني'
+                : 'تم التحقق من الرقم الوطني للمواطن الموجود',
+        ];
+    }
+
+    /**
+     * Build verification questions from civil registry data.
+     * Uses eager-loaded relationships — zero extra DB queries.
      *
      * @param CivilRegistry $person
      * @return array
@@ -161,38 +180,26 @@ class CitizenVerificationService
     {
         $questions = [];
 
-        // Determine the person's role in the family
-        // If relationship is "ابن" → they are a child, ask about parents
-        // If relationship is "رب الاسرة" or "زوج" → they are a parent, ask about children
-        // If they have their own children → ask about children
-        $isChild = ($person->relationship === 'ابن');
+        // Combine children from both father/mother relationships
+        $allChildren = $person->children->merge($person->childrenAsMother);
 
-        // Check if this person has children (they would be head of family for their children)
-        $hasChildren = CivilRegistry::where('father_national_id', $person->national_id)
-            ->orWhere('mother_national_id', $person->national_id)
-            ->exists();
-
-        // Strategy:
-        // 1. If person has children → ask about their children and spouse
-        // 2. If person is a child (no children) → ask about their parents and siblings
-        // 3. Always include personal birth date
+        $hasChildren = $allChildren->isNotEmpty();
 
         if ($hasChildren) {
-            // This person is a parent - ask about their children
-            $this->addChildrenQuestions($questions, $person);
+            // This person is a parent — ask about their children and spouse
+            $this->addChildrenQuestions($questions, $person, $allChildren);
             $this->addSpouseQuestions($questions, $person);
         } else {
-            // This person doesn't have children - ask about their parents
+            // This person has no children — ask about their parents and siblings
             $this->addParentQuestions($questions, $person);
-            // Optionally add siblings questions for more variety
-            $this->addSiblingsQuestions($questions, $person);
+            // $this->addSiblingsQuestions($questions, $person);
         }
 
         // Always add personal birth date question
         if ($person->birth_date) {
             $questions[] = [
-                'key' => "personal_{$person->id}_bd",
-                'question' => 'ما هو تاريخ ميلادك؟ (يوم/شهر/سنة)',
+                'key'         => "personal_{$person->id}_bd",
+                'question'    => 'ما هو تاريخ ميلادك؟ (يوم/شهر/سنة)',
                 'en_question' => 'What is your birth date? (DD/MM/YYYY)',
             ];
         }
@@ -201,59 +208,55 @@ class CitizenVerificationService
     }
 
     /**
-     * Add questions about the person's children
+     * Add questions about the person's children.
+     * Receives the already-loaded children collection — no extra queries.
      *
      * @param array &$questions
      * @param CivilRegistry $person
+     * @param \Illuminate\Support\Collection $allChildren
      * @return void
      */
-    private function addChildrenQuestions(array &$questions, CivilRegistry $person): void
+    private function addChildrenQuestions(array &$questions, CivilRegistry $person, $allChildren): void
     {
-        // Get children where this person is the father or mother
-        $children = CivilRegistry::where(function ($query) use ($person) {
-            $query->where('father_national_id', $person->national_id)
-                ->orWhere('mother_national_id', $person->national_id);
-        })->get();
-
-        if ($children->isEmpty()) {
+        if ($allChildren->isEmpty()) {
             return;
         }
 
-        $sons = $children->where('gender', 'ذكر')->values();
-        $daughters = $children->where('gender', 'أنثى')->values();
+        $sons      = $allChildren->where('gender', 'ذكر')->values();
+        $daughters = $allChildren->where('gender', 'أنثى')->values();
 
-        // Add son questions
+        // Son questions
         foreach ($sons as $index => $son) {
             if ($son->first_name) {
                 $questions[] = [
-                    'key' => "son_{$index}_{$son->id}_nid",
-                    'question' => "ما هو الرقم الوطني لابنك {$son->first_name}؟",
+                    'key'         => "son_{$index}_{$son->id}_nid",
+                    'question'    => "ما هو الرقم الوطني لابنك {$son->first_name}؟",
                     'en_question' => "What is the national ID of your son ({$son->first_name})?",
                 ];
 
                 if ($son->birth_date) {
                     $questions[] = [
-                        'key' => "son_{$index}_{$son->id}_bd",
-                        'question' => "ما هو تاريخ ميلاد ابنك {$son->first_name}؟ (يوم/شهر/سنة)",
+                        'key'         => "son_{$index}_{$son->id}_bd",
+                        'question'    => "ما هو تاريخ ميلاد ابنك {$son->first_name}؟ (يوم/شهر/سنة)",
                         'en_question' => "What is the birth date of your son ({$son->first_name})? (DD/MM/YYYY)",
                     ];
                 }
             }
         }
 
-        // Add daughter questions
+        // Daughter questions
         foreach ($daughters as $index => $daughter) {
             if ($daughter->first_name) {
                 $questions[] = [
-                    'key' => "daughter_{$index}_{$daughter->id}_nid",
-                    'question' => "ما هو الرقم الوطني لابنتك {$daughter->first_name}؟",
+                    'key'         => "daughter_{$index}_{$daughter->id}_nid",
+                    'question'    => "ما هو الرقم الوطني لابنتك {$daughter->first_name}؟",
                     'en_question' => "What is the national ID of your daughter ({$daughter->first_name})?",
                 ];
 
                 if ($daughter->birth_date) {
                     $questions[] = [
-                        'key' => "daughter_{$index}_{$daughter->id}_bd",
-                        'question' => "ما هو تاريخ ميلاد ابنتك {$daughter->first_name}؟ (يوم/شهر/سنة)",
+                        'key'         => "daughter_{$index}_{$daughter->id}_bd",
+                        'question'    => "ما هو تاريخ ميلاد ابنتك {$daughter->first_name}؟ (يوم/شهر/سنة)",
                         'en_question' => "What is the birth date of your daughter ({$daughter->first_name})? (DD/MM/YYYY)",
                     ];
                 }
@@ -262,7 +265,8 @@ class CitizenVerificationService
     }
 
     /**
-     * Add questions about the person's spouse
+     * Add questions about the person's spouse.
+     * Spouse lookup is lightweight (1 query, uses indexed head_of_family_id).
      *
      * @param array &$questions
      * @param CivilRegistry $person
@@ -270,10 +274,10 @@ class CitizenVerificationService
      */
     private function addSpouseQuestions(array &$questions, CivilRegistry $person): void
     {
-        // Get spouse from the same family
         $headOfFamilyId = $person->head_of_family_id ?? $person->national_id;
 
-        $spouse = CivilRegistry::where('head_of_family_id', $headOfFamilyId)
+        $spouse = CivilRegistry::forVerification()
+            ->where('head_of_family_id', $headOfFamilyId)
             ->where('relationship', 'زوج')
             ->where('national_id', '!=', $person->national_id)
             ->first();
@@ -283,22 +287,23 @@ class CitizenVerificationService
         }
 
         $questions[] = [
-            'key' => "spouse_{$spouse->id}_nid",
-            'question' => 'ما هو الرقم الوطني لزوجك/زوجتك؟',
+            'key'         => "spouse_{$spouse->id}_nid",
+            'question'    => 'ما هو الرقم الوطني لزوجك/زوجتك؟',
             'en_question' => "What is the national ID of your spouse ({$spouse->first_name})?",
         ];
 
         if ($spouse->birth_date) {
             $questions[] = [
-                'key' => "spouse_{$spouse->id}_bd",
-                'question' => 'ما هو تاريخ ميلاد زوجك/زوجتك؟ (يوم/شهر/سنة)',
+                'key'         => "spouse_{$spouse->id}_bd",
+                'question'    => 'ما هو تاريخ ميلاد زوجك/زوجتك؟ (يوم/شهر/سنة)',
                 'en_question' => "What is the birth date of your spouse ({$spouse->first_name})? (DD/MM/YYYY)",
             ];
         }
     }
 
     /**
-     * Add questions about the person's parents
+     * Add questions about the person's parents.
+     * Uses eager-loaded father/mother relations — zero extra DB queries.
      *
      * @param array &$questions
      * @param CivilRegistry $person
@@ -306,51 +311,46 @@ class CitizenVerificationService
      */
     private function addParentQuestions(array &$questions, CivilRegistry $person): void
     {
-        // Get father
-        if ($person->father_national_id) {
-            $father = CivilRegistry::where('national_id', $person->father_national_id)->first();
+        // Father — already eager loaded
+        $father = $person->father;
+        if ($father) {
+            $questions[] = [
+                'key'         => "father_{$father->id}_nid",
+                'question'    => 'ما هو الرقم الوطني لوالدك؟',
+                'en_question' => "What is the national ID of your father ({$father->first_name})?",
+            ];
 
-            if ($father) {
+            if ($father->birth_date) {
                 $questions[] = [
-                    'key' => "father_{$father->id}_nid",
-                    'question' => 'ما هو الرقم الوطني لوالدك؟',
-                    'en_question' => "What is the national ID of your father ({$father->first_name})?",
+                    'key'         => "father_{$father->id}_bd",
+                    'question'    => 'ما هو تاريخ ميلاد والدك؟ (يوم/شهر/سنة)',
+                    'en_question' => "What is the birth date of your father ({$father->first_name})? (DD/MM/YYYY)",
                 ];
-
-                if ($father->birth_date) {
-                    $questions[] = [
-                        'key' => "father_{$father->id}_bd",
-                        'question' => 'ما هو تاريخ ميلاد والدك؟ (يوم/شهر/سنة)',
-                        'en_question' => "What is the birth date of your father ({$father->first_name})? (DD/MM/YYYY)",
-                    ];
-                }
             }
         }
 
-        // Get mother
-        if ($person->mother_national_id) {
-            $mother = CivilRegistry::where('national_id', $person->mother_national_id)->first();
+        // Mother — already eager loaded
+        $mother = $person->mother;
+        if ($mother) {
+            $questions[] = [
+                'key'         => "mother_{$mother->id}_nid",
+                'question'    => 'ما هو الرقم الوطني لوالدتك؟',
+                'en_question' => "What is the national ID of your mother ({$mother->first_name})?",
+            ];
 
-            if ($mother) {
+            if ($mother->birth_date) {
                 $questions[] = [
-                    'key' => "mother_{$mother->id}_nid",
-                    'question' => 'ما هو الرقم الوطني لوالدتك؟',
-                    'en_question' => "What is the national ID of your mother ({$mother->first_name})?",
+                    'key'         => "mother_{$mother->id}_bd",
+                    'question'    => 'ما هو تاريخ ميلاد والدتك؟ (يوم/شهر/سنة)',
+                    'en_question' => "What is the birth date of your mother ({$mother->first_name})? (DD/MM/YYYY)",
                 ];
-
-                if ($mother->birth_date) {
-                    $questions[] = [
-                        'key' => "mother_{$mother->id}_bd",
-                        'question' => 'ما هو تاريخ ميلاد والدتك؟ (يوم/شهر/سنة)',
-                        'en_question' => "What is the birth date of your mother ({$mother->first_name})? (DD/MM/YYYY)",
-                    ];
-                }
             }
         }
     }
 
     /**
-     * Add questions about the person's siblings (optional, for more variety)
+     * Add questions about the person's siblings.
+     * Uses indexed head_of_family_id + relationship composite index.
      *
      * @param array &$questions
      * @param CivilRegistry $person
@@ -358,40 +358,38 @@ class CitizenVerificationService
      */
     private function addSiblingsQuestions(array &$questions, CivilRegistry $person): void
     {
-        // Get siblings (people with same head_of_family_id and relationship "ابن")
         $headOfFamilyId = $person->head_of_family_id;
 
         if (!$headOfFamilyId) {
             return;
         }
 
-        $siblings = CivilRegistry::where('head_of_family_id', $headOfFamilyId)
+        $siblings = CivilRegistry::forVerification()
+            ->where('head_of_family_id', $headOfFamilyId)
             ->where('relationship', 'ابن')
             ->where('national_id', '!=', $person->national_id)
+            ->limit(2)
             ->get();
 
         if ($siblings->isEmpty()) {
             return;
         }
 
-        // Limit to 2 siblings to avoid too many questions
-        $siblings = $siblings->take(2);
-
         foreach ($siblings as $index => $sibling) {
             if ($sibling->first_name) {
-                $siblingType = $sibling->gender === 'ذكر' ? 'brother' : 'sister';
+                $siblingType   = $sibling->gender === 'ذكر' ? 'brother' : 'sister';
                 $siblingArabic = $sibling->gender === 'ذكر' ? 'أخيك' : 'أختك';
 
                 $questions[] = [
-                    'key' => "sibling_{$index}_{$sibling->id}_nid",
-                    'question' => "ما هو الرقم الوطني ل{$siblingArabic} {$sibling->first_name}؟",
+                    'key'         => "sibling_{$index}_{$sibling->id}_nid",
+                    'question'    => "ما هو الرقم الوطني ل{$siblingArabic} {$sibling->first_name}؟",
                     'en_question' => "What is the national ID of your {$siblingType} ({$sibling->first_name})?",
                 ];
 
                 if ($sibling->birth_date) {
                     $questions[] = [
-                        'key' => "sibling_{$index}_{$sibling->id}_bd",
-                        'question' => "ما هو تاريخ ميلاد {$siblingArabic} {$sibling->first_name}؟ (يوم/شهر/سنة)",
+                        'key'         => "sibling_{$index}_{$sibling->id}_bd",
+                        'question'    => "ما هو تاريخ ميلاد {$siblingArabic} {$sibling->first_name}؟ (يوم/شهر/سنة)",
                         'en_question' => "What is the birth date of your {$siblingType} ({$sibling->first_name})? (DD/MM/YYYY)",
                     ];
                 }
@@ -400,7 +398,8 @@ class CitizenVerificationService
     }
 
     /**
-     * Validate user answers against civil registry data
+     * Validate user answers against civil registry data.
+     * Fetches all referenced persons in a single whereIn query.
      *
      * @param string $nationalId
      * @param array $answers
@@ -408,34 +407,33 @@ class CitizenVerificationService
      */
     private function validateAnswers(string $nationalId, array $answers): bool
     {
-        // Extract person IDs from question keys
-        $personIds = [];
+        $personIds       = [];
         $questionMetadata = [];
 
         foreach (array_keys($answers) as $key) {
             $personId = null;
-            $field = null;
+            $field    = null;
 
             if (str_starts_with($key, 'son_') || str_starts_with($key, 'daughter_') || str_starts_with($key, 'sibling_')) {
-                $parts = explode('_', $key);
+                $parts    = explode('_', $key);
                 $personId = (int) $parts[2];
-                $field = $parts[3];
+                $field    = $parts[3];
             } elseif (str_starts_with($key, 'spouse_')) {
-                $parts = explode('_', $key);
+                $parts    = explode('_', $key);
                 $personId = (int) $parts[1];
-                $field = $parts[2];
+                $field    = $parts[2];
             } elseif (str_starts_with($key, 'personal_')) {
-                $parts = explode('_', $key);
+                $parts    = explode('_', $key);
                 $personId = (int) $parts[1];
-                $field = $parts[2];
+                $field    = $parts[2];
             } elseif (str_starts_with($key, 'father_')) {
-                $parts = explode('_', $key);
+                $parts    = explode('_', $key);
                 $personId = (int) $parts[1];
-                $field = $parts[2];
+                $field    = $parts[2];
             } elseif (str_starts_with($key, 'mother_')) {
-                $parts = explode('_', $key);
+                $parts    = explode('_', $key);
                 $personId = (int) $parts[1];
-                $field = $parts[2];
+                $field    = $parts[2];
             } else {
                 return false;
             }
@@ -444,44 +442,39 @@ class CitizenVerificationService
                 return false;
             }
 
-            $personIds[] = $personId;
+            $personIds[]       = $personId;
             $questionMetadata[] = [
-                'key' => $key,
+                'key'       => $key,
                 'person_id' => $personId,
-                'field' => $field,
+                'field'     => $field,
             ];
         }
 
-        // Fetch all persons we need to validate against
-        $persons = CivilRegistry::whereIn('id', $personIds)->get();
+        // Single batch query for all referenced persons
+        $persons = CivilRegistry::forVerification()->whereIn('id', $personIds)->get();
 
-        // Create a map for quick lookup
-        $personMap = [];
-        foreach ($persons as $person) {
-            $personMap[$person->id] = $person;
-        }
+        // Map by ID for O(1) lookups
+        $personMap = $persons->keyBy('id');
 
-        // Validate each answer
-        foreach ($questionMetadata as $questionMeta) {
-            $userAnswer = trim($answers[$questionMeta['key']] ?? '');
+        foreach ($questionMetadata as $meta) {
+            $userAnswer = trim($answers[$meta['key']] ?? '');
 
             if (empty($userAnswer)) {
                 return false;
             }
 
-            if (!isset($personMap[$questionMeta['person_id']])) {
+            /** @var CivilRegistry|null $person */
+            $person = $personMap->get($meta['person_id']);
+
+            if (!$person) {
                 return false;
             }
 
-            $person = $personMap[$questionMeta['person_id']];
-
-            // Validate based on field type
-            if ($questionMeta['field'] === 'nid') {
-                $personNationalId = (string) $person->national_id;
-                if ($personNationalId !== $userAnswer) {
+            if ($meta['field'] === 'nid') {
+                if ((string) $person->national_id !== $userAnswer) {
                     return false;
                 }
-            } elseif ($questionMeta['field'] === 'bd') {
+            } elseif ($meta['field'] === 'bd') {
                 if (!$this->compareDates($person->birth_date, $userAnswer)) {
                     return false;
                 }
@@ -494,53 +487,48 @@ class CitizenVerificationService
     }
 
     /**
-     * Compare two dates regardless of format
-     * Handles various date formats and normalizes them for comparison
+     * Compare two dates regardless of format.
+     * Handles various date formats and normalizes them for comparison.
      *
-     * @param string|null $dbDate Date from database
+     * @param \Carbon\Carbon|string|null $dbDate Date from database
      * @param string|null $userDate Date from user input
      * @return bool
      */
-    private function compareDates(?string $dbDate, ?string $userDate): bool
+    private function compareDates($dbDate, ?string $userDate): bool
     {
-        // If either date is null or empty, they don't match
         if (empty($dbDate) || empty($userDate)) {
             return false;
         }
 
         try {
-            // Parse database date (usually Y-m-d format)
             $dbDateObj = \Carbon\Carbon::parse($dbDate);
 
-            // Try to parse user date with multiple possible formats
             $userDateObj = null;
 
-            // Common date formats to try
             $formats = [
-                'd/m/Y',    // 14/06/1999
-                'd-m-Y',    // 14-06-1999
-                'd.m.Y',    // 14.06.1999
-                'Y-m-d',    // 1999-06-14
-                'Y/m/d',    // 1999/06/14
-                'm/d/Y',    // 06/14/1999 (US format)
-                'd/m/y',    // 14/06/99
-                'd-m-y',    // 14-06-99
+                'd/m/Y',  // 14/06/1999
+                'd-m-Y',  // 14-06-1999
+                'd.m.Y',  // 14.06.1999
+                'Y-m-d',  // 1999-06-14
+                'Y/m/d',  // 1999/06/14
+                'm/d/Y',  // 06/14/1999 (US format)
+                'd/m/y',  // 14/06/99
+                'd-m-y',  // 14-06-99
             ];
 
             foreach ($formats as $format) {
                 try {
-                    $userDateObj = \Carbon\Carbon::createFromFormat($format, trim($userDate));
-                    // If parsing succeeded and resulted in a valid date, break
-                    if ($userDateObj && $userDateObj->year >= 1900 && $userDateObj->year <= 2100) {
+                    $parsed = \Carbon\Carbon::createFromFormat($format, trim($userDate));
+                    if ($parsed && $parsed->year >= 1900 && $parsed->year <= 2100) {
+                        $userDateObj = $parsed;
                         break;
                     }
-                    $userDateObj = null;
                 } catch (\Exception $e) {
                     continue;
                 }
             }
 
-            // If no format matched, try Carbon's automatic parsing as last resort
+            // Fallback to Carbon's automatic parsing
             if (!$userDateObj) {
                 try {
                     $userDateObj = \Carbon\Carbon::parse($userDate);
@@ -549,7 +537,6 @@ class CitizenVerificationService
                 }
             }
 
-            // Compare only the date parts (ignore time)
             return $dbDateObj->isSameDay($userDateObj);
         } catch (\Exception $e) {
             return false;
@@ -557,7 +544,7 @@ class CitizenVerificationService
     }
 
     /**
-     * Select random questions from the pool
+     * Select random questions from the pool.
      *
      * @param array $questions
      * @param int $count

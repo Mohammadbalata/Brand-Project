@@ -24,6 +24,22 @@ class FieldTaskReportResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'FieldTaskReport';
 
+    // disable the resource and hide it 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+    public static function canViewAny(): bool
+    {
+        return false;
+    }
+
+
+
+
+    
+
+
     public static function getNavigationGroup(): ?string
     {
         return __('app.field_teams');
