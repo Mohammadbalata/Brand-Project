@@ -219,7 +219,7 @@ return [
     // Notifications Messages
     'database_notifications' => [
         'team_member_added_title' => 'You have been added to a field team',
-        'team_member_added_body'  => 'You have been successfully added to the :team team. You can now start working on assigned tasks.',
+        'team_member_added_body' => 'You have been successfully added to the :team team. You can now start working on assigned tasks.',
         'field_task_assigned_to_team' => 'New field task assigned to your team',
         'field_task_assigned_to_team_body' => 'A new field task with report code :reprot_code has been assigned to your team.',
     ],
@@ -387,4 +387,91 @@ return [
     'escalation_statistics' => 'Escalation Statistics',
     'total_escalated' => 'Total Escalated',
     'pending_escalations' => 'Pending Escalations',
+
+    // Complaint Module — Labels
+    'complaint' => 'Complaint',
+    'complaints' => 'Complaints',
+    'complaint_code' => 'Complaint Code',
+    'complaint_description' => 'Complaint Description',
+    'complaint_response' => 'Response',
+    'complaint_current_level' => 'Current Level',
+    'complaint_sla_deadline' => 'SLA Deadline',
+    'complaint_assigned_to' => 'Assigned To',
+    'complaint_escalation_history' => 'Escalation History',
+
+    // Complaint Status Labels (used by ComplaintStatus enum)
+    'complaint_pending' => 'Pending',
+    'complaint_in_progress' => 'In Progress',
+    'complaint_escalated' => 'Escalated',
+    'complaint_resolved' => 'Resolved',
+    'complaint_rejected' => 'Rejected',
+    'complaint_closed' => 'Closed',
+
+    // Complaint Supervisor Response
+    'complaint_details' => 'Complaint Details',
+    'complaint_response_section' => 'Supervisor Response',
+    'complaint_resolution_type' => 'Resolution Type',
+    'resolution_type_information_provided' => 'Information Provided',
+    'resolution_type_action_taken' => 'Action Taken',
+    'resolution_type_referred_to_field' => 'Referred to Field',
+    'resolution_type_no_action_needed' => 'No Action Needed',
+
+    // Complaint Actions
+    'complaint_action_take_ownership' => 'Take Ownership',
+    'complaint_action_take_ownership_confirmation' => 'Are you sure you want to take ownership of this complaint? It will be assigned to you.',
+    'complaint_action_respond' => 'Respond & Resolve',
+    'complaint_action_reject' => 'Reject Complaint',
+    'complaint_action_escalate' => 'Escalate',
+    'complaint_action_reopen' => 'Reopen',
+    'complaint_action_add_note' => 'Add Internal Note',
+    'confirm' => 'Confirm',
+
+    // Complaint Form Fields
+    'complaint_response_placeholder' => 'Type your response to the citizen...',
+    'complaint_rejection_reason' => 'Rejection Reason',
+    'complaint_rejection_reason_placeholder' => 'Explain why this complaint is being rejected...',
+    'complaint_escalation_reason' => 'Escalation Reason',
+    'complaint_escalation_reason_placeholder' => 'Explain why this complaint needs escalation...',
+    'complaint_escalate_to' => 'Escalate To',
+    'complaint_escalate_to_helper' => 'Leave empty to escalate to any available general supervisor.',
+    'complaint_reopen_reason' => 'Reopen Reason',
+    'complaint_reopen_reason_placeholder' => 'Explain why this complaint needs to be reopened...',
+    'complaint_internal_notes' => 'Internal Notes',
+    'complaint_internal_notes_placeholder' => 'Add private notes (not visible to citizen)...',
+    'complaint_internal_notes_helper' => 'These notes are only visible to supervisors.',
+    'complaint_internal_note' => 'Note',
+    'complaint_internal_note_placeholder' => 'Write your internal note...',
+    'complaint_no_internal_notes' => 'No internal notes yet.',
+
+    // Complaint Display Fields
+    'complaint_responded_by' => 'Responded By',
+    'complaint_responded_at' => 'Responded At',
+    'complaint_no_escalations' => 'No escalation history.',
+    'complaint_from_level' => 'From Level',
+    'complaint_to_level' => 'To Level',
+    'general_supervisor' => 'General Supervisor',
+
+    // Complaint Notifications
+    'complaint_ownership_taken' => 'Complaint assigned to you successfully.',
+    'complaint_responded_successfully' => 'Complaint resolved successfully.',
+    'complaint_rejected_successfully' => 'Complaint rejected.',
+    'complaint_escalated_successfully' => 'Complaint escalated successfully.',
+    'complaint_reopened_successfully' => 'Complaint reopened successfully.',
+    'complaint_note_added' => 'Internal note added.',
+
+    // Citizen Information
+    'citizen_information' => 'Citizen Information',
+    'linked_damage_report' => 'Linked Damage Report',
+    'error' => 'Error',
+
+    // Complaint API Messages
+    'complaint_submitted_successfully' => 'Complaint submitted successfully',
+    'complaints_retrieved_successfully' => 'Complaints retrieved successfully',
+    'complaint_retrieved_successfully' => 'Complaint retrieved successfully',
+    'complaint_resolved_successfully' => 'Complaint resolved successfully',
+    'complaint_closed_successfully' => 'Complaint closed successfully',
+    'complaint_already_exists' => 'You have already submitted a complaint for this damage report',
+    'complaint_not_found' => 'Complaint not found',
+    'complaint_cannot_close' => 'Only resolved complaints can be closed',
+    'complaint_unauthorized' => 'You are not authorized to perform this action',
 ];

@@ -158,4 +158,25 @@ class AuditService
             ],
         );
     }
+    
+    /**
+     * Log a complaint escalation event.
+     */
+    public static function logComplaintEscalation(
+        Model $complaint,
+        int $fromLevel,
+        int $toLevel,
+        string $reason
+    ): \Spatie\Activitylog\Models\Activity {
+        return static::log(
+            logName: 'complaint',
+            event: 'complaint_escalated',
+            subject: $complaint,
+            properties: [
+                'from_level' => $fromLevel,
+                'to_level' => $toLevel,
+            ],
+            reason: $reason,
+        );
+    }
 }

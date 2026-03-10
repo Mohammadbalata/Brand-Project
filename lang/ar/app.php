@@ -108,7 +108,7 @@ return [
     'arrived_at' => 'تم الوصول في',
     'left_at' => 'تم الانتقال في',
     'photos' => 'الصور',
-    
+
     'wrong_location' => 'موقع خاطئ',
     'wrong_damage_type' => 'نوع الضرر خاطئ',
     'wrong_damage_level' => 'مستوى الضرر خاطئ',
@@ -201,7 +201,7 @@ return [
     // Notifications Messages
     'database_notifications' => [
         'team_member_added_title' => 'تمت إضافتك إلى فريق ميداني',
-        'team_member_added_body'  => 'تمت إضافتك بنجاح إلى فريق :team. يمكنك الآن البدء بتنفيذ المهام الموكلة إليك.',
+        'team_member_added_body' => 'تمت إضافتك بنجاح إلى فريق :team. يمكنك الآن البدء بتنفيذ المهام الموكلة إليك.',
         'field_task_assigned_to_team' => 'تم تعيين مهمة ميدانية جديدة',
         'field_task_assigned_to_team_body' => 'تم تعيين مهمة ميدانية جديدة برمز البلاغ :reprot_code إلى فريقك.',
     ],
@@ -394,4 +394,91 @@ return [
     'escalation_statistics' => 'إحصائيات التصعيد',
     'total_escalated' => 'إجمالي المصعد',
     'pending_escalations' => 'تصعيدات قيد الانتظار',
+
+    // Complaint Module — Labels
+    'complaint' => 'شكوى',
+    'complaints' => 'الشكاوى',
+    'complaint_code' => 'رمز الشكوى',
+    'complaint_description' => 'وصف الشكوى',
+    'complaint_response' => 'الرد',
+    'complaint_current_level' => 'المستوى الحالي',
+    'complaint_sla_deadline' => 'الموعد النهائي',
+    'complaint_assigned_to' => 'مسند إلى',
+    'complaint_escalation_history' => 'سجل التصعيد',
+
+    // Complaint Status Labels
+    'complaint_pending' => 'قيد الانتظار',
+    'complaint_in_progress' => 'قيد المعالجة',
+    'complaint_escalated' => 'تم التصعيد',
+    'complaint_resolved' => 'تم الحل',
+    'complaint_rejected' => 'مرفوضة',
+    'complaint_closed' => 'مغلقة',
+
+    // Complaint Supervisor Response
+    'complaint_details' => 'تفاصيل الشكوى',
+    'complaint_response_section' => 'رد المشرف',
+    'complaint_resolution_type' => 'نوع الحل',
+    'resolution_type_information_provided' => 'تم تقديم معلومات',
+    'resolution_type_action_taken' => 'تم اتخاذ إجراء',
+    'resolution_type_referred_to_field' => 'تمت الإحالة للميدان',
+    'resolution_type_no_action_needed' => 'لا يلزم إجراء',
+
+    // Complaint Actions
+    'complaint_action_take_ownership' => 'تولي الشكوى',
+    'complaint_action_take_ownership_confirmation' => 'هل أنت متأكد أنك تريد تولي هذه الشكوى؟ سيتم تعيينها لك.',
+    'complaint_action_respond' => 'الرد والحل',
+    'complaint_action_reject' => 'رفض الشكوى',
+    'complaint_action_escalate' => 'تصعيد',
+    'complaint_action_reopen' => 'إعادة فتح',
+    'complaint_action_add_note' => 'إضافة ملاحظة داخلية',
+    'confirm' => 'تأكيد',
+
+    // Complaint Form Fields
+    'complaint_response_placeholder' => 'اكتب ردك للمواطن...',
+    'complaint_rejection_reason' => 'سبب الرفض',
+    'complaint_rejection_reason_placeholder' => 'وضّح سبب رفض هذه الشكوى...',
+    'complaint_escalation_reason' => 'سبب التصعيد',
+    'complaint_escalation_reason_placeholder' => 'وضّح سبب الحاجة لتصعيد هذه الشكوى...',
+    'complaint_escalate_to' => 'تصعيد إلى',
+    'complaint_escalate_to_helper' => 'اتركه فارغاً للتصعيد إلى أي مشرف عام متاح.',
+    'complaint_reopen_reason' => 'سبب إعادة الفتح',
+    'complaint_reopen_reason_placeholder' => 'وضّح سبب الحاجة لإعادة فتح هذه الشكوى...',
+    'complaint_internal_notes' => 'ملاحظات داخلية',
+    'complaint_internal_notes_placeholder' => 'أضف ملاحظات خاصة (غير مرئية للمواطن)...',
+    'complaint_internal_notes_helper' => 'هذه الملاحظات مرئية فقط للمشرفين.',
+    'complaint_internal_note' => 'ملاحظة',
+    'complaint_internal_note_placeholder' => 'اكتب ملاحظتك الداخلية...',
+    'complaint_no_internal_notes' => 'لا توجد ملاحظات داخلية بعد.',
+
+    // Complaint Display Fields
+    'complaint_responded_by' => 'تمت الاستجابة بواسطة',
+    'complaint_responded_at' => 'تاريخ الاستجابة',
+    'complaint_no_escalations' => 'لا يوجد سجل تصعيد.',
+    'complaint_from_level' => 'من المستوى',
+    'complaint_to_level' => 'إلى المستوى',
+    'general_supervisor' => 'المشرف العام',
+
+    // Complaint Notifications
+    'complaint_ownership_taken' => 'تم تعيين الشكوى لك بنجاح.',
+    'complaint_responded_successfully' => 'تم حل الشكوى بنجاح.',
+    'complaint_rejected_successfully' => 'تم رفض الشكوى.',
+    'complaint_escalated_successfully' => 'تم تصعيد الشكوى بنجاح.',
+    'complaint_reopened_successfully' => 'تم إعادة فتح الشكوى بنجاح.',
+    'complaint_note_added' => 'تمت إضافة الملاحظة الداخلية.',
+
+    // Citizen Information
+    'citizen_information' => 'معلومات المواطن',
+    'linked_damage_report' => 'تقرير الضرر المرتبط',
+    'error' => 'خطأ',
+
+    // Complaint API Messages
+    'complaint_submitted_successfully' => 'تم تقديم الشكوى بنجاح',
+    'complaints_retrieved_successfully' => 'تم استرجاع الشكاوى بنجاح',
+    'complaint_retrieved_successfully' => 'تم استرجاع الشكوى بنجاح',
+    'complaint_resolved_successfully' => 'تم حل الشكوى بنجاح',
+    'complaint_closed_successfully' => 'تم إغلاق الشكوى بنجاح',
+    'complaint_already_exists' => 'لقد قمت بالفعل بتقديم شكوى لهذا البلاغ',
+    'complaint_not_found' => 'الشكوى غير موجودة',
+    'complaint_cannot_close' => 'يمكن إغلاق الشكاوى المحلولة فقط',
+    'complaint_unauthorized' => 'غير مصرح لك بتنفيذ هذا الإجراء',
 ];

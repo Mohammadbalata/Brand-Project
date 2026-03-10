@@ -120,6 +120,11 @@ class DamageReport extends Model
     }
 
 
+    public function complaints()
+    {
+        return $this->hasMany(Complaint::class);
+    }
+
     public static function generateReportCode(): string
     {
         $year = now()->year;

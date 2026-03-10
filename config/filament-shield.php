@@ -274,6 +274,16 @@ return [
         'Download:FieldTaskPdf' => 'تحميل تكليف المهمة PDF',
         'Finalize:EscalatedReport' => 'البت النهائي في البلاغات المصعدة',
         'Resolve:Dispute' => 'حل النزاعات والاعتراضات الكبرى',
+
+        // Complaints
+        'ViewAny:Complaint' => 'عرض أي بلاغ',
+        'View:Complaint' => 'عرض البلاغ',
+        'Respond:Complaint' => 'الرد على البلاغ',
+        'Reject:Complaint' => 'رفض البلاغ',
+        'Escalate:Complaint' => 'تصعيد البلاغ',
+        'ViewInternalNotes:Complaint' => 'عرض الملاحظات الداخلية للبلاغ',
+        'Reopen:Complaint' => 'إعادة فتح البلاغ',
+        'Delete:Complaint' => 'حذف البلاغ',
     ],
 
     /*

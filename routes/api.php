@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Citizens\AuthController;
 use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
+use App\Http\Controllers\Api\Complaints\ComplaintController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
 use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
 use App\Models\Citizen;
@@ -41,6 +42,13 @@ Route::middleware('auth:sanctum')->prefix('/damage-reports')->group(function () 
     Route::put('/{damageReport}', [DamageReportController::class, 'updateDamageReport']);
 });
 Route::get('/track/{reportCode}', [DamageReportController::class, 'trackDamageReport']); // public
+
+Route::middleware('auth:sanctum')->prefix('/complaints')->group(function () {
+    Route::get('/', [ComplaintController::class, 'index']);
+    Route::post('/', [ComplaintController::class, 'store']);
+    Route::get('/{complaint}', [ComplaintController::class, 'show']);
+    Route::put('/{complaint}/close', [ComplaintController::class, 'close']);
+});
 
 // Example protected route
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
