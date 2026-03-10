@@ -108,6 +108,7 @@ return [
     'arrived_at' => 'تم الوصول في',
     'left_at' => 'تم الانتقال في',
     'photos' => 'الصور',
+    'request_correction' => 'طلب التصحيح',
 
     'wrong_location' => 'موقع خاطئ',
     'wrong_damage_type' => 'نوع الضرر خاطئ',

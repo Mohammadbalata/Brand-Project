@@ -250,7 +250,7 @@ return [
     'additional_notes' => 'Additional Notes',
     'property_type' => 'Property Type',
     'property_owner_name' => 'Property Owner Name',
-
+    'request_correction' => 'Request Correction',
     'floor_number' => 'Floor Number',
     'apartment_number' => 'Apartment Number',
     'property_area' => 'Property Area',
