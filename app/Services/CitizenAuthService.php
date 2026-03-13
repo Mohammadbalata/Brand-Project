@@ -39,7 +39,7 @@ class CitizenAuthService
 
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')
-                ->store('avatars', 'public');
+                ->store('avatars', config('filesystems.default'));
         }
 
         $hashed = Hash::make($request->password);
