@@ -331,6 +331,7 @@ class ViewDamageReport extends EditRecord
                 RecommendFeildTaskActivationAction::make(),
                 RejectDamageReportAction::make(),
                 ChangeStatusToNeedCompletionAction::make(),
+                ActivateFieldTaskAction::make(),
             ])
         ];
     }

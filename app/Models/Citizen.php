@@ -70,12 +70,12 @@ class Citizen extends Authenticatable
     /**
      * Automatically hash password when setting it.
      */
-    public function setPasswordAttribute($value)
-    {
-        if ($value) {
-            $this->attributes['password'] = Hash::make($value);
-        }
-    }
+    // public function setPasswordAttribute($value)
+    // {
+    //     if ($value) {
+    //         $this->attributes['password'] = Hash::make($value);
+    //     }
+    // }
 
     public function getAvatarUrlAttribute()
     {

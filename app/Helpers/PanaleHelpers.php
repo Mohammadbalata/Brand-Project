@@ -52,7 +52,7 @@ if (!function_exists('sendDatabaseNotification')) {
                     ->title($title)
                     ->body($body)
                     ->icon($icon)
-                    ->{$type}()
+                    ->{$type->value}()
                     ->toDatabase()
                     ->onConnection('sync');
 

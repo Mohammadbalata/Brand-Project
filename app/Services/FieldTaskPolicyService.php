@@ -58,15 +58,23 @@ class FieldTaskPolicyService
     }
 
     /**
-     * Validate activation and throw if not allowed.
+     * Validate activation and return status array.
      */
-    public function validateActivation(DamageReport $report): void
+    public function validateActivation(DamageReport $report, ?string $notes = null): array
     {
-        if (!$this->isActivationAllowed($report)) {
-            throw new \RuntimeException(
-                'Field task activation is not allowed: no qualifying condition met.'
-            );
+        $reasons = $this->canActivateFieldTask($report);
+
+        if (empty($reasons)) {
+            return [
+                'allowed' => false,
+                'reason' => __('app.activation_policy_not_met'),
+            ];
         }
+
+        return [
+            'allowed' => true,
+            'reasons' => $reasons,
+        ];
     }
 
     protected function isSevereDamage(DamageReport $report): bool
@@ -96,8 +104,8 @@ class FieldTaskPolicyService
     {
         // Check if there's a note with objection keyword or a specific flag
         return $report->notes()
-            ->where('content', 'LIKE', '%objection%')
-            ->orWhere('content', 'LIKE', '%اعتراض%')
+            ->where('note', 'LIKE', '%objection%')
+            ->orWhere('note', 'LIKE', '%اعتراض%')
             ->exists();
     }
 
