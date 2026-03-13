@@ -30,8 +30,10 @@ class CitizenForm
                     ->required(),
 
                 FileUpload::make('avatar')
+                    ->disk(config('filesystems.default'))
                     ->directory('avatars')
-                    ->imageEditor(),
+                    ->imageEditor()
+                    ->visibility('public'),
 
                 TextInput::make('phone_number')
                     ->label(__('app.phone_number'))
