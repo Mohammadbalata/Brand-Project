@@ -7,6 +7,7 @@ use App\Http\Requests\Citizen\UpdateCitizenProfileRequest;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use App\Http\Requests\Citizen\UpdateCurrentLocationRequest;
+use App\Models\Citizen;
 use App\Models\Neighborhood;
 
 class CitizenProfileService
@@ -24,35 +25,17 @@ class CitizenProfileService
 
     public function updateCitizenProfile(UpdateCitizenProfileRequest $request)
     {
-        $citizen = $request->user();
+        $citizen = Citizen::where('id', $request->user()->id)->first();
 
-        if ($request->hasFile('avatar')) {
-            $path = $request->file('avatar')
-                ->store('avatars',config('filesystems.default'));
+        if (!$citizen) {
+            return jsonResponse(false, 404, __('app.api.messages.citizen_not_found'));
         }
+
         try {
             DB::beginTransaction();
 
-            $fullName = sprintf(
-                '%s %s %s %s',
-                $request->first_name ?? $citizen->first_name,
-                $request->father_name ?? $citizen->father_name,
-                $request->grandfather_name ?? $citizen->grandfather_name,
-                $request->family_name ?? $citizen->family_name
-            );
-            $data = [
-                'avatar' => $path ?? $citizen->avatar,
-                'family_members_number' => (int) ($request->family_members_number ?? $citizen->family_members_number),
-                'full_name' => $fullName,
-                'mother_name' => $request->mother_name ?? $citizen->mother_name,
-                'place_of_birth' => $request->place_of_birth ?? $citizen->place_of_birth,
-                'country' => $request->country ?? $citizen->country,
-                'date_of_birth' => $request->date_of_birth ?? $citizen->date_of_birth,
-                'gender' => $request->gender ?? $citizen->gender,
-                'marital_status' => $request->marital_status ?? $citizen->marital_status,
-                'whatsapp_number' => $request->whatsapp_number ?? $citizen->whatsapp_number,
-                'verification_status' => CitizenVerificationStatus::VERIFIED,
-            ];
+            // Prepare the update data generically from request
+            $data = $this->prepareProfileData($request, $citizen);
 
             $citizen->update($data);
 
@@ -66,48 +49,93 @@ class CitizenProfileService
             );
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
-
-            // Handle unique constraint violations
-            if ($e->getCode() === '23000') { 
-                $msg = $e->getMessage();
-                if (str_contains($msg, 'email')) {
-                    throw new ConflictHttpException(__('app.api.validation_messages.email_already_registered'));
-                }
-                if (str_contains($msg, 'phone_number')) {
-                    throw new ConflictHttpException(__('app.api.validation_messages.phone_number_already_registered'));
-                }
-                if (str_contains($msg, 'whatsapp_number')) {
-                    throw new ConflictHttpException(__('app.api.validation_messages.whatsapp_number_already_registered'));
-                }
-                throw new ConflictHttpException(__('app.api.validation_messages.data_already_registered'));
-            }
-
+            return $this->handleUpdateError($e);
+        } catch (\Exception $e) {
+            DB::rollBack();
             throw $e;
         }
+    }
 
-        return jsonResponse(
-            true,
-            200,
-            __('app.api.messages.citizen_profile_updated_successfully'),
-            ['citizen' => $citizen]
-        );
+    /**
+     * Prepare data from request, handling files and special fields.
+     */
+    private function prepareProfileData(UpdateCitizenProfileRequest $request, Citizen $citizen): array
+    {
+        // Get all validated data except special handling fields
+        $data = collect($request->validated())
+            ->except(['avatar', 'first_name', 'father_name', 'grandfather_name', 'family_name', 'id'])
+            ->toArray();
+
+        // Handle Avatar File Upload
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = $request->file('avatar')->store('avatars', config('filesystems.default'));
+        }
+
+        // Handle Full Name construction from components
+        $data['full_name'] = $this->formatFullName($request, $citizen);
+
+        // Always set to VERIFIED upon profile completion/update
+        $data['verification_status'] = CitizenVerificationStatus::VERIFIED;
+
+        return $data;
+    }
+
+    /**
+     * Concatenate full name from parts, falling back to existing name if parts are missing.
+     */
+    private function formatFullName(UpdateCitizenProfileRequest $request, Citizen $citizen): string
+    {
+        // Explode existing full_name to get fallback parts if some inputs are missing
+        $parts = explode(' ', $citizen->full_name ?? '');
+
+        $firstName       = $request->first_name ?? ($parts[0] ?? '');
+        $fatherName      = $request->father_name ?? ($parts[1] ?? '');
+        $grandfatherName = $request->grandfather_name ?? ($parts[2] ?? '');
+        $familyName      = $request->family_name ?? ($parts[3] ?? '');
+
+        return trim(implode(' ', array_filter([$firstName, $fatherName, $grandfatherName, $familyName])));
+    }
+
+    /**
+     * Specific error handling for database constraint violations.
+     */
+    private function handleUpdateError(\Illuminate\Database\QueryException $e): \Illuminate\Http\JsonResponse
+    {
+        // Handle unique constraint violations
+        if ($e->getCode() === '23000') {
+            $msg = $e->getMessage();
+            if (str_contains($msg, 'email')) {
+                throw new ConflictHttpException(__('app.api.validation_messages.email_already_registered'));
+            }
+            if (str_contains($msg, 'phone_number')) {
+                throw new ConflictHttpException(__('app.api.validation_messages.phone_number_already_registered'));
+            }
+            if (str_contains($msg, 'whatsapp_number')) {
+                throw new ConflictHttpException(__('app.api.validation_messages.whatsapp_number_already_registered'));
+            }
+            throw new ConflictHttpException(__('app.api.validation_messages.data_already_registered'));
+        }
+
+        throw $e;
     }
 
     public function updateCurrentLocation(UpdateCurrentLocationRequest $request)
     {
         $citizen = $request->user();
+
         $neighborhood = Neighborhood::where('id', $request->neighborhood_id)->select('id', 'name', 'name_en')->first();
         $data = [
-            'latitude' => $request->latitude ?? $citizen->current_location['latitude'],
-            'longitude' => $request->longitude ?? $citizen->current_location['longitude'],
-            'address' => $request->address ?? $citizen->current_location['address'],
-            'neighborhood' => $neighborhood ?? $citizen->current_location['neighborhood'],
-            'landmark' => $request->landmark ?? $citizen->current_location['landmark'],
-            'street' => $request->street ?? $citizen->current_location['street'],
-            'house_number' => $request->house_number ?? $citizen->current_location['house_number'],
-            'created_at' => !$citizen->current_location['created_at'] ?? now(),
+            'latitude' => $request->latitude ?? ($citizen->current_location['latitude'] ?? null),
+            'longitude' => $request->longitude ?? ($citizen->current_location['longitude'] ?? null),
+            'address' => $request->address ?? ($citizen->current_location['address'] ?? null),
+            'neighborhood' => $neighborhood ?? ($citizen->current_location['neighborhood'] ?? null),
+            'landmark' => $request->landmark ?? ($citizen->current_location['landmark'] ?? null),
+            'street' => $request->street ?? ($citizen->current_location['street'] ?? null),
+            'house_number' => $request->house_number ?? ($citizen->current_location['house_number'] ?? null),
+            'created_at' => $citizen->current_location ? $citizen->current_location['created_at'] : now(),
             'updated_at' => now(),
         ];
+
         $citizen->update([
             'current_location' => $data,
         ]);

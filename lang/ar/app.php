@@ -482,4 +482,7 @@ return [
     'complaint_not_found' => 'الشكوى غير موجودة',
     'complaint_cannot_close' => 'يمكن إغلاق الشكاوى المحلولة فقط',
     'complaint_unauthorized' => 'غير مصرح لك بتنفيذ هذا الإجراء',
+
+    'set_initial_damage_level' => 'تحديد مستوى الضرر الأولي',
+    'initial_damage_level_updated_successfully' => 'تم تحديث مستوى الضرر الأولي بنجاح',
 ];

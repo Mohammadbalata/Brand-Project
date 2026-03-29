@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Citizen;
 use App\Models\CivilRegistry;
+use App\Enums\CitizenVerificationStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
@@ -29,6 +30,7 @@ class CitizenVerificationService
         if ($idNum <= 0 || !is_numeric($nationalId)) {
             throw new UnauthorizedHttpException('', 'الرقم الوطني غير صالح');
         }
+
 
         // Fetch person from civil registry with eager-loaded relations.
         // Uses a cache layer since civil registry data is rarely changed.
@@ -81,7 +83,7 @@ class CitizenVerificationService
             return jsonResponse(false, 404, 'المواطن غير موجود');
         }
 
-        if ($citizen->verification_status === 'QUESTIONS_VERIFIED' && $citizen->password) {
+        if ($citizen->verification_status === CitizenVerificationStatus::QUESTIONS_VERIFIED && $citizen->password) {
             return jsonResponse(false, 403, 'تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول');
         }
 
@@ -94,7 +96,7 @@ class CitizenVerificationService
 
         // Update verification status
         $citizen->update([
-            'verification_status' => 'NATIONAL_ID_VERIFIED',
+            'verification_status' => CitizenVerificationStatus::NATIONAL_ID_VERIFIED,
         ]);
 
         return jsonResponse(true, 200, 'تم التحقق من الأسئلة الأمنية بنجاح. يمكنك الآن إكمال التسجيل.');
@@ -142,9 +144,9 @@ class CitizenVerificationService
         $existing = Citizen::where('national_id', $nationalId)->first();
 
         if ($existing) {
-            if ($existing->verification_status === 'QUESTIONS_VERIFIED' && $existing->password) {
+            if ($existing->verification_status === CitizenVerificationStatus::QUESTIONS_VERIFIED && $existing->password) {
                 return [
-                    jsonResponse(false, 400, 'تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول'),
+                    jsonResponse(false, 403, 'تم التحقق من الرقم الوطني مسبقاً توجه لصفحة الدخول'),
                     '',
                 ];
             }
@@ -156,7 +158,7 @@ class CitizenVerificationService
         [$citizen, $created] = [
             Citizen::firstOrCreate(
                 ['national_id' => $nationalId],
-                ['verification_status' => 'NATIONAL_ID_VERIFIED']
+                ['verification_status' => CitizenVerificationStatus::NATIONAL_ID_VERIFIED]
             ),
             true,
         ];

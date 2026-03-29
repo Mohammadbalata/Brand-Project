@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Citizens\Tables;
 
+use App\Models\Neighborhood;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -10,7 +11,9 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CitizensTable
 {
@@ -55,7 +58,17 @@ class CitizensTable
 
             ])
             ->filters([
-                //
+                SelectFilter::make('neighborhood_id')
+                    ->label(__('app.neighborhood'))
+                    ->options(
+                        Neighborhood::all()->pluck('name', 'id')->toArray(),
+                    )
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query->when(
+                            $data['value'],
+                            fn(Builder $query, $value): Builder => $query->where('current_location->neighborhood->id', $value)
+                        );
+                    }),
             ])
             ->recordActions([
                 ActionGroup::make([

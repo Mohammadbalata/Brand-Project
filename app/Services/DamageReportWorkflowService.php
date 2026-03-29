@@ -201,15 +201,15 @@ class DamageReportWorkflowService
             }
         }
 
-        // Rule: User who recommended pre-approval cannot do final approval
-        if ($newStatus === DamageReportStatus::APPROVED) {
-            $hasRecommended = $report->recommendations()
+        // Rule: User who recommended an action cannot do final approval
+        if (in_array($newStatus, [DamageReportStatus::APPROVED, DamageReportStatus::REJECTED])) {
+            $hasRecommendedAny = $report->recommendations()
                 ->where('user_id', $user->id)
                 ->exists();
 
-            if ($hasRecommended) {
+            if ($hasRecommendedAny) {
                 throw new SeparationOfDutyException(
-                    'The user who made a recommendation cannot perform final approval.'
+                    'The user who made a recommendation cannot perform final approval or rejection.'
                 );
             }
         }

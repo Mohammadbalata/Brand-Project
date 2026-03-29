@@ -96,3 +96,8 @@ class FieldTaskReport extends Model
         )->where('role', \App\Enums\FieldTeamRole::LEADER);
     }
 }
+
+
+
+// now i want u to make the next task 
+// after a field task activated the team leader can submit the field task report for it but i want its status to stay pending until all the team approve it and handle all the cases like just the team members can approve the field task report

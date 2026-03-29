@@ -61,4 +61,16 @@ class SeparationOfDutyService
             );
         }
     }
+
+    /**
+     * Validate that the user who created a recommendation is not the same user who approves it.
+     */
+    public static function validateRecommenderNotApproverOfSpecificRecommendation(\App\Models\Recommendation $recommendation, User $approver): void
+    {
+        if ($recommendation->user_id === $approver->id) {
+            throw new SeparationOfDutyException(
+                'The user who created this recommendation cannot approve it.'
+            );
+        }
+    }
 }

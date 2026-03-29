@@ -474,5 +474,8 @@ return [
     'complaint_already_exists' => 'You have already submitted a complaint for this damage report',
     'complaint_not_found' => 'Complaint not found',
     'complaint_cannot_close' => 'Only resolved complaints can be closed',
-    'complaint_unauthorized' => 'You are not authorized to perform this action',
+    'complaint_unauthorized' => 'Unauthorized action',
+
+    'set_initial_damage_level' => 'Set Initial Damage Level',
+    'initial_damage_level_updated_successfully' => 'Initial damage level updated successfully',
 ];

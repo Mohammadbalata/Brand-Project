@@ -35,7 +35,7 @@ class ViewDamageReport extends EditRecord
     public function form(Schema $schema): Schema
     {
         return $schema->columns(1)
-                ->disabled(!checkPermission('Review:DamageReport'))
+            ->disabled(!checkPermission('Review:DamageReport'))
             ->components([
                 Section::make(__('app.report_details'))
                     ->schema([
@@ -331,7 +331,8 @@ class ViewDamageReport extends EditRecord
                 RecommendFeildTaskActivationAction::make(),
                 RejectDamageReportAction::make(),
                 ChangeStatusToNeedCompletionAction::make(),
-                ActivateFieldTaskAction::make(),
+                \App\Filament\Actions\ActivateFieldTaskAction::make(),
+                \App\Filament\Actions\SetInitialDamageLevelAction::make(),
             ])
         ];
     }

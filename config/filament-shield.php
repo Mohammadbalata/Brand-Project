@@ -274,7 +274,7 @@ return [
         'Download:FieldTaskPdf' => 'تحميل تكليف المهمة PDF',
         'Finalize:EscalatedReport' => 'البت النهائي في البلاغات المصعدة',
         'Resolve:Dispute' => 'حل النزاعات والاعتراضات الكبرى',
-
+        'SetInitialDamageLevel:DamageReport' => 'تحديد مستوى الضرر الأولي',
         // Complaints
         'Respond:Complaint' => 'الرد على البلاغ',
         'Reject:Complaint' => 'رفض البلاغ',

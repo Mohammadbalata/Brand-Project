@@ -55,6 +55,8 @@ class RecommendationService
         string $reason = '',
         array $assignmentData = []
     ): Recommendation {
+        SeparationOfDutyService::validateRecommenderNotApproverOfSpecificRecommendation($recommendation, $approver);
+
         return DB::transaction(function () use ($recommendation, $approver, $reason, $assignmentData) {
             $recommendation->update([
                 'is_approved' => true,

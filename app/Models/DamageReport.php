@@ -34,6 +34,7 @@ class DamageReport extends Model
         'longitude' => 'decimal:7',
         'damage_details' => 'array',
         'status' => DamageReportStatus::class,
+        'initial_damage_level' => \App\Enums\InitialDamageLevel::class,
     ];
 
 
