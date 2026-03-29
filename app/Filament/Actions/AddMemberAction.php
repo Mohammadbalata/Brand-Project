@@ -34,7 +34,7 @@ class AddMemberAction extends Action
                         // Get users that are not already members of this team
                         return User::role('field_team_member')
                             ->where('is_active', true)
-                            ->where('neighborhood_id', $record->neighborhood_id)
+                            // ->where('neighborhood_id', $record->neighborhood_id)
                             ->whereDoesntHave('fieldTeam')
                             ->pluck('name', 'id');
                     })

@@ -2,13 +2,8 @@
 
 namespace App\Filament\Resources\DamageReports;
 
-use App\Enums\DamageReportStatus;
 use App\Filament\Resources\DamageReports\Pages\ListDamageReports;
 use App\Filament\Resources\DamageReports\Pages\ViewDamageReport;
-use App\Filament\Resources\DamageReports\RelationManagers\GisFlagsRelationManager;
-use App\Filament\Resources\DamageReports\RelationManagers\NotesRelationManager;
-use App\Filament\Resources\DamageReports\RelationManagers\RecommendationsRelationManager;
-use App\Filament\Resources\DamageReports\RelationManagers\SpatialCorrectionRequestsRelationManager;
 use App\Filament\Resources\DamageReports\Schemas\DamageReportForm;
 use App\Filament\Resources\DamageReports\Tables\DamageReportsTable;
 use App\Models\DamageReport;
@@ -53,12 +48,10 @@ class DamageReportResource extends Resource
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        // High-level roles and Super Admin see everything across all neighborhoods
-        if ($user->is_super_admin) {
+        if ($user->is_super_admin || !$user->neighborhood_id) {
             return parent::getEloquentQuery();
         }
 
-        // Default: filter by neighborhood
         return parent::getEloquentQuery()
             ->where('neighborhood_id', $user->neighborhood_id);
     }

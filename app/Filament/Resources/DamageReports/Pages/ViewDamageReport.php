@@ -161,7 +161,7 @@ class ViewDamageReport extends EditRecord
                         // Value
                         TextEntry::make('value_' . $fieldName)
                             ->hiddenLabel()
-                            ->state(fn($record) => data_get($record, $attribute))
+                            ->state(fn($record) => is_array($val = data_get($record, $attribute)) ? json_encode($val, JSON_UNESCAPED_UNICODE) : $val)
                             ->columnSpan(3),
 
                         // Radio
@@ -213,7 +213,7 @@ class ViewDamageReport extends EditRecord
                         // Value
                         TextEntry::make('dyn_val_' . $safeKey)
                             ->hiddenLabel()
-                            ->state($value)
+                            ->state(is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value)
                             ->columnSpan(3),
 
                         // Radio

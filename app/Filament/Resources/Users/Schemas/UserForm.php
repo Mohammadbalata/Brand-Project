@@ -30,8 +30,8 @@ class UserForm
                     ->label(__('app.password'))
                     ->required(fn($context) => $context === 'create')
                     ->dehydrateStateUsing(fn($state) => $state ? bcrypt($state) : null)
-                    ->hint(fn($context) => $context === 'edit' ? __('app.password_edit_hint') : null)
-                    ->nullable(fn($context) => $context === 'edit'),
+                    ->dehydrated(fn($state) => filled($state)) // 🔥 الحل هنا
+                    ->hint(fn($context) => $context === 'edit' ? __('app.password_edit_hint') : null),
 
                 Toggle::make('is_active')
                     ->label(__('app.is_active'))
@@ -46,8 +46,7 @@ class UserForm
                     ->label(__('app.neighborhood'))
                     ->relationship('neighborhood', 'name')
                     ->searchable()
-                    ->preload()
-                    ->required(),
+                    ->preload(),
 
                 CheckboxList::make('roles')
                     ->label(__('app.roles'))
