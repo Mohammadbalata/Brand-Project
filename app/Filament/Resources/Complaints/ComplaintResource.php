@@ -3,14 +3,12 @@
 namespace App\Filament\Resources\Complaints;
 
 use App\Enums\ComplaintStatus;
-use App\Enums\ResolutionType;
 use App\Filament\Resources\Complaints\Pages\ListComplaints;
 use App\Filament\Resources\Complaints\Pages\ViewComplaint;
 use App\Filament\Resources\Complaints\Tables\ComplaintsTable;
 use App\Models\Complaint;
 use BackedEnum;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;

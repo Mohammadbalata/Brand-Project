@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\Complaints\ComplaintController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
 use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
+use App\Http\Controllers\Api\NoteReplies\NoteReplyController;
 use App\Models\Citizen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -23,11 +24,9 @@ Route::put('/current-location', [CitizenProfileController::class, 'updateCurrent
 
 
 Route::prefix('auth')->group(function () {
-
     Route::post('/login', [AuthController::class, 'citizenLogin']);
     Route::post('/complete-signup', [AuthController::class, 'completeCitizenSignup']);
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-
     Route::prefix('verification')->group(function () {
         Route::post('/national-id', [CitizenVerificationController::class, 'verifyNationalId']);
         Route::post('/security-questions', [CitizenVerificationController::class, 'verifySecurityQuestions']);
@@ -38,10 +37,18 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:sanctum')->prefix('/damage-reports')->group(function () {
     Route::get('/', [DamageReportController::class, 'getMyDamageReports']);
+    Route::get('/{damageReport}', [DamageReportController::class, 'getDamageReportById']);
     Route::post('/', [DamageReportController::class, 'createDamageReport']);
     Route::put('/{damageReport}', [DamageReportController::class, 'updateDamageReport']);
 });
+
+
 Route::get('/track/{reportCode}', [DamageReportController::class, 'trackDamageReport']); // public
+
+
+Route::middleware('auth:sanctum')->prefix('/notes')->group(function () {
+    Route::post('/{note}/reply', [NoteReplyController::class, 'store']);
+});
 
 Route::middleware('auth:sanctum')->prefix('/complaints')->group(function () {
     Route::get('/', [ComplaintController::class, 'index']);

@@ -89,8 +89,8 @@ class User extends Authenticatable implements FilamentUser
         );
     }
     // Relations
-    public function neighborhood()
+    public function neighborhoods()
     {
-        return $this->belongsTo(Neighborhood::class);
+        return $this->belongsToMany(Neighborhood::class, 'neighborhood_user');
     }
 }

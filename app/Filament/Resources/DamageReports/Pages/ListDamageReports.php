@@ -2,11 +2,10 @@
 
 namespace App\Filament\Resources\DamageReports\Pages;
 
-use App\Enums\DamageReportStatus;
+use App\Enums\DamageReportProcessStage;
 use App\Filament\Resources\DamageReports\DamageReportResource;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
-use Illuminate\Support\Facades\Auth;
 
 class ListDamageReports extends ListRecords
 {
@@ -23,25 +22,25 @@ class ListDamageReports extends ListRecords
     public function getTabs(): array
     {
         return [
-            'pending_review' => Tab::make(__('app.pending_review'))
+            'to_review' => Tab::make(__('app.pending_review'))
                 ->modifyQueryUsing(function ($query) {
-                    $query->whereDoesntHave('reviews', function ($query) {
-                        $query->where('reviewed_by', authPanelUser()->id);
-                    });
+
+                    $user = authPanelUser();
+                    // if ($user->hasRole('super_admin')) {
+                    //     return $query;
+                    // }
+                    $map = [
+                        'district_supervisor' => DamageReportProcessStage::UNDER_DISTRICT_SUPERVISOR_REVIEW,
+                        'gis_reviewer' => DamageReportProcessStage::UNDER_GIS_REVIEW,
+                        'general_supervisor' => DamageReportProcessStage::UNDER_GENERAL_SUPERVISOR_REVIEW,
+                        'super_admin' => DamageReportProcessStage::UNDER_SYSTEM_ADMIN_REVIEW,
+                    ];
+
+                    $stage = collect($map)->get($user->getRoleNames()->first());
+
+                    return $query->where('report_process_stage', $stage);
                 }),
 
-            'damage_reports_under_review' => Tab::make(__('app.damage_reports_under_review'))
-                ->modifyQueryUsing(function ($query) {
-                    $query->whereHas('reviews', function ($query) {
-                        $query->where('reviewed_by', authPanelUser()->id);
-                    });
-                }),
-            'has_unapproved_recommendations' => Tab::make(__('app.has_unapproved_recommendations'))
-                ->modifyQueryUsing(function ($query) {
-                    $query->whereHas('recommendations', function ($query) {
-                        $query->where('is_approved', false);
-                    });
-                }),
             'all' => Tab::make(__('app.all')),
         ];
     }

@@ -24,4 +24,14 @@ class DamageReportNote extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function replies()
+    {
+        return $this->hasMany(DamageReportNoteReply::class, 'note_id');
+    }
+
+    public function getRepliesCountAttribute()
+    {
+        return $this->replies()->count();
+    }
 }

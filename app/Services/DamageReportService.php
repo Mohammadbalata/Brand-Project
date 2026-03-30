@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DamageReportProcessStage;
 use App\Enums\DamageReportStatus;
 use App\Http\Requests\DamageReports\CreateDamageReportRequest;
 use App\Http\Requests\DamageReports\UpdateDamageReportRequest;
@@ -16,7 +17,8 @@ class DamageReportService
     public function getMyDamageReports($citizen)
     {
         $reports = authUser()
-            ->damageReports()->with('notes', 'damageAttachments')
+            ->damageReports()
+            ->with('notes', 'notes.user:id,name,email', 'notes.replies', 'damageAttachments')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -25,6 +27,27 @@ class DamageReportService
             200,
             __('app.api.messages.my_damage_reports_retrieved_successfully'),
             ['damage_reports' => $reports]
+        );
+    }
+
+    public function getDamageReportById(DamageReport $damageReport)
+    {
+        $citizen = authUser();
+
+        if ($damageReport->citizen_id !== $citizen->id) {
+            return jsonResponse(
+                false,
+                403,
+                __('app.api.messages.damage_report_not_found'),
+                []
+            );
+        }
+        $damageReport->load('notes', 'notes.user:id,name,email', 'notes.replies', 'damageAttachments');
+        return jsonResponse(
+            true,
+            200,
+            __('app.api.messages.damage_report_retrieved_successfully'),
+            ['damage_report' => $damageReport]
         );
     }
 
@@ -54,6 +77,7 @@ class DamageReportService
                 'description'          => $validated['description'] ?? null,
                 'initial_damage_level' => $validated['initial_damage_level'] ?? null,
                 'status'               => DamageReportStatus::SUBMITTED->value,
+                'report_process_stage' => DamageReportProcessStage::UNDER_DISTRICT_SUPERVISOR_REVIEW->value,
                 'damage_details'       => $damageDetails,
             ]);
         });
@@ -86,7 +110,7 @@ class DamageReportService
                 'category' => 'after_damage_image',
             ]);
         }
-        
+
         // ownership documents
         if ($request->hasFile('ownership_documents')) {
             foreach ($request->file('ownership_documents') as $file) {

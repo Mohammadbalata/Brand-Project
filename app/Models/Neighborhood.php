@@ -16,4 +16,9 @@ class Neighborhood extends Model
     {
         return $this->hasMany(DamageReport::class);
     }
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'neighborhood_user');
+    }
 }

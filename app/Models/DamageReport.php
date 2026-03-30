@@ -3,9 +3,10 @@
 namespace App\Models;
 
 use App\Enums\DamageReportStatus;
+use App\Enums\DamageReportProcessStage;
+use App\Enums\InitialDamageLevel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
 class DamageReport extends Model
@@ -27,6 +28,7 @@ class DamageReport extends Model
         'initial_damage_level',
         'damage_details',
         'reject_reason',
+        'report_process_stage',
     ];
 
     protected $casts = [
@@ -34,7 +36,8 @@ class DamageReport extends Model
         'longitude' => 'decimal:7',
         'damage_details' => 'array',
         'status' => DamageReportStatus::class,
-        'initial_damage_level' => \App\Enums\InitialDamageLevel::class,
+        'initial_damage_level' => InitialDamageLevel::class,
+        'report_process_stage' => DamageReportProcessStage::class,
     ];
 
 

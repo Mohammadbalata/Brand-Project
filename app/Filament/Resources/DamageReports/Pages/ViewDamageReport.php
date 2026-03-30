@@ -2,26 +2,25 @@
 
 namespace App\Filament\Resources\DamageReports\Pages;
 
-use App\Filament\Actions\ActivateFieldTaskAction;
 use App\Filament\Actions\ChangeStatusToNeedCompletionAction;
+use App\Filament\Actions\MoveDamageReportToNextStageAction;
 use App\Filament\Actions\RecommendPreapprovalAction;
 use App\Filament\Actions\RecommendRejectionAction;
 use App\Filament\Actions\RecommendFeildTaskActivationAction;
 use App\Filament\Actions\RejectDamageReportAction;
 use App\Filament\Resources\DamageReports\DamageReportResource;
-use App\Models\DamageReport;
 use App\Models\DamageReportReview;
 use Filament\Actions\ActionGroup;
-use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Grid;
 use Filament\Forms\Components\Radio;
 use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\View;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
@@ -32,11 +31,21 @@ class ViewDamageReport extends EditRecord
 
     protected function authorizeAccess(): void {}
 
+    public function getTitle(): string|Htmlable
+    {
+        return __('app.review_damage_report');
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->columns(1)
             ->disabled(!checkPermission('Review:DamageReport'))
             ->components([
+                View::make('status_stepper')
+                    ->view('components.status-stepper')
+                    ->viewData([
+                        'currentStatus' => $this->record->report_process_stage,
+                    ]),
                 Section::make(__('app.report_details'))
                     ->schema([
                         $this->createVerificationRow('report_code', 'report_code', false),
@@ -46,12 +55,19 @@ class ViewDamageReport extends EditRecord
                         $this->createVerificationRow('citizen.phone_number', 'phone_number'),
                         $this->createVerificationRow('citizen.family_members_number', 'family_members_number'),
                         $this->createVerificationRow('neighborhood.name', 'neighborhood'),
-                        $this->createVerificationRow('latitude', 'latitude'),
-                        $this->createVerificationRow('longitude', 'longitude'),
+                        // $this->createVerificationRow('latitude', 'latitude'),
+                        // $this->createVerificationRow('longitude', 'longitude'),
                         $this->createVerificationRow('address', 'address'),
                         $this->createVerificationRow('landmark', 'landmark'),
                         $this->createVerificationRow('initial_damage_level', 'initial_damage_level'),
                         $this->createVerificationRow('description', 'description'),
+                    ]),
+                View::make('map')
+                    ->view('components.map-view')
+                    ->viewData([
+                        'latitude' => $this->record->latitude,
+                        'longitude' => $this->record->longitude,
+                        'zoom' => 15,
                     ]),
 
                 Section::make(__('app.damage_details'))
@@ -323,6 +339,7 @@ class ViewDamageReport extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            MoveDamageReportToNextStageAction::make(),
             ActionGroup::make([
                 \App\Filament\Actions\ApproveDamageReportAction::make(),
                 \App\Filament\Actions\EscalateDamageReportAction::make(),
@@ -333,7 +350,8 @@ class ViewDamageReport extends EditRecord
                 ChangeStatusToNeedCompletionAction::make(),
                 \App\Filament\Actions\ActivateFieldTaskAction::make(),
                 \App\Filament\Actions\SetInitialDamageLevelAction::make(),
-            ])
+            ]),
+
         ];
     }
 }

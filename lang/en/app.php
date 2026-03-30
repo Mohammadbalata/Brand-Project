@@ -4,7 +4,6 @@ return [
     // Resources Labels
     'user' => 'User',
     'users' => 'Users',
-
     'citizen' => 'Citizen',
     'citizens' => 'Citizens',
 
@@ -51,6 +50,10 @@ return [
     'is_active' => 'Active',
     'roles' => 'Roles',
     'created_at' => 'Created At',
+    'replies' => 'Replies',
+    'content' => 'Content',
+    'replies_count' => 'Replies count',
+    'close' => 'Close',
 
     'deleted_at' => 'Deleted At',
     'updated_at' => 'Updated At',
@@ -124,7 +127,6 @@ return [
     'field_task_activation_recommendation' => 'Field Task Activation Recommendation',
 
     'verification' => 'verification',
-    'approve' => 'approve',
     'pass' => 'pass',
     'field_task_report' => 'Field Task Report',
     'field_task_reports' => 'Field Task Reports',
@@ -155,6 +157,7 @@ return [
     'escalated' => 'Escalated',
     'correct' => 'Correct',
     'partial' => 'Partial',
+    'approve' => 'Recommend Approval',
     'incorrect' => 'Incorrect',
     'dangerous' => 'Dangerous',
     'request_gis_review' => 'Request GIS Review',
@@ -179,6 +182,7 @@ return [
     'coordinates_updated' => 'Coordinates Updated',
     'attributes' => 'Current Attributes',
     'old' => 'Previous Values',
+    'review_damage_report' => 'Review Damage Report',
     'old_status' => 'Previous Status',
     'new_status' => 'New Status',
     'phone_number' => 'Phone Number',
@@ -215,7 +219,14 @@ return [
     'recommend_damage_report_preapproval_modal_heading' => 'Recommend Damage Report Preapproval',
     'recommend_damage_report_field_task_activation_successfully' => 'Damage Report Field Task Activation Recommended Successfully',
     'recommend_damage_report_field_task_activation_modal_heading' => 'Recommend Damage Report Field Task Activation',
-
+    'under_district_supervisor_review' => 'Under Supervisor Review',
+    'under_gis_review' => 'Under GIS Review',
+    'under_general_supervisor_review' => 'Under General Supervisor Review',
+    'move_damage_report_to_next_stage' => 'Move Damage Report to Next Stage',
+    'move_damage_report_to_next_stage_modal_heading' => 'Move Damage Report to Next Stage',
+    'damage_report_moved_to_next_stage' => 'Damage Report Moved to Next Stage',
+    'already_in_final_stage' => 'Damage Report Already in Final Stage',
+    'move_damage_report_to_next_stage_action_label' => 'Move Damage Report to Next Stage',
     // Notifications Messages
     'database_notifications' => [
         'team_member_added_title' => 'You have been added to a field team',

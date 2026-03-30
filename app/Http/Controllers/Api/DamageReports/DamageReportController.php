@@ -20,6 +20,11 @@ class DamageReportController
         return $this->service->getMyDamageReports($citizen);
     }
 
+    public function getDamageReportById(DamageReport $damageReport)
+    {
+        return $this->service->getDamageReportById($damageReport);
+    }
+
     public function createDamageReport(CreateDamageReportRequest $request)
     {
         return $this->service->createDamageReport($request);
