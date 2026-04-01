@@ -15,15 +15,15 @@ class EditDamageReport extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->visible(
-                checkPermission('Delete:DamageReport')
-            ),
-            ForceDeleteAction::make()->visible(
-                checkPermission('ForceDelete:DamageReport')
-            ),
-            RestoreAction::make()->visible(
-                checkPermission('Restore:DamageReport')
-            ),
+            // DeleteAction::make()->visible(
+            //     checkPermission('Delete:DamageReport')
+            // ),
+            // ForceDeleteAction::make()->visible(
+            //     checkPermission('ForceDelete:DamageReport')
+            // ),
+            // RestoreAction::make()->visible(
+            //     checkPermission('Restore:DamageReport')
+            // ),
         ];
     }
 }

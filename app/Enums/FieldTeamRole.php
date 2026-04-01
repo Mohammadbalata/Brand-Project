@@ -21,8 +21,8 @@ enum FieldTeamRole: string implements HasLabel, HasColor
     public function getColor(): string|array|null
     {
         return match ($this) {
-            self::LEADER => 'gray',
-            self::MEMBER => 'warning',
+            self::LEADER => 'warning',
+            self::MEMBER => 'gray',
         };
     }
 

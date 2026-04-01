@@ -4,29 +4,47 @@ namespace App\Services;
 
 use App\Enums\FieldTaskStatus;
 use App\Enums\FieldVerificationResult;
+use App\Enums\NotificationType;
 use App\Models\DamageReport;
 use App\Models\FieldTask;
 use App\Models\FieldTaskReport;
+use App\Models\FieldTeam;
 use App\Models\User;
+use App\Services\AuditService;
 use Illuminate\Support\Facades\DB;
 
 class FieldExecutionService
 {
     /**
      * Create and assign a field task.
+     * Automatically assigns to the team with the least uncompleted tasks.
      */
     public function createFieldTask(
         DamageReport $report,
         User $activator,
-        int $teamId,
         string $priority,
         string $reason,
         int $slaHours = 24
     ): FieldTask {
-        return DB::transaction(function () use ($report, $activator, $teamId, $priority, $reason, $slaHours) {
+        return DB::transaction(function () use ($report, $activator, $priority, $reason, $slaHours) {
+            // Select active team with the least PENDING or IN_PROGRESS tasks
+            $team = FieldTeam::where('is_active', true)
+                ->withCount(['tasks' => function ($query) {
+                    $query->whereIn('status', [
+                        FieldTaskStatus::PENDING,
+                        FieldTaskStatus::IN_PROGRESS
+                    ]);
+                }])
+                ->orderBy('tasks_count', 'asc')
+                ->first();
+
+            if (!$team) {
+                throw new \RuntimeException('No active field teams available for assignment.');
+            }
+
             $fieldTask = FieldTask::create([
                 'damage_report_id' => $report->id,
-                'assigned_team_id' => $teamId,
+                'assigned_team_id' => $team->id,
                 'priority' => $priority,
                 'sla_hours' => $slaHours,
                 'status' => FieldTaskStatus::PENDING,
@@ -34,6 +52,14 @@ class FieldExecutionService
                 'activated_by' => $activator->id,
                 'sla_deadline' => now()->addHours($slaHours),
             ]);
+
+            sendDatabaseNotification(
+                $team->users,
+                __('app.database_notifications.field_task_assigned_to_team', [], 'ar'),
+                __('app.database_notifications.field_task_assigned_to_team_body', ['reprot_code' => $report->report_code], 'ar'),
+                'heroicon-o-user-plus',
+                NotificationType::Success
+            );
 
             AuditService::logFieldTaskActivation($fieldTask, $report, $reason);
 

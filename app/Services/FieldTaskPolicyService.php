@@ -63,7 +63,6 @@ class FieldTaskPolicyService
     public function validateActivation(DamageReport $report, ?string $notes = null): array
     {
         $reasons = $this->canActivateFieldTask($report);
-
         if (empty($reasons)) {
             return [
                 'allowed' => false,
@@ -80,7 +79,7 @@ class FieldTaskPolicyService
     protected function isSevereDamage(DamageReport $report): bool
     {
         $criticalLevels = ['critical', 'CRITICAL', 'severe', 'SEVERE', 'destroyed', 'DESTROYED'];
-        return in_array($report->initial_damage_level, $criticalLevels);
+        return in_array($report->initial_damage_level->value, $criticalLevels);
     }
 
     protected function hasGisFlagConflict(DamageReport $report): bool

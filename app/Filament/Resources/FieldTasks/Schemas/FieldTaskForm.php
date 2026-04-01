@@ -24,22 +24,6 @@ class FieldTaskForm
                     ->searchable()
                     ->reactive(), // مهم لتحديث الحقول المعتمدة على هذا الاختيار
 
-                Select::make('assigned_team_id')
-                    ->label(__('app.field_team'))
-                    ->required()
-                    ->searchable()
-                    ->options(function (Get $get) {
-                        $damageReportId = $get('damage_report_id');
-                        if (!$damageReportId) {
-                            return [];
-                        }
-                        $neighborhoodId = \App\Models\DamageReport::find($damageReportId)->neighborhood_id ?? null;
-                        if (!$neighborhoodId) {
-                            return [];
-                        }
-                        return \App\Models\FieldTeam::where('neighborhood_id', $neighborhoodId)
-                            ->pluck('name', 'id');
-                    }),
                 Select::make('priority')
                     ->label(__('app.priority'))
                     ->options(FieldTaskPriority::options())

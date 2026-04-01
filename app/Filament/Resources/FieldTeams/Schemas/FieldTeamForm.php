@@ -15,13 +15,12 @@ class FieldTeamForm
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label(__('app.name'))
                     ->required(),
+                
                 Toggle::make('is_active')
+                    ->label(__('app.is_active'))
                     ->default(true)
-                    ->required(),
-                Select::make('neighborhood_id')
-                    ->label(__('app.neighborhood'))
-                    ->options(Neighborhood::all()->pluck('name', 'id'))
                     ->required(),
             ]);
     }

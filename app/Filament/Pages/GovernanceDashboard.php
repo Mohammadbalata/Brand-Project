@@ -7,32 +7,14 @@ use App\Enums\FieldTaskStatus;
 use App\Models\DamageReport;
 use App\Models\FieldTask;
 use App\Models\GisFlag;
-use Filament\Pages\Page;
+use Illuminate\Support\Facades\DB;
+use Filament\Pages\Dashboard as BaseDashboard;
 
-class GovernanceDashboard extends Page
+class GovernanceDashboard extends BaseDashboard
 {
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chart-bar';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-home';
 
     protected string $view = 'filament.pages.governance-dashboard';
-
-    protected static string | \UnitEnum | null $navigationGroup = 'Governance';
-
-    protected static ?int $navigationSort = 1;
-
-    public static function canAccess(): bool
-    {
-        return authPanelUser()?->can('View:GovernanceDashboard');
-    }
-
-    public function getTitle(): string
-    {
-        return __('app.governance_dashboard');
-    }
-
-    public static function getNavigationLabel(): string
-    {
-        return __('app.governance_dashboard');
-    }
 
     public function getViewData(): array
     {
@@ -45,6 +27,9 @@ class GovernanceDashboard extends Page
             'totalReports' => DamageReport::count(),
             'totalFieldTasks' => FieldTask::count(),
             'overdueFieldTasks' => FieldTask::where('sla_violated', true)->count(),
+            'reportsTrend' => $this->getReportsTrend(),
+            'damageLevelDistribution' => $this->getDamageLevelDistribution(),
+            'neighborhoodDistribution' => $this->getNeighborhoodDistribution(),
         ];
     }
 
@@ -93,15 +78,51 @@ class GovernanceDashboard extends Page
     protected function getEscalationStats(): array
     {
         $escalatedTotal = DamageReport::where('status', DamageReportStatus::ESCALATED->value)->count();
-        $escalatedResolved = DamageReport::withTrashed()
-            ->whereHas('reviews', function ($q) {
-                // Check activity log for escalation events
-            })
-            ->count();
 
         return [
             'total' => $escalatedTotal,
             'pending' => $escalatedTotal,
         ];
+    }
+
+    protected function getReportsTrend(): array
+    {
+        $days = 7;
+        $trend = [];
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $date = now()->subDays($i)->format('Y-m-d');
+            $count = DamageReport::whereDate('created_at', $date)->count();
+            $trend[] = [
+                'date' => now()->subDays($i)->format('M d'),
+                'count' => $count,
+            ];
+        }
+        return $trend;
+    }
+
+    protected function getDamageLevelDistribution(): array
+    {
+        return DamageReport::groupBy('initial_damage_level')
+            ->select('initial_damage_level', DB::raw('count(*) as count'))
+            ->get()
+            ->map(fn($item) => [
+                'label' => $item->initial_damage_level?->getLabel() ?? 'Unknown',
+                'count' => $item->count,
+                'color' => $item->initial_damage_level?->getColor() ?? 'gray',
+            ])
+            ->toArray();
+    }
+
+    protected function getNeighborhoodDistribution(): array
+    {
+        $column = app()->getLocale() === 'ar' ? 'name' : 'name_en';
+
+        return DamageReport::join('neighborhoods', 'damage_reports.neighborhood_id', '=', 'neighborhoods.id')
+            ->groupBy("neighborhoods.{$column}")
+            ->select("neighborhoods.{$column} as label", DB::raw('count(*) as count'))
+            ->orderByDesc('count')
+            ->limit(5)
+            ->get()
+            ->toArray();
     }
 }

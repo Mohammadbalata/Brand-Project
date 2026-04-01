@@ -71,15 +71,6 @@ class RecommendationsRelationManager extends RelationManager
                     ->visible(fn($record) => checkPermission('Approve:Recommendation') && !$record->is_approved)
                     ->requiresConfirmation()
                     ->schema(fn($record) => $record->type === \App\Enums\RecommendationTypes::ACTIVATE_FIELD_TASK ? [
-                        \Filament\Forms\Components\Select::make('team_id')
-                            ->label(__('app.field_team'))
-                            ->options(function () use ($record) {
-                                return \App\Models\FieldTeam::where('is_active', true)
-                                    ->where('neighborhood_id', $record->damageReport->neighborhood_id)
-                                    ->pluck('name', 'id');
-                            })
-                            ->required()
-                            ->searchable(),
                         \Filament\Forms\Components\Select::make('priority')
                             ->label(__('app.priority'))
                             ->options(\App\Enums\FieldTaskPriority::options())

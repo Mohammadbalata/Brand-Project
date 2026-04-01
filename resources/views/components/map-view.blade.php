@@ -1,4 +1,4 @@
-<div id="map" style="height: 500px; width: 100%; border-radius: 12px;"></div>
+<div id="map" style="height: 500px; width: 100%; border-radius: 12px; z-index: -1000;"></div>
 
 <link
     rel="stylesheet"

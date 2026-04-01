@@ -38,3 +38,20 @@ if (!function_exists(__NAMESPACE__ . '\is_assoc')) {
         return array_keys($arr) !== range(0, count($arr) - 1);
     }
 }
+
+
+
+if (!function_exists('successResponse')) {
+    function successResponse($message, $data = [], $code = 200)
+    {
+        return jsonResponse(true, $code, $message, $data);
+    }
+}
+
+if (!function_exists('errorResponse')) {
+    function errorResponse($message, $code)
+    {
+        return jsonResponse(false, $code, $message);
+    }
+}
+

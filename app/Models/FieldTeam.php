@@ -13,17 +13,11 @@ class FieldTeam extends Model
     protected $fillable = [
         'name',
         'is_active',
-        'neighborhood_id',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
     ];
-
-    public function neighborhood()
-    {
-        return $this->belongsTo(Neighborhood::class);
-    }
 
     public function members()
     {

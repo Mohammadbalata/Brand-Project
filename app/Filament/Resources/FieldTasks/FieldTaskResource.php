@@ -62,7 +62,7 @@ class FieldTaskResource extends Resource
         return [
             'index' => ListFieldTasks::route('/'),
             'create' => CreateFieldTask::route('/create'),
-            'edit' => EditFieldTask::route('/{record}/edit'),
+            // 'edit' => EditFieldTask::route('/{record}/edit'),
             'view' => ViewFieldTask::route('/{record}/view'),
         ];
     }

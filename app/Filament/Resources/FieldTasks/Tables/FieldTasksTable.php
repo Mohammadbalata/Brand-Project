@@ -101,7 +101,6 @@ class FieldTasksTable
                             ->send();
                     }),
 
-                EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\FieldTeams;
 use App\Filament\Resources\FieldTeams\Pages\CreateFieldTeam;
 use App\Filament\Resources\FieldTeams\Pages\EditFieldTeam;
 use App\Filament\Resources\FieldTeams\Pages\ListFieldTeams;
+use App\Filament\Resources\FieldTeams\Pages\ViewFieldTeam;
 use App\Filament\Resources\FieldTeams\Schemas\FieldTeamForm;
 use App\Filament\Resources\FieldTeams\Tables\FieldTeamsTable;
 use App\Models\FieldTeam;
@@ -63,6 +64,7 @@ class FieldTeamResource extends Resource
             'index' => ListFieldTeams::route('/'),
             'create' => CreateFieldTeam::route('/create'),
             'edit' => EditFieldTeam::route('/{record}/edit'),
+            'view' => ViewFieldTeam::route('/{record}'),
         ];
     }
 }

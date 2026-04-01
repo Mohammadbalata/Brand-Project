@@ -132,7 +132,7 @@ class ViewDamageReport extends EditRecord
                                                 ->inline()
                                                 ->boolean()
                                                 ->options([
-                                                    true => __('app.approve'),
+                                                    true => __('app.recommend_approve'),
                                                     false => __('app.pass'),
                                                 ])
                                                 ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
@@ -160,7 +160,13 @@ class ViewDamageReport extends EditRecord
     // Helper to create a row with Display + Verification controls
     protected function createVerificationRow(string $attribute, string $labelKey, bool $isVisible = true)
     {
-        $isVisible = $isVisible ? checkPermission('Review:DamageReport') : false;
+        if (authPanelUser()->hasRole('field_team_member')) {
+            if (!authPanelUser()->fieldTasks()->where('damage_report_id', $this->record->id)->exists()) {
+                $isVisible = false;
+            }
+        } else {
+            $isVisible = $isVisible ? checkPermission('Review:DamageReport') : false;
+        }
         $fieldName = str_replace('.', '_', $attribute);
 
         return Group::make()
@@ -187,7 +193,7 @@ class ViewDamageReport extends EditRecord
                             ->inline()
                             ->boolean()
                             ->options([
-                                true => __('app.approve'),
+                                true => __('app.recommend_approve'),
                                 false => __('app.pass'),
                             ])
                             ->disabled(fn($record) => $record->reviews->where('field_name', $fieldName)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
@@ -238,7 +244,7 @@ class ViewDamageReport extends EditRecord
                             ->inline()
                             ->boolean()
                             ->options([
-                                true => __('app.approve'),
+                                true => __('app.recommend_approve'),
                                 false => __('app.pass'),
                             ])
                             ->disabled(fn($record) => $record->reviews->where('field_name', $safeKey)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())

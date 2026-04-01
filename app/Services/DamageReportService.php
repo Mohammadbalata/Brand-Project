@@ -277,3 +277,145 @@ class DamageReportService
         );
     }
 }
+
+/*
+
+<?php
+
+namespace App\Services;
+
+use App\Enums\DamageReportProcessStage;
+use App\Enums\DamageReportStatus;
+use App\Models\DamageReport;
+use Illuminate\Support\Facades\DB;
+
+class DamageReportService
+{
+    public function __construct(
+        protected DamageAttachmentService $attachmentService
+    ) {}
+
+    public function getMyDamageReports($citizen)
+    {
+        $reports = $citizen->damageReports()
+            ->with(['notes.user:id,name,email', 'notes.replies', 'damageAttachments'])
+            ->latest()
+            ->get();
+
+        return successResponse(
+            __('app.api.messages.my_damage_reports_retrieved_successfully'),
+            ['damage_reports' => $reports]
+        );
+    }
+
+    public function getById(DamageReport $damageReport, $citizen)
+    {
+        if ($damageReport->citizen_id !== $citizen->id) {
+            return errorResponse(__('app.api.messages.damage_report_not_found'), 403);
+        }
+
+        $damageReport->load(['notes.user:id,name,email', 'notes.replies', 'damageAttachments']);
+
+        return successResponse(
+            __('app.api.messages.damage_report_retrieved_successfully'),
+            ['damage_report' => $damageReport]
+        );
+    }
+
+    public function create(array $data, $files, $citizen)
+    {
+        return DB::transaction(function () use ($data, $files, $citizen) {
+
+            $damageReport = DamageReport::create([
+                ...$this->mapBasicFields($data),
+                'citizen_id' => $citizen->id,
+                'status' => DamageReportStatus::SUBMITTED->value,
+                'report_process_stage' => DamageReportProcessStage::UNDER_DISTRICT_SUPERVISOR_REVIEW->value,
+                'damage_details' => $this->parseDamageDetails($data),
+            ]);
+
+            $this->attachmentService->handleAll($damageReport, $files);
+
+            return successResponse(
+                __('app.api.messages.damage_report_created_successfully'),
+                ['damage_report' => $damageReport->load('damageAttachments')],
+                201
+            );
+        });
+    }
+
+    public function update(DamageReport $damageReport, array $data, $files, $citizen)
+    {
+        if ($damageReport->citizen_id !== $citizen->id) {
+            abort(403);
+        }
+
+        return DB::transaction(function () use ($damageReport, $data, $files) {
+
+            $damageReport->update([
+                ...$this->mapBasicFields($data, $damageReport),
+                'damage_details' => $this->mergeDamageDetails($damageReport, $data),
+            ]);
+
+            $this->attachmentService->handleAll($damageReport, $files, true);
+
+            return successResponse(
+                __('app.api.messages.damage_report_updated_successfully'),
+                ['damage_report' => $damageReport->fresh()->load('damageAttachments')]
+            );
+        });
+    }
+
+    public function track(string $reportCode)
+    {
+        $report = DamageReport::where('report_code', $reportCode)
+            ->with('neighborhood')
+            ->first();
+
+        if (!$report) {
+            return errorResponse(__('app.api.messages.damage_report_not_found'), 404);
+        }
+
+        return successResponse(
+            __('app.api.messages.damage_report_retrieved_successfully'),
+            ['damage_report' => $report]
+        );
+    }
+
+    // ========================
+    // Helpers (SRP)
+    // ========================
+
+    private function mapBasicFields(array $data, ?DamageReport $report = null): array
+    {
+        return [
+            'neighborhood_id' => $data['neighborhood_id'] ?? $report?->neighborhood_id,
+            'latitude'        => $data['latitude'] ?? $report?->latitude,
+            'longitude'       => $data['longitude'] ?? $report?->longitude,
+            'address'         => $data['address'] ?? $report?->address,
+            'landmark'        => $data['landmark'] ?? $report?->landmark,
+            'description'     => $data['description'] ?? $report?->description,
+            'initial_damage_level' => $data['initial_damage_level'] ?? $report?->initial_damage_level,
+        ];
+    }
+
+    private function parseDamageDetails(array $data): array
+    {
+        if (empty($data['damage_details'])) return [];
+
+        return is_array($data['damage_details'])
+            ? $data['damage_details']
+            : json_decode($data['damage_details'], true) ?? [];
+    }
+
+    private function mergeDamageDetails(DamageReport $report, array $data): array
+    {
+        return array_merge(
+            $report->damage_details ?? [],
+            $this->parseDamageDetails($data)
+        );
+    }
+
+    
+}
+*/

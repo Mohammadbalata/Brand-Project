@@ -77,7 +77,7 @@ class DamageReport extends Model
 
     public function fieldTask()
     {
-        return $this->hasOne(FieldTask::class);
+        return $this->hasMany(FieldTask::class);
     }
 
     public function damageAttachments()

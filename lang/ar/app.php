@@ -27,9 +27,16 @@ return [
     'priority' => 'الاولوية',
     'sla_hours' => 'ساعات SLA',
     'activation_reason' => 'سبب التفعيل',
-
-
-
+    'completed_at' => 'تم الانتهاء في',
+    'sla_deadline' => 'موعد الانتهاء',
+    'sla_violated' => 'تم انتهاك SLA',
+    'yes' => 'نعم',
+    'no' => 'لا',
+    'completed' => 'تم الانتهاء',
+    'approved_by' => 'تم الاعتماد بواسطة',
+    'not_completed' => 'لم يتم الانتهاء',
+    'sawabuild' => 'موقع سوا بنعمرها غزة',
+    'admin_panel_sawabuild' => 'لوحة التحكم - سوا بنعمرها غزة',
 
     'latitude' => 'خط العرض',
     'longitude' => 'خط الطول',
@@ -121,7 +128,9 @@ return [
     'wrong_damage_attachments' => 'مرفقات الضرر خاطئة',
     'wrong_damage_notes' => 'ملاحظات الضرر خاطئة',
     'verification' => 'التحقق',
-    'approve' => 'توصية بالاعتماد',
+    'recommend_approve' => 'توصية بالاعتماد',
+    'approve' => 'اعتماد',
+
     'pass' => 'تمرير',
     'field_task_report' => 'تقرير مهمة ميدانية',
     'field_task_reports' => 'تقارير المهمات الميدانية',
@@ -202,9 +211,9 @@ return [
     'change_to_need_completion' => 'طلب إكمال البيانات',
     'preapproval' => 'موافقة مسبقة',
     'rejection' => 'رفض',
-    'under_district_supervisor_review' => 'تحت مراجعة المشرف',
-    'under_gis_review' => 'تحت مراجعة نظم المعلومات الجغرافية',
-    'under_general_supervisor_review' => 'تحت مراجعة المشرف العام',
+    'under_district_supervisor_review' => 'تحت مراجعة مشرف الحي',
+    'under_gis_review' => 'تحت مراجعة GIS',
+    'under_general_supervisor_review' => 'تحت مراجعة مشرف الأحياء',
     'move_damage_report_to_next_stage' => 'نقل بلاغ الضرر إلى المرحلة التالية',
     'move_damage_report_to_next_stage_modal_heading' => 'نقل بلاغ الضرر إلى المرحلة التالية',
     'damage_report_moved_to_next_stage' => 'تم نقل بلاغ الضرر إلى المرحلة التالية',
@@ -407,6 +416,9 @@ return [
     'escalation_statistics' => 'إحصائيات التصعيد',
     'total_escalated' => 'إجمالي المصعد',
     'pending_escalations' => 'تصعيدات قيد الانتظار',
+    'reports_trend' => 'اتجاه البلاغات (آخر 7 أيام)',
+    'damage_level_distribution' => 'توزيع مستويات الضرر',
+    'neighborhood_distribution' => 'أكثر 5 أحياء تبليغاً',
 
     // Complaint Module — Labels
     'complaint' => 'شكوى',

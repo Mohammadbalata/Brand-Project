@@ -33,7 +33,6 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
         'is_active',
-        'neighborhood_id',
     ];
 
     /**
@@ -65,6 +64,30 @@ class User extends Authenticatable implements FilamentUser
             $this->roles->contains('name', 'مشرف النظام');
     }
 
+    public function getIsFieldTeamMemberAttribute(): bool
+    {
+        return $this->roles->contains('name', 'field_team_member') ||
+            $this->roles->contains('name', 'عضو فريق ميداني');
+    }
+
+    public function getIsGeneralSupervisorAttribute(): bool
+    {
+        return $this->roles->contains('name', 'general_supervisor') ||
+            $this->roles->contains('name', 'مشرف عام');
+    }
+
+    public function getIsDistrictSupervisorAttribute(): bool
+    {
+        return $this->roles->contains('name', 'district_supervisor') ||
+            $this->roles->contains('name', 'مشرف منطقة');
+    }
+
+    public function getIsGisReviewerAttribute(): bool
+    {
+        return $this->roles->contains('name', 'gis_reviewer') ||
+            $this->roles->contains('name', 'مقيّم نظم المعلومات الجغرافية');
+    }
+
     // app/Models/User.php
     public function getRolesStringAttribute(): string
     {
@@ -92,5 +115,17 @@ class User extends Authenticatable implements FilamentUser
     public function neighborhoods()
     {
         return $this->belongsToMany(Neighborhood::class, 'neighborhood_user');
+    }
+
+    public function fieldTasks()
+    {
+        return $this->hasManyThrough(
+            FieldTask::class,
+            FieldTeamMember::class,
+            'user_id',          // Foreign key on field_team_members table...
+            'assigned_team_id', // Foreign key on field_tasks table...
+            'id',               // Local key on users table...
+            'field_team_id'     // Local key on field_team_members table...
+        );
     }
 }

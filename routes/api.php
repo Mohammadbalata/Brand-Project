@@ -40,6 +40,10 @@ Route::middleware('auth:sanctum')->prefix('/damage-reports')->group(function () 
     Route::get('/{damageReport}', [DamageReportController::class, 'getDamageReportById']);
     Route::post('/', [DamageReportController::class, 'createDamageReport']);
     Route::put('/{damageReport}', [DamageReportController::class, 'updateDamageReport']);
+
+    // Route::get('/{damageReport}', [DamageReportController::class, 'getById']);
+    // Route::post('/', [DamageReportController::class, 'create']);
+    // Route::put('/{damageReport}', [DamageReportController::class, 'update']);
 });
 
 

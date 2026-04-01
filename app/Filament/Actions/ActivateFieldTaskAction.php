@@ -25,15 +25,6 @@ class ActivateFieldTaskAction extends Action
             ->visible(fn($record): bool => !$record->fieldTask()->exists() && checkPermission('Activate:FieldTask'))
             ->icon('heroicon-o-clipboard-document-check')
             ->schema([
-                Select::make('field_team_id')
-                    ->label(__('app.field_team'))
-                    ->options(function ($record) {
-                        return FieldTeam::where('is_active', true)
-                            ->where('neighborhood_id', $record->neighborhood_id)
-                            ->pluck('name', 'id');
-                    })
-                    ->required()
-                    ->searchable(),
                 Select::make('priority')
                     ->label(__('app.priority'))
                     ->options(FieldTaskPriority::options())
@@ -60,13 +51,11 @@ class ActivateFieldTaskAction extends Action
                 }
 
                 \Illuminate\Support\Facades\DB::transaction(function () use ($data, $record, $workflow) {
-                    $fieldTeam = FieldTeam::find($data['field_team_id']);
 
                     // Create the task via service
                     $fieldTask = app(\App\Services\FieldExecutionService::class)->createFieldTask(
                         $record,
                         authPanelUser(),
-                        $data['field_team_id'],
                         $data['priority'],
                         $data['notes']
                     );
@@ -79,13 +68,7 @@ class ActivateFieldTaskAction extends Action
                         "Field verification activated: " . $data['notes']
                     );
 
-                    sendDatabaseNotification(
-                        $fieldTeam->users,
-                        __('app.database_notifications.field_task_assigned_to_team', [], 'ar'),
-                        __('app.database_notifications.field_task_assigned_to_team_body', ['reprot_code' => $record->report_code], 'ar'),
-                        'heroicon-o-user-plus',
-                        NotificationType::Success
-                    );
+                    
                 });
 
                 Notification::make()
