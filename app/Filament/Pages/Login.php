@@ -21,7 +21,7 @@ class Login extends PagesLogin
 
             Action::make('go_to_sawabuild')
                 ->label(__('app.sawabuild'))
-                ->url('https://sawabuild.org')
+                ->url('https://sawabuildgaza.com')
                 ->link()
         ];
     }
