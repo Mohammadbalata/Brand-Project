@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Filament\Resources\DamageReports\Pages\Concerns;
+
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
@@ -12,6 +14,7 @@ use Filament\Schemas\Components\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
+
 trait ViewDamageReportSections
 {
     /**
@@ -40,7 +43,7 @@ trait ViewDamageReportSections
                     ->schema([
                         $this->damageAttachmentsSection(),
                     ]),
-               
+
             ])
             ->persistTabInQueryString()
             ->columnSpanFull();
@@ -137,73 +140,63 @@ trait ViewDamageReportSections
      */
     protected function damageAttachmentsSection(): Section
     {
-        return Section::make(__('app.damage_attachments'))
-            ->icon('heroicon-o-camera')
+        return
+
+            Section::make(__('app.damage_attachments'))
             ->schema(function (Model $record) {
-                $attachments = collect($record->damageAttachments ?? []);
-                if ($attachments->isEmpty()) {
-                    return [TextEntry::make(__('app.attachments'))->state(__('app.no_attachments'))];
-                }
-                return $attachments->map(function ($attachment) {
-                    $isImage = $attachment->file_url && preg_match('/\.(jpg|jpeg|png|gif)$/i', $attachment->file_url);
-                    $category = $attachment->category ?? 'General';
-                    $key = 'attachment_' . $attachment->id;
+                $attachments = $record->damageAttachments ?? [];
+                return collect($attachments)->map(function ($attachment, $index) {
+                    $isImage = $attachment['file_url'] && preg_match('/\.(jpg|jpeg|png|gif)$/i', $attachment['file_url']);
+                    $category = $attachment['category'] ?? 'General';
+                    $key = 'attachment_' . $attachment['id'];
+
                     return Group::make()
                         ->schema([
                             Grid::make(12)
                                 ->schema([
-                                    // block 1: info
-                                    Group::make()
-                                        ->schema([
-                                            TextEntry::make('lbl_' . $key)
-                                                ->hiddenLabel()
-                                                ->state(__('app.' . strtolower($category)))
-                                                ->extraAttributes(['style' => 'font-size: 11px; font-weight: 600; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.025em; margin-bottom: 4px;']),
-                                            TextEntry::make('display_' . $key)
-                                                ->hiddenLabel()
-                                                ->state(
-                                                    $isImage
-                                                        ? new HtmlString("<img src='{$attachment->file_url}' style='max-height: 120px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);' />")
-                                                        : new HtmlString("<a href='{$attachment->file_url}' target='_blank' style='display: inline-flex; align-items: center; gap: 6px; color: #3b82f6; font-weight: 500; text-decoration: none;'><span style='font-size: 20px;'>📁</span> " . __('app.download_file') . "</a>")
-                                                ),
+                                    // Label
+                                    TextEntry::make('lbl_' . $key)
+                                        ->hiddenLabel()
+                                        ->state(__('app.' . $category))
+                                        ->extraAttributes(['class' => 'font-bold'])
+                                        ->columnSpan(2),
+
+                                    // content
+                                    TextEntry::make('display_' . $key)
+                                        ->hiddenLabel()
+                                        ->state(
+                                            $isImage
+                                                ? new HtmlString("<img src='{$attachment['file_url']}' style='max-height: 100px; border-radius: 6px;' />")
+                                                : new HtmlString("<a href='{$attachment['file_url']}' target='_blank' class='text-primary-600 underline'>Download File</a>")
+                                        )
+                                        ->columnSpan(3),
+
+                                    // Radio
+                                    Radio::make("reviews.{$key}.is_checked")
+                                        ->hiddenLabel()
+                                        ->inline()
+                                        ->boolean()
+                                        ->options([
+                                            true => __('app.recommend_approve'),
+                                            false => __('app.pass'),
                                         ])
+                                        ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                                        ->columnSpan(3),
+
+                                    // Note
+                                    TextInput::make("reviews.{$key}.note")
+                                        ->hiddenLabel()
+                                        ->placeholder(__('app.note'))
+                                        ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
                                         ->columnSpan(4),
-                                    // block 2: choice
-                                    Group::make()
-                                        ->schema([
-                                            Radio::make("reviews.{$key}.is_checked")
-                                                ->hiddenLabel()
-                                                ->inline()
-                                                ->boolean()
-                                                ->options([
-                                                    true => __('app.recommend_approve'),
-                                                    false => __('app.pass'),
-                                                ])
-                                                ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', Auth::id())->isNotEmpty())
-                                                ->extraAttributes(['style' => 'margin: 0 auto;']),
-                                        ])
-                                        ->columnSpan(4)
-                                        ->extraAttributes(['style' => 'background: #f8fafc; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 12px; align-items: center; display: flex; justify-content: center; min-height: 80px;']),
-                                    // block 3: note
-                                    Group::make()
-                                        ->schema([
-                                            TextInput::make("reviews.{$key}.note")
-                                                ->hiddenLabel()
-                                                ->placeholder(__('app.note'))
-                                                ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', Auth::id())->isNotEmpty())
-                                                ->extraAttributes(['style' => 'border: none; background: transparent; padding: 0 8px; border-bottom: 2px solid #e2e8f0; border-radius: 0; box-shadow: none; font-size: 14px;']),
-                                        ])
-                                        ->columnSpan(4)
-                                        ->extraAttributes(['style' => 'padding: 12px;']),
                                 ])->extraAttributes(['class' => 'items-center']),
-                            // Results context
+
+                            // Other Reviews Summary
                             TextEntry::make('summary_' . $key)
                                 ->hiddenLabel()
                                 ->state(fn() => new HtmlString($this->getOthersReviewsHtml($key)))
-                                ->visible(fn() => !empty($this->getOthersReviewsHtml($key)))
-                                ->extraAttributes(['style' => 'margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 8px;']),
-                        ])
-                        ->extraAttributes(['style' => 'background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.2s ease-in-out;']);
+                                ->visible(fn() => !empty($this->getOthersReviewsHtml($key))),
+                        ])->extraAttributes(['class' => 'border-b pb-4 mb-4']);
                 })->toArray();
             });
     }
