@@ -14,12 +14,9 @@ class GovernanceDashboard extends BaseDashboard
 {
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-home';
 
-    protected string $view = 'filament.pages.governance-dashboard';
+    
 
-    public static function canView(): bool
-    {
-        return checkPermission('');
-    }
+    protected string $view = 'filament.pages.governance-dashboard';
 
     public function getViewData(): array
     {

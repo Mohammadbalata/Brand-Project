@@ -1,5 +1,7 @@
 <x-filament-panels::page>
-    <div style="display:flex; flex-direction:column; gap:32px;">
+
+    @if (checkPermission('View:GovernanceDashboard'))
+        <div style="display:flex; flex-direction:column; gap:32px;">
 
         {{-- Top Statistics Row --}}
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:24px;">
@@ -257,4 +259,6 @@
             });
         });
     </script>
+    @endif
+   
 </x-filament-panels::page>
