@@ -130,7 +130,8 @@ return [
     'verification' => 'التحقق',
     'recommend_approve' => 'توصية بالاعتماد',
     'approve' => 'اعتماد',
-
+    'no_attachments' => 'لا يوجد مرفقات',
+    'attachments' => 'المرفقات',
     'pass' => 'تمرير',
     'field_task_report' => 'تقرير مهمة ميدانية',
     'field_task_reports' => 'تقارير المهمات الميدانية',

@@ -412,6 +412,8 @@ return [
     'reports_trend' => 'Reports Trend (Last 7 Days)',
     'damage_level_distribution' => 'Damage Level Distribution',
     'neighborhood_distribution' => 'Top 5 Neighborhoods by Reports',
+    'no_attachments' => 'No Attachments',
+    'attachments' => 'Attachments',
 
     // Complaint Module — Labels
     'complaint' => 'Complaint',

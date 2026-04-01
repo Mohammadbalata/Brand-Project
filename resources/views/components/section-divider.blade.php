@@ -1,0 +1,1 @@
+<div style="height: 1px; width: 100%; background: linear-gradient(to right, transparent, #e5e7eb, transparent); margin-top: 1.5rem; margin-bottom: 2rem;"></div>

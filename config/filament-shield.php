@@ -20,7 +20,7 @@ return [
         'show_model_path' => true,
         'cluster' => null,
         'tabs' => [
-            'pages' => true,
+            'pages' => false,
             'widgets' => true,
             'resources' => true,
             'custom_permissions' => true,

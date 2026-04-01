@@ -6,6 +6,7 @@ use App\Enums\DamageReportProcessStage;
 use App\Enums\DamageReportStatus;
 use App\Http\Requests\DamageReports\CreateDamageReportRequest;
 use App\Http\Requests\DamageReports\UpdateDamageReportRequest;
+use App\Http\Resources\DamageReportResource;
 use App\Models\DamageAttachment;
 use App\Models\DamageReport;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class DamageReportService
             true,
             200,
             __('app.api.messages.my_damage_reports_retrieved_successfully'),
-            ['damage_reports' => $reports]
+            ['damage_reports' => DamageReportResource::collection($reports)]
         );
     }
 
@@ -38,16 +39,16 @@ class DamageReportService
             return jsonResponse(
                 false,
                 403,
-                __('app.api.messages.damage_report_not_found'),
+                __('app.api.messages.unauthorized'),
                 []
             );
         }
-        $damageReport->load('notes', 'notes.user:id,name,email', 'notes.replies', 'damageAttachments');
+
         return jsonResponse(
             true,
             200,
             __('app.api.messages.damage_report_retrieved_successfully'),
-            ['damage_report' => $damageReport]
+            ['damage_report' => new DamageReportResource($damageReport)]
         );
     }
 

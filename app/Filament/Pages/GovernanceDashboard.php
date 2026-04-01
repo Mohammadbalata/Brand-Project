@@ -16,6 +16,11 @@ class GovernanceDashboard extends BaseDashboard
 
     protected string $view = 'filament.pages.governance-dashboard';
 
+    public static function canView(): bool
+    {
+        return checkPermission('');
+    }
+
     public function getViewData(): array
     {
         return [

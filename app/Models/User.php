@@ -35,6 +35,10 @@ class User extends Authenticatable implements FilamentUser
         'is_active',
     ];
 
+    protected $appends = [
+        'roles_string',
+    ];
+
     /**
      * The attributes that should be hidden for serialization.
      *
