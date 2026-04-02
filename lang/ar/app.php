@@ -256,6 +256,7 @@ return [
     'mixed_usage_units_mezzanine' => 'استخدام مختلط وحدات السدة',
     'mixed_usage_floors_mezzanine' => 'استخدام مختلط طوابق السدة',
     'floors' => 'الطوابق',
+    'activity' => 'النشاط',
     'building_content' => 'محتوى المبنى',
     'building_number' => 'رقم المبنى',
     'name_of_street' => 'اسم الشارع',
