@@ -44,7 +44,7 @@ class ViewDamageReport extends EditRecord
     {
         return $schema->columns(1)
             ->disabled(!checkPermission('Review:DamageReport'))
-            ->components( [
+            ->components([
                 $this->mainContentTabs(),
                 $this->mapSection(),
 
@@ -226,6 +226,7 @@ class ViewDamageReport extends EditRecord
 
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
+
         $reviewsData = $data['reviews'] ?? [];
 
         // Save reviews

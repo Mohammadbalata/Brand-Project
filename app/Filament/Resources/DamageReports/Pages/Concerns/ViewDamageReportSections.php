@@ -13,7 +13,9 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 trait ViewDamageReportSections
 {
@@ -92,47 +94,85 @@ trait ViewDamageReportSections
                 'zoom' => 15,
             ]);
     }
+
+
     /**
-     * Damage details section — verification rows only.
+     * Recursively generate verification rows for any nested JSON data structure.
+     */
+    protected function generateRecursiveComponents(array $data, string $prefixKey = '', string $prefixLabel = ''): array
+    {
+        $components = [];
+
+        foreach ($data as $key => $value) {
+            $currentKey = $prefixKey ? "{$prefixKey}_{$key}" : (string)$key;
+            // 1. Process Label: Convert camelCase to snake_case to match app.php keys
+            $snakeKey = is_numeric($key) ? $key : Str::snake($key);
+            $translatedKey = is_numeric($key) ? "#" . ($key + 1) : __('app.' . $snakeKey);
+            $currentLabel = $prefixLabel ? "{$prefixLabel} › {$translatedKey}" : $translatedKey;
+
+            if (is_array($value) && !empty($value)) {
+                // Determine if we should go deeper or treat this array as a single value
+                $isAssociative = count(array_filter(array_keys($value), 'is_string')) > 0;
+                $hasNestedArrays = count(array_filter($value, 'is_array')) > 0;
+
+                if ($isAssociative || $hasNestedArrays) {
+                    $components = array_merge($components, $this->generateRecursiveComponents($value, $currentKey, $currentLabel));
+                } else {
+                    // Sequential list (array of simple values) - display as a localized comma-separated string
+                    $translatedValues = collect($value)
+                        ->map(fn($item) => $this->translateDetailValue($item))
+                        ->implode(', ');
+
+                    $components[] = $this->createDynamicVerificationOk($currentKey, $currentLabel, $translatedValues);
+                }
+            } else {
+                // Leaf value (string, null, numeric, bool)
+                $components[] = $this->createDynamicVerificationOk($currentKey, $currentLabel, $this->translateDetailValue($value));
+            }
+        }
+
+        return $components;
+    }
+
+    /**
+     * Translates a detail value if a matching key exists in app.php.
+     */
+    protected function translateDetailValue($value)
+    {
+        if (is_bool($value)) {
+            return $value ? __('app.yes') : __('app.no');
+        }
+
+        if (is_string($value)) {
+            // 1. Try to find a translation for the value as a snake_case key
+            $snakeValue = Str::snake($value);
+            $translationKey = "app.{$snakeValue}";
+            if (Lang::has($translationKey)) {
+                return __($translationKey);
+            }
+
+            // 2. Handle cases where the DB might store literal Arabic "نعم" or "لا"
+            if ($value === 'نعم') return __('app.yes');
+            if ($value === 'لا') return __('app.no');
+        }
+
+        return $value;
+    }
+
+    /**
+     * Damage details section — recursively processes nested JSON details.
      */
     protected function damageDetailsSection(): Section
     {
         return Section::make(__('app.damage_details'))
             ->schema(function (Model $record) {
                 $details = $record->damage_details ?? [];
+
                 if (empty($details)) {
                     return [TextEntry::make('no_details')->state(__('app.no_details'))];
                 }
-                $components = [];
-                foreach ($details as $key => $value) {
-                    $label = __('app.' . $key);
-                    if (is_string($value) || is_numeric($value) || is_bool($value)) {
-                        $components[] = $this->createDynamicVerificationOk($key, $label, $value);
-                    } elseif (is_array($value)) {
-                        foreach ($value as $subKey => $subValue) {
-                            $subLabel = __('app.' . $subKey);
-                            $combinedKey = $key . '_' . $subKey;
-                            if (is_array($subValue)) {
-                                foreach ($subValue as $deepKey => $deepValue) {
-                                    $deepLabel = __('app.' . $deepKey);
-                                    $deepCombinedKey = $combinedKey . '_' . $deepKey;
-                                    $components[] = $this->createDynamicVerificationOk(
-                                        $deepCombinedKey,
-                                        "$label › $subLabel › $deepLabel",
-                                        is_array($deepValue) ? json_encode($deepValue, JSON_UNESCAPED_UNICODE) : $deepValue
-                                    );
-                                }
-                            } else {
-                                $components[] = $this->createDynamicVerificationOk(
-                                    $combinedKey,
-                                    "$label › $subLabel",
-                                    $subValue
-                                );
-                            }
-                        }
-                    }
-                }
-                return $components;
+
+                return $this->generateRecursiveComponents($details);
             });
     }
     /**
@@ -141,7 +181,6 @@ trait ViewDamageReportSections
     protected function damageAttachmentsSection(): Section
     {
         return
-
             Section::make(__('app.damage_attachments'))
             ->schema(function (Model $record) {
                 $attachments = $record->damageAttachments ?? [];

@@ -16,6 +16,7 @@ class DamageReportResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'report_code' => $this->report_code,
             'citizen_id' => $this->citizen_id,
             'neighborhood_id' => $this->neighborhood_id,
             'latitude' => $this->latitude,
