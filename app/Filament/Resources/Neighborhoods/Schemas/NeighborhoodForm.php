@@ -16,10 +16,6 @@ class NeighborhoodForm
                     ->required()
                     ->unique(ignoreRecord: true),
 
-                TextInput::make('name_en')
-                    ->label(__('app.neighborhood_name_en')) 
-                    ->required()
-                    ->unique(ignoreRecord: true),
 
                 TextInput::make('latitude')
                     ->label(__('app.latitude'))

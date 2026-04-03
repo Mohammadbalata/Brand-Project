@@ -23,11 +23,6 @@ class NeighborhoodsTable
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('name_en')
-                    ->label(__('app.neighborhood_name_en'))
-                    ->searchable()
-                    ->sortable(),
-
                 TextColumn::make('latitude')
                     ->label(__('app.latitude')),
 
