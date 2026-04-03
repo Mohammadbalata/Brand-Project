@@ -69,18 +69,7 @@ class CitizenAuthService
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
 
-            // Handle unique constraint violations
-            if ($e->getCode() === '23000') { // SQLSTATE 23000 = integrity constraint violation
-                $msg = $e->getMessage();
-                if (str_contains($msg, 'email')) {
-                    return jsonResponse(false, 409, __('app.api.validation_messages.email_already_registered'));
-                }
-                if (str_contains($msg, 'phone_number')) {
-                    return jsonResponse(false, 409, __('app.api.validation_messages.phone_number_already_registered'));
-                }
-                if (str_contains($msg, 'whatsapp_number')) {
-                    return jsonResponse(false, 409, __('app.api.validation_messages.whatsapp_number_already_registered'));
-                }
+            if ($e->getCode() === '23000') {
                 return jsonResponse(false, 409, __('app.api.validation_messages.data_already_registered'));
             }
             return jsonResponse(false, 500, $e->getMessage());

@@ -25,15 +25,15 @@ class CompleteCitizenSignupRequest extends FormRequest
         return [
             'national_id' => 'required|string',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'email' => 'required|email',
+            'email' => 'required|email|unique:citizens,email',
             'first_name' => 'required|string',
             'father_name' => 'required|string',
             'grandfather_name' => 'required|string',
             'family_name' => 'required|string',
             'password' => 'required|string|min:6',
             'family_members_number' => 'required|integer|min:1',
-            'phone_number' => 'required|string',
-            'whatsapp_number' => 'required|string',
+            'phone_number' => 'required|string|unique:citizens,phone_number',
+            'whatsapp_number' => 'required|string|unique:citizens,whatsapp_number',
         ];
     }
 
@@ -55,10 +55,13 @@ class CompleteCitizenSignupRequest extends FormRequest
             'family_members_number.integer' => __('app.api.validation_messages.family_members_number_integer'),
             'family_members_number.min' => __('app.api.validation_messages.family_members_number_min'),
             'phone_number.required' => __('app.api.validation_messages.phone_number_required'),
+            'phone_number.unique' => __('app.api.validation_messages.phone_number_already_registered'),
             'email.required' => __('app.api.validation_messages.email_required'),
             'email.email' => __('app.api.validation_messages.email_invalid'),
+            'email.unique' => __('app.api.validation_messages.email_already_registered'),
             'whatsapp_number.required' => __('app.api.validation_messages.whatsapp_number_required'),
             'whatsapp_number.string' => __('app.api.validation_messages.whatsapp_number_string'),
+            'whatsapp_number.unique' => __('app.api.validation_messages.whatsapp_number_already_registered'),
         ];
     }
 }
