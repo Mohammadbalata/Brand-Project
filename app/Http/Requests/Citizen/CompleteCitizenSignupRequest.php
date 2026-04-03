@@ -34,6 +34,7 @@ class CompleteCitizenSignupRequest extends FormRequest
             'family_members_number' => 'required|integer|min:1',
             'phone_number' => 'required|string|unique:citizens,phone_number',
             'whatsapp_number' => 'required|string|unique:citizens,whatsapp_number',
+            'alternate_phone_number' => 'nullable|string',
         ];
     }
 

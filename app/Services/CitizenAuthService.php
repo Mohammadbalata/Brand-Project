@@ -55,6 +55,7 @@ class CitizenAuthService
                 'phone_number' => $request->phone_number,
                 'email' => $request->email,
                 'whatsapp_number' => $request->whatsapp_number,
+                'alternate_phone_number' => $request->alternate_phone_number,
                 'verification_status' => CitizenVerificationStatus::QUESTIONS_VERIFIED,
             ]);
 

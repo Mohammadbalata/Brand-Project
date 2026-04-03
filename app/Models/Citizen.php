@@ -31,6 +31,7 @@ class Citizen extends Authenticatable
         'phone_number',
         'email',
         'whatsapp_number',
+        'alternate_phone_number',
         'password',
         'mother_name',
         'family_members_number',
