@@ -117,11 +117,9 @@ class GovernanceDashboard extends BaseDashboard
 
     protected function getNeighborhoodDistribution(): array
     {
-        $column = app()->getLocale() === 'ar' ? 'name' : '';
-
         return DamageReport::join('neighborhoods', 'damage_reports.neighborhood_id', '=', 'neighborhoods.id')
-            ->groupBy("neighborhoods.{$column}")
-            ->select("neighborhoods.{$column} as label", DB::raw('count(*) as count'))
+            ->groupBy("neighborhoods.name")
+            ->select("neighborhoods.name as label", DB::raw('count(*) as count'))
             ->orderByDesc('count')
             ->limit(5)
             ->get()

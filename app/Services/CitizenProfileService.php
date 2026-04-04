@@ -19,7 +19,7 @@ class CitizenProfileService
             true,
             200,
             __('app.api.messages.citizen_profile_retrieved_successfully'),
-            ['citizen' => $citizen,]
+            ['citizen' => $citizen]
         );
     }
 
@@ -70,6 +70,11 @@ class CitizenProfileService
         if ($request->hasFile('avatar')) {
             $data['avatar'] = $request->file('avatar')->store('avatars', config('filesystems.default'));
         }
+
+        // Handle alternate_phone_number
+        // if ($request->has('alternate_phone_number')) {
+        //     $data['alternate_phone_number'] = $request->alternate_phone_number;
+        // }
 
         // Handle Full Name construction from components
         $data['full_name'] = $this->formatFullName($request, $citizen);

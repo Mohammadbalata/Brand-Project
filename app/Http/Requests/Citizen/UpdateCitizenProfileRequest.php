@@ -30,6 +30,7 @@ class UpdateCitizenProfileRequest extends FormRequest
             'family_name' => 'nullable|string|max:255',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'whatsapp_number' => 'nullable|string|max:255',
+            'alternate_phone_number' => 'nullable|string|max:255',
             'mother_name' => 'nullable|string|max:255',
             'family_members_number' => 'nullable|integer|max:255',
             'place_of_birth' => 'nullable|string|max:255',
