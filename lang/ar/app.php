@@ -215,11 +215,11 @@ return [
     'under_district_supervisor_review' => 'تحت مراجعة مشرف الحي',
     'under_gis_review' => 'تحت مراجعة GIS',
     'under_general_supervisor_review' => 'تحت مراجعة مشرف الأحياء',
-    'move_damage_report_to_next_stage' => 'نقل بلاغ الضرر إلى المرحلة التالية',
-    'move_damage_report_to_next_stage_modal_heading' => 'نقل بلاغ الضرر إلى المرحلة التالية',
-    'damage_report_moved_to_next_stage' => 'تم نقل بلاغ الضرر إلى المرحلة التالية',
-    'already_in_final_stage' => 'بلاغ الضرر موجود بالفعل في المرحلة النهائية',
-    'move_damage_report_to_next_stage_action_label' => 'نقل بلاغ الضرر إلى المرحلة التالية',
+    'move_damage_report_to_next_stage' => 'نقل بلاغ الضرر إلى المستوى التالي',
+    'move_damage_report_to_next_stage_modal_heading' => 'نقل بلاغ الضرر إلى المستوى التالي',
+    'damage_report_moved_to_next_stage' => 'تم نقل بلاغ الضرر إلى المستوى التالي',
+    'already_in_final_stage' => 'بلاغ الضرر موجود بالفعل في المستوى التالي',
+    'move_damage_report_to_next_stage_action_label' => 'نقل بلاغ الضرر إلى المستوى التالي',
 
     // Notifications Messages
     'database_notifications' => [
