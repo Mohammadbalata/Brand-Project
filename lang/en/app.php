@@ -19,6 +19,15 @@ return [
     'field_report' => 'Field Report',
     'field_reports' => 'Field Reports',
 
+    'locations' => 'Locations',
+    'location' => 'Location',
+    'municipality' => 'Municipality',
+    'municipalities' => 'Municipalities',
+    'governorate' => 'Governorate',
+    'governorates' => 'Governorates',
+    'landmark' => 'Landmark',
+    'landmarks' => 'Landmarks',
+
     'member_role' => 'Member',
     'leader_role' => 'Leader',
     'member' => 'Member',
@@ -352,6 +361,12 @@ return [
             'login_successfully' => 'Logged in successfully',
             'citizen_profile_updated_successfully' => 'Citizen profile updated successfully',
             'neighborhoods_retrieved_successfully' => 'Neighborhoods retrieved successfully',
+            'governorates_retrieved_successfully' => 'Governorates retrieved successfully',
+            'municipalities_retrieved_successfully' => 'Municipalities retrieved successfully',
+            'landmarks_retrieved_successfully' => 'Landmarks retrieved successfully',
+            'neighborhood_not_found' => 'Neighborhood not found',
+            'municipality_not_found' => 'Municipality not found',
+            'governorate_not_found' => 'Governorate not found',
         ],
 
         'validation_messages' => [

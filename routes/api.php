@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\Complaints\ComplaintController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
+use App\Http\Controllers\Api\Locations\LocationController;
 use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
 use App\Http\Controllers\Api\NoteReplies\NoteReplyController;
 use App\Models\Citizen;
@@ -66,6 +67,13 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+Route::prefix('locations')->group(function () {
+    Route::get('/governorates', [LocationController::class, 'getGovernorates']);
+    Route::get('/municipalities', [LocationController::class, 'getMunicipalitiesOfGovernorat']);
+    Route::get('/neighborhoods', [LocationController::class, 'getNeighborhoodsOfMunicipality']);
+    Route::get('/landmarks', [LocationController::class, 'getLanmarksOfNeighborhood']);
+    
+});
 
 Route::post('/delete-citizen', function (Request $request) {
     $request->validate([

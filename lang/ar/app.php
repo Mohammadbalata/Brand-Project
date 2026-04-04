@@ -38,6 +38,20 @@ return [
     'sawabuild' => 'موقع سوا بنعمرها غزة',
     'admin_panel_sawabuild' => 'لوحة التحكم - سوا بنعمرها غزة',
 
+    'locations' => 'المواقع',
+    'location' => 'الموقع',
+    'municipality' => 'البلدية',
+    'municipalities' => 'البلديات',
+    'governorate' => 'المحافظة',
+    'governorates' => 'المحافظات',
+    'landmark' => 'المعلم',
+    'landmarks' => 'المعالم',
+
+    'governorate_name' => 'اسم المحافظة',
+    'landmark_name' => 'اسم المعلم',
+    'municipality_name' => 'اسم البلدية',
+    
+    
     'latitude' => 'خط العرض',
     'longitude' => 'خط الطول',
     'damage_report' => 'بلاغ ضرر',
@@ -342,6 +356,12 @@ return [
             'login_successfully' => 'تم تسجيل الدخول بنجاح',
             'citizen_profile_updated_successfully' => 'تم تحديث الملف الشخصي بنجاح',
             'neighborhoods_retrieved_successfully' => 'تم استرجاع الأحياء بنجاح',
+            'governorates_retrieved_successfully' => 'تم استرجاع المحافظات بنجاح',
+            'municipalities_retrieved_successfully' => 'تم استرجاع البلديات بنجاح',
+            'landmarks_retrieved_successfully' => 'تم استرجاع المعالم بنجاح',
+            'neighborhood_not_found' => 'الحي غير موجود',
+            'municipality_not_found' => 'البلدية غير موجودة',
+            'governorate_not_found' => 'المحافظة غير موجودة',
         ],
 
         'validation_messages' => [

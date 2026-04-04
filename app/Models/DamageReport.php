@@ -70,6 +70,21 @@ class DamageReport extends Model
         return $this->belongsTo(Neighborhood::class);
     }
 
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class);
+    }
+
+    public function governorate()
+    {
+        return $this->belongsTo(Governorate::class);
+    }
+
+    public function landmark()
+    {
+        return $this->belongsTo(Landmark::class);
+    }
+
     public function notes()
     {
         return $this->hasMany(DamageReportNote::class);
