@@ -123,7 +123,7 @@ class CitizenProfileService
     {
         $citizen = $request->user();
 
-        $neighborhood = Neighborhood::where('id', $request->neighborhood_id)->select('id', 'name', 'name_en')->first();
+        $neighborhood = Neighborhood::where('id', $request->neighborhood_id)->select('id', 'name')->first();
         $data = [
             'latitude' => $request->latitude ?? ($citizen->current_location['latitude'] ?? null),
             'longitude' => $request->longitude ?? ($citizen->current_location['longitude'] ?? null),
