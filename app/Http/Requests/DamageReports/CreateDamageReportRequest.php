@@ -29,7 +29,7 @@ class CreateDamageReportRequest extends FormRequest
             'neighborhood_id' => ['required', 'integer', 'exists:neighborhoods,id'],
             'municipality_id' => ['required', 'integer', 'exists:municipalities,id'],
             'governorate_id' => ['required', 'integer', 'exists:governorates,id'],
-            'landmark_id' => ['required', 'integer', 'exists:landmarks,id'],
+            'landmark_id' => ['nullable', 'integer', 'exists:landmarks,id'],
             'damage_details' => ['required', 'json'],
             'before_damage_image' => ['nullable', 'file', 'image', 'max:5120'],
             'after_damage_image' => ['nullable', 'file', 'image', 'max:5120'],

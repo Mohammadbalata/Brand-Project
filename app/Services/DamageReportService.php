@@ -66,10 +66,10 @@ class DamageReportService
         }
 
         $isValidLocation = isValidLocation(
-            $validated['governorate_id'],
-            $validated['municipality_id'],
-            $validated['neighborhood_id'],
-            $validated['landmark_id']
+            $validated['governorate_id'] ?? null,
+            $validated['municipality_id'] ?? null,
+            $validated['neighborhood_id'] ?? null,
+            $validated['landmark_id'] ?? null
         );
 
         if (!$isValidLocation) {
@@ -316,7 +316,6 @@ class DamageReportService
             ['damage_report' => $damageReport]
         );
     }
-
 }
 
 /*

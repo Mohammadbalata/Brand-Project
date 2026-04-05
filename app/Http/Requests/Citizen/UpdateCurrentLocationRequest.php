@@ -28,7 +28,7 @@ class UpdateCurrentLocationRequest extends FormRequest
             "governorate_id" => "required|exists:governorates,id",
             "municipality_id" => "required|exists:municipalities,id",
             "neighborhood_id" => "required|exists:neighborhoods,id",
-            "landmark_id" => "required|exists:landmarks,id",
+            "landmark_id" => "nullable|exists:landmarks,id",
             "street" => "nullable|string",
             "house_number" => "nullable|string",
         ];
