@@ -19,10 +19,16 @@ class DamageReportResource extends JsonResource
             'report_code' => $this->report_code,
             'citizen_id' => $this->citizen_id,
             'neighborhood_id' => $this->neighborhood_id,
+            'municipality_id' => $this->municipality_id,
+            'governorate_id' => $this->governorate_id,
+            'landmark_id' => $this->landmark_id,
+            'governorate' => $this->whenLoaded('governorate'),
+            'municipality' => $this->whenLoaded('municipality'),
+            'neighborhood' => $this->whenLoaded('neighborhood'),
+            'landmark' => $this->whenLoaded('landmark'),
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'address' => $this->address,
-            'landmark' => $this->landmark,
             'description' => $this->description,
             'initial_damage_level' => $this->initial_damage_level,
             'status' => $this->status,
@@ -32,6 +38,7 @@ class DamageReportResource extends JsonResource
             'updated_at' => $this->updated_at,
             'notes' => NoteResource::collection($this->whenLoaded('notes')),
             'damageAttachments' => DamageAttachmentResource::collection($this->whenLoaded('damageAttachments')),
+
         ];
     }
 }
