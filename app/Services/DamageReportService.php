@@ -9,10 +9,6 @@ use App\Http\Requests\DamageReports\UpdateDamageReportRequest;
 use App\Http\Resources\DamageReportResource;
 use App\Models\DamageAttachment;
 use App\Models\DamageReport;
-use App\Models\Governorate;
-use App\Models\Landmark;
-use App\Models\Municipality;
-use App\Models\Neighborhood;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -69,7 +65,7 @@ class DamageReportService
                 : json_decode($validated['damage_details'], true) ?? [];
         }
 
-        $isValidLocation = $this->isValidLocation(
+        $isValidLocation = isValidLocation(
             $validated['governorate_id'],
             $validated['municipality_id'],
             $validated['neighborhood_id'],
@@ -186,7 +182,7 @@ class DamageReportService
             $damageDetails = array_merge($damageDetails, $newDetails);
         }
 
-        $isValidLocation = $this->isValidLocation(
+        $isValidLocation = isValidLocation(
             $validated['governorate_id'] ?? $damageReport->governorate_id,
             $validated['municipality_id'] ?? $damageReport->municipality_id,
             $validated['neighborhood_id'] ?? $damageReport->neighborhood_id,
@@ -321,32 +317,6 @@ class DamageReportService
         );
     }
 
-    private function isValidLocation($governorateId, $municipalityId, $neighborhoodId, $landmarkId)
-    {
-        if ($governorateId && !Governorate::where('id', $governorateId)->exists()) {
-            return false;
-        }
-
-        if ($municipalityId && !Municipality::where('id', $municipalityId)
-            ->when($governorateId, fn($q) => $q->where('governorate_id', $governorateId))
-            ->exists()) {
-            return false;
-        }
-
-        if ($neighborhoodId && !Neighborhood::where('id', $neighborhoodId)
-            ->when($municipalityId, fn($q) => $q->where('municipality_id', $municipalityId))
-            ->exists()) {
-            return false;
-        }
-
-        if ($landmarkId && !Landmark::where('id', $landmarkId)
-            ->when($neighborhoodId, fn($q) => $q->where('neighborhood_id', $neighborhoodId))
-            ->exists()) {
-            return false;
-        }
-
-        return true;
-    }
 }
 
 /*

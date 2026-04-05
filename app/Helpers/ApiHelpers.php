@@ -2,8 +2,11 @@
 
 use App\Models\Citizen;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Models\Governorate;
+use App\Models\Landmark;
+use App\Models\Municipality;
+use App\Models\Neighborhood;
 
 if (!function_exists("jsonResponse")) {
     function jsonResponse(bool $status, int $code, string $message, array $extraData = []): \Illuminate\Http\JsonResponse
@@ -55,3 +58,33 @@ if (!function_exists('errorResponse')) {
     }
 }
 
+
+if (!function_exists('isValidLocation')) {
+    function isValidLocation($governorateId, $municipalityId, $neighborhoodId, $landmarkId)
+    {
+        if ($governorateId && !Governorate::where('id', $governorateId)->exists()) {
+            return false;
+        }
+
+        if ($municipalityId && !Municipality::where('id', $municipalityId)
+            ->when($governorateId, fn($q) => $q->where('governorate_id', $governorateId))
+            ->exists()) {
+            return false;
+        }
+
+        if ($neighborhoodId && !Neighborhood::where('id', $neighborhoodId)
+            ->when($municipalityId, fn($q) => $q->where('municipality_id', $municipalityId))
+            ->exists()) {
+            return false;
+        }
+
+        if ($landmarkId && !Landmark::where('id', $landmarkId)
+            ->when($neighborhoodId, fn($q) => $q->where('neighborhood_id', $neighborhoodId))
+            ->exists()) {
+            return false;
+        }
+
+        return true;
+    }
+
+}

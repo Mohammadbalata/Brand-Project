@@ -24,11 +24,13 @@ class UpdateCurrentLocationRequest extends FormRequest
         return [
             "latitude" => "required",
             "longitude" => "required",
-            "address" => "required",
-            "neighborhood_id" => "required",
-            "landmark" => "nullable",
-            "street" => "nullable",
-            "house_number" => "nullable"
+            "address" => "required|string",
+            "governorate_id" => "required|exists:governorates,id",
+            "municipality_id" => "required|exists:municipalities,id",
+            "neighborhood_id" => "required|exists:neighborhoods,id",
+            "landmark_id" => "required|exists:landmarks,id",
+            "street" => "nullable|string",
+            "house_number" => "nullable|string",
         ];
     }
 }

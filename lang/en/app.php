@@ -342,7 +342,7 @@ return [
             'damage_report_retrieved_successfully' => 'Damage report retrieved successfully',
             'damage_report_not_found' => 'Damage report not found',
             'unable_to_login' => 'This account is not active',
-
+            'invalid_location' => 'Invalid location',
 
             'citizen_not_found' => 'Citizen not found',
             'citizen_already_registered' => 'Citizen already registered',
