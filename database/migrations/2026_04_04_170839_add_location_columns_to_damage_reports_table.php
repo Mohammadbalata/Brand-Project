@@ -12,6 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('damage_reports', function (Blueprint $table) {
+
+            $table->dropColumn('landmark');
+            
+
             $table->unsignedBigInteger('governorate_id')->nullable();
             $table->foreign('governorate_id')
                 ->references('id')
@@ -24,10 +28,10 @@ return new class extends Migration
                 ->on('municipalities')
                 ->nullOnDelete();
 
-            $table->unsignedBigInteger('neighborhood_id')->nullable();
-            $table->foreign('neighborhood_id')
+            $table->unsignedBigInteger('landmark_id')->nullable();
+            $table->foreign('landmark_id')
                 ->references('id')
-                ->on('neighborhoods')
+                ->on('landmarks')
                 ->nullOnDelete();
         });
     }
@@ -38,8 +42,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('damage_reports', function (Blueprint $table) {
-            $table->dropForeign(['governorate_id', 'municipality_id', 'neighborhood_id']);
-            $table->dropColumn(['governorate_id', 'municipality_id', 'neighborhood_id']);
+            $table->string('landmark')->nullable();
+            $table->dropForeign(['governorate_id', 'municipality_id', 'landmark_id']);
+            $table->dropColumn(['governorate_id', 'municipality_id', 'landmark_id']);
         });
     }
 };
