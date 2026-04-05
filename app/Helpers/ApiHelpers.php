@@ -55,3 +55,12 @@ if (!function_exists('errorResponse')) {
     }
 }
 
+
+if (!function_exists('frontendUrl')) {
+    function frontendUrl($path)
+    {
+        return config('app.frontend_url') . '/' . $path;
+    }
+}
+
+

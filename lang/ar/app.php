@@ -339,7 +339,9 @@ return [
             'damage_report_retrieved_successfully' => 'تم الحصول على بلاغ الضرر بنجاح',
             'damage_report_not_found' => 'بلاغ الضرر غير موجود',
             'unable_to_login' => 'هذا الحساب غير نشط',
-
+            'reset_password_email_sent' => 'تم إرسال بريد إعادة تعيين كلمة المرور بنجاح',
+            'invalid_or_expired_token' => 'الرمز غير صحيح أو منتهي الصلاحية',
+            'password_reset_successful' => 'تم إعادة تعيين كلمة المرور بنجاح',
             'citizen_not_found' => 'المستخدم غير موجود',
             'citizen_already_registered' => 'تم إكمال التسجيل مسبقاً. يرجى تسجيل الدخول.',
             'citizen_verification_required' => 'يجب إكمال التحقق من الهوية قبل التسجيل',
