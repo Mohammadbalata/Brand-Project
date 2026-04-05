@@ -3,12 +3,12 @@
 use App\Http\Controllers\Api\Citizens\AuthController;
 use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
+use App\Http\Controllers\Api\Citizens\PasswordController;
 use App\Http\Controllers\Api\Complaints\ComplaintController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
 use App\Http\Controllers\Api\Locations\LocationController;
 use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
 use App\Http\Controllers\Api\NoteReplies\NoteReplyController;
-use App\Models\Citizen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -72,19 +72,25 @@ Route::prefix('locations')->group(function () {
     Route::get('/municipalities', [LocationController::class, 'getMunicipalitiesOfGovernorat']);
     Route::get('/neighborhoods', [LocationController::class, 'getNeighborhoodsOfMunicipality']);
     Route::get('/landmarks', [LocationController::class, 'getLanmarksOfNeighborhood']);
-    
 });
 
-Route::post('/delete-citizen', function (Request $request) {
-    $request->validate([
-        'national_id' => 'required|string',
-    ]);
-    $citizen = Citizen::where('national_id', $request->national_id)->first();
-    if (!$citizen) {
-        return jsonResponse(false, 401, 'Not Found');
-    }
-
-    $citizen->damageReports()->delete();
-    $citizen->delete();
-    return jsonResponse(true, 200, 'Deleted successfully');
+Route::prefix('password')->group(function () {
+    Route::post('/forgot', [PasswordController::class, 'forgotPassword'])->middleware('throttle:3,1');
+    Route::post('/reset', [PasswordController::class, 'resetPassword'])->middleware('throttle:3,1');
+    Route::post('/change', [PasswordController::class, 'changePassword'])->middleware('auth:sanctum');
 });
+
+
+// Route::post('/delete-citizen', function (Request $request) {
+//     $request->validate([
+//         'national_id' => 'required|string',
+//     ]);
+//     $citizen = Citizen::where('national_id', $request->national_id)->first();
+//     if (!$citizen) {
+//         return jsonResponse(false, 401, 'Not Found');
+//     }
+
+//     $citizen->damageReports()->delete();
+//     $citizen->delete();
+//     return jsonResponse(true, 200, 'Deleted successfully');
+// });
