@@ -75,6 +75,7 @@ class DamageReportsTable
                 BulkActionGroup::make([
                     ExportBulkAction::make()
                         ->visible(checkPermission('Export:DamageReport'))
+                        ->maxRows(20)
                         ->exporter(DamageReportExporter::class),
                     // DeleteBulkAction::make(),
                     // ForceDeleteBulkAction::make(),
