@@ -14,15 +14,9 @@ class DamageReportExporter extends Exporter
 
     public function getJobConnection(): ?string
     {
-        return 'database';
+        return 'sync';
     }
 
-    public function getFileDisk(): string
-    {
-        return config('filesystems.default');
-    }
-
-    
     public static function getColumns(): array
     {
         return [
