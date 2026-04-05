@@ -11,11 +11,18 @@ use Illuminate\Support\Number;
 class DamageReportExporter extends Exporter
 {
     protected static ?string $model = DamageReport::class;
-    
+
     public function getJobConnection(): ?string
     {
         return 'database';
     }
+
+    public function getFileDisk(): string
+    {
+        return config('filesystems.default');
+    }
+
+    
     public static function getColumns(): array
     {
         return [

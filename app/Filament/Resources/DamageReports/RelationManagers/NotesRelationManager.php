@@ -22,12 +22,12 @@ class NotesRelationManager extends RelationManager
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
-        return trans('app.notes');
+        return trans('app.interactive_window');
     }
 
     public function getTableHeading(): string
     {
-        return trans('app.notes');
+        return trans('app.interactive_window');
     }
 
     public static function getModelLabel(): string
@@ -37,7 +37,7 @@ class NotesRelationManager extends RelationManager
 
     public static function getPluralModelLabel(): string
     {
-        return trans('app.notes');
+        return trans('app.interactive_window');
     }
 
     // protected static ?string $relatedResource = DamageReportResource::class;
@@ -84,6 +84,7 @@ class NotesRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make()
+                    ->label(__('app.add'))
                     ->schema([
                         Textarea::make('note')
                             ->required()

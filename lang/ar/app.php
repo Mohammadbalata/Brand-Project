@@ -85,6 +85,8 @@ return [
     'widowed' => 'أرمل',
     'notes' => 'الملاحظات',
     'note' => 'الملاحظة',
+    'interactive_window' => 'النافذة التفاعلية',
+    'add' => 'إضافة',
     'added_by' => 'أضيف بواسطة',
     'activity_log' => 'سجل العمليات',
     'date' => 'التاريخ',
@@ -220,6 +222,7 @@ return [
     'damage_report_moved_to_next_stage' => 'تم نقل بلاغ الضرر إلى المستوى التالي',
     'already_in_final_stage' => 'بلاغ الضرر موجود بالفعل في المستوى التالي',
     'move_damage_report_to_next_stage_action_label' => 'نقل بلاغ الضرر إلى المستوى التالي',
+    
 
     // Notifications Messages
     'database_notifications' => [
