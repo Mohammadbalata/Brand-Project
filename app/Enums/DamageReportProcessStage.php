@@ -95,6 +95,19 @@ enum DamageReportProcessStage: string implements HasLabel, HasColor
     }
 
     /**
+     * ✅ Map role to its corresponding process stage
+     */
+    public static function fromRole(string $role): ?self
+    {
+        return match ($role) {
+            'district_supervisor' => self::UNDER_DISTRICT_SUPERVISOR_REVIEW,
+            'gis_reviewer' => self::UNDER_GIS_REVIEW,
+            'general_supervisor' => self::UNDER_GENERAL_SUPERVISOR_REVIEW,
+            default => null,
+        };
+    }
+
+    /**
      * 🔥 OPTIONAL: Map to DamageReportStatus
      */
     public function toStatus(): DamageReportStatus

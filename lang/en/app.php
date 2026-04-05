@@ -92,6 +92,8 @@ return [
     'single' => 'Single',
     'married' => 'Married',
     'notes' => 'Notes',
+    'interactive_window' => 'Interactive Window',
+    'add' => 'Add',
     'note' => 'Note',
     'added_by' => 'Added By',
     'activity_log' => 'Activity Log',
