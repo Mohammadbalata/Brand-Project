@@ -15,7 +15,9 @@ class ViewCitizen extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            EditAction::make()->visible(
+                checkPermission('Delete:Citizen')
+            ),
         ];
     }
 }

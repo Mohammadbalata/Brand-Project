@@ -13,9 +13,9 @@ class EditCitizen extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->visible(
-                checkPermission('Delete:Citizen')
-            ),
+            // DeleteAction::make()->visible(
+            //     checkPermission('Delete:Citizen')
+            // ),
         ];
     }
 }
