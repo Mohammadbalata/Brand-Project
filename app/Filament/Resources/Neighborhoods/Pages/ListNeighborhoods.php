@@ -13,7 +13,7 @@ class ListNeighborhoods extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->visible(checkPermission('Create:Neighborhood')),
+            // CreateAction::make()->visible(checkPermission('Create:Neighborhood')),
         ];
     }
 }

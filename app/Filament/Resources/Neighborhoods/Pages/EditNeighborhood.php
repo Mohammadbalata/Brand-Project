@@ -13,9 +13,9 @@ class EditNeighborhood extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->visible(
-                checkPermission('Delete:Neighborhood')
-            ),
+            // DeleteAction::make()->visible(
+            //     checkPermission('Delete:Neighborhood')
+            // ),
         ];
     }
 }

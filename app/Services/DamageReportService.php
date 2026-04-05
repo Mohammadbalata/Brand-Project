@@ -71,10 +71,12 @@ class DamageReportService
             return DamageReport::create([
                 'citizen_id'           => authUser()->id,
                 'neighborhood_id'      => $validated['neighborhood_id'] ?? null,
+                'municipality_id'      => $validated['municipality_id'] ?? null,
+                'governorate_id'       => $validated['governorate_id'] ?? null,
+                'landmark_id'          => $validated['landmark_id'] ?? null,
                 'latitude'             => $validated['latitude'] ?? null,
                 'longitude'            => $validated['longitude'] ?? null,
                 'address'              => $validated['address'] ?? null,
-                'landmark'             => $validated['landmark'] ?? null,
                 'description'          => $validated['description'] ?? null,
                 'initial_damage_level' => $validated['initial_damage_level'] ?? null,
                 'status'               => DamageReportStatus::SUBMITTED->value,
@@ -144,7 +146,10 @@ class DamageReportService
     {
 
         if ($damageReport->citizen_id !== authUser()->id) {
-            abort(403, 'Unauthorized');
+            return errorResponse(
+                403,
+                __('app.api.messages.unauthorized'),
+            );
         }
 
         $validated = $request->validated();
@@ -231,10 +236,12 @@ class DamageReportService
         $damageReport = DB::transaction(function () use ($damageReport, $validated, $damageDetails) {
             $damageReport->update([
                 'neighborhood_id'      => $validated['neighborhood_id'] ?? $damageReport->neighborhood_id,
+                'municipality_id'      => $validated['municipality_id'] ?? $damageReport->municipality_id,
+                'governorate_id'       => $validated['governorate_id'] ?? $damageReport->governorate_id,
+                'landmark_id'          => $validated['landmark_id'] ?? $damageReport->landmark_id,
                 'latitude'             => $validated['latitude'] ?? $damageReport->latitude,
                 'longitude'            => $validated['longitude'] ?? $damageReport->longitude,
                 'address'              => $validated['address'] ?? $damageReport->address,
-                'landmark'             => $validated['landmark'] ?? $damageReport->landmark,
                 'description'          => $validated['description'] ?? $damageReport->description,
                 'initial_damage_level' => $validated['initial_damage_level'] ?? $damageReport->initial_damage_level,
                 'damage_details'       => $damageDetails,
