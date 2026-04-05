@@ -35,7 +35,7 @@ class DamageReportsTable
                     ->label(__('app.neighborhood'))
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('landmark')
+                TextColumn::make('landmark.name')
                     ->label(__('app.landmark'))
                     ->searchable()
                     ->sortable(),
