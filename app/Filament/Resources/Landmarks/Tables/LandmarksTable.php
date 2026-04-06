@@ -28,6 +28,16 @@ class LandmarksTable
                     ->searchable()
                     ->sortable(),
 
+                TextColumn::make('neighborhood.municipality.name')
+                    ->label(__('app.municipality'))
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('neighborhood.municipality.governorate.name')
+                    ->label(__('app.governorate'))
+                    ->searchable()
+                    ->sortable(),
+
                 TextColumn::make('latitude')
                     ->label(__('app.latitude')),
 

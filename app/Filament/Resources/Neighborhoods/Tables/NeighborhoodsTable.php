@@ -23,6 +23,16 @@ class NeighborhoodsTable
                     ->searchable()
                     ->sortable(),
 
+                TextColumn::make('municipality.name')
+                    ->label(__('app.municipality'))
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('municipality.governorate.name')
+                    ->label(__('app.governorate'))
+                    ->searchable()
+                    ->sortable(),
+
                 TextColumn::make('latitude')
                     ->label(__('app.latitude')),
 
@@ -42,3 +52,6 @@ class NeighborhoodsTable
             ]);
     }
 }
+// 
+// php artisan filament:upgrade
+// 

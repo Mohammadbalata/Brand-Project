@@ -42,7 +42,6 @@ class CompleteCitizenSignupRequest extends FormRequest
     {
         return [
             'national_id.required' => __('app.api.validation_messages.national_id_required'),
-            // 'avatar.nullable' => __('app.api.validation_messages.avatar_required'),
             'avatar.image' => __('app.api.validation_messages.avatar_image'),
             'avatar.mimes' => __('app.api.validation_messages.avatar_mimes'),
             'avatar.max' => __('app.api.validation_messages.avatar_max'),

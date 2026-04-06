@@ -65,7 +65,7 @@ class FullLocationSeeder extends Seeder
         $file = fopen(database_path('data/neighborhoods.csv'), 'r');
 
         while (($row = fgetcsv($file)) !== false) {
-            [$name, $municipalityName, $govName, $length, $area, $lng, $lat] = $row;
+            [$name, $municipalityName, $govName, $lng, $lat] = $row;
 
             $municipality = Municipality::where('name', trim($municipalityName))->first();
 
@@ -92,21 +92,56 @@ class FullLocationSeeder extends Seeder
     private function seedLandmarks()
     {
         $file = fopen(database_path('data/landmarks.csv'), 'r');
+        $skipped = [
+            'invalid_row' => 0,
+            'missing_governorate' => 0,
+            'missing_municipality' => 0,
+            'missing_neighborhood' => 0,
+        ];
 
+        $created = 0;
         while (($row = fgetcsv($file)) !== false) {
+
+            // Skip invalid rows
+            if (count($row) < 6) {
+                $skipped['invalid_row']++;
+                continue;
+            }
+
             [$name, $neighborhoodName, $municipalityName, $govName, $lng, $lat] = $row;
 
-            $neighborhood = Neighborhood::where('name', trim($neighborhoodName))->first();
+            // 1. Find Governorate
+            $governorate = Governorate::where('name', trim($govName))->first();
 
-            if (!$neighborhood) {
-                Log::info('Landmarks seeded successfully', [
-                    'neighborhoodName' => $neighborhoodName,
-                    'municipalityName' => $municipalityName,
+            if (!$governorate) {
+                $skipped['missing_governorate']++;
+                Log::info('Governorate not found', [
                     'govName' => $govName
                 ]);
                 continue;
             }
 
+            // 2. Find Municipality داخل المحافظة
+            $municipality = Municipality::where('name', trim($municipalityName))
+                ->where('governorate_id', $governorate->id)
+                ->first();
+
+            if (!$municipality) {
+                $skipped['missing_municipality']++;
+                continue;
+            }
+
+            // 3. Find Neighborhood داخل البلدية (🔥 حل المشكلة هنا)
+            $neighborhood = Neighborhood::where('name', trim($neighborhoodName))
+                ->where('municipality_id', $municipality->id)
+                ->first();
+
+            if (!$neighborhood) {
+                $skipped['missing_neighborhood']++;
+                continue;
+            }
+
+            // 4. Create Landmark
             Landmark::create([
                 'name' => trim($name),
                 'neighborhood_id' => $neighborhood->id,
@@ -115,10 +150,11 @@ class FullLocationSeeder extends Seeder
             ]);
         }
 
-        Log::info('Landmarks seeded successfully', [
-            'count' => Landmark::count()
-        ]);
-
         fclose($file);
+
+        Log::error('Landmarks seeded successfully', [
+            'created' => $created,
+            'skipped' => $skipped
+        ]);
     }
 }
