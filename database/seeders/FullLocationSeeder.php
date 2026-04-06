@@ -91,70 +91,51 @@ class FullLocationSeeder extends Seeder
 
     private function seedLandmarks()
     {
-        $file = fopen(database_path('data/new_landmarks.csv'), 'r');
-        $skipped = [
-            'invalid_row' => 0,
-            'missing_governorate' => 0,
-            'missing_municipality' => 0,
-            'missing_neighborhood' => 0,
-        ];
-
-        $created = 0;
+        $file = fopen(database_path('data/landmarks.csv'), 'r');
         while (($row = fgetcsv($file)) !== false) {
 
-            // Skip invalid rows
             if (count($row) < 6) {
-                $skipped['invalid_row']++;
                 continue;
             }
 
             [$name, $neighborhoodName, $municipalityName, $govName, $lng, $lat] = $row;
 
-            // 1. Find Governorate
             $governorate = Governorate::where('name', trim($govName))->first();
 
             if (!$governorate) {
-                $skipped['missing_governorate']++;
-                Log::info('Governorate not found', [
-                    'govName' => $govName
-                ]);
+
                 continue;
             }
 
-            // 2. Find Municipality داخل المحافظة
             $municipality = Municipality::where('name', trim($municipalityName))
                 ->where('governorate_id', $governorate->id)
                 ->first();
 
             if (!$municipality) {
-                $skipped['missing_municipality']++;
                 continue;
             }
 
-            // 3. Find Neighborhood داخل البلدية (🔥 حل المشكلة هنا)
             $neighborhood = Neighborhood::where('name', trim($neighborhoodName))
                 ->where('municipality_id', $municipality->id)
                 ->first();
 
             if (!$neighborhood) {
-                $skipped['missing_neighborhood']++;
                 continue;
             }
 
             // 4. Create Landmark
-            Landmark::create([
-                'name' => trim($name),
-                'neighborhood_id' => $neighborhood->id,
-                'longitude' => $lng,
-                'latitude' => $lat
-            ]);
+            Landmark::firstOrCreate(
+                [
+                    'name'            => trim($name),
+                    'neighborhood_id' => $neighborhood->id,
+                ],
+                [
+                    'longitude'       => $lng,
+                    'latitude'        => $lat,
+                ]
+            );
         }
 
         fclose($file);
-
-        Log::error('Landmarks seeded successfully', [
-            'created' => $created,
-            'skipped' => $skipped
-        ]);
     }
 }
