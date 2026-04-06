@@ -31,6 +31,7 @@ class DamageReport extends Model
         'damage_details',
         'reject_reason',
         'report_process_stage',
+        'postal_code',
     ];
 
     protected $casts = [

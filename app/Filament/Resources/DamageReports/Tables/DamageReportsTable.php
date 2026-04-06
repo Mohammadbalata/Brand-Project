@@ -8,6 +8,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ExportAction;
 use Filament\Actions\ExportBulkAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -60,7 +61,19 @@ class DamageReportsTable
                     ->label(__('app.status'))
                     ->options(DamageReportStatus::options())
                     ->searchable()
-                    ->preload()
+                    ->preload(),
+                SelectFilter::make('postal_code')
+                    ->visible(checkPermission('AddPostalCode:DamageReport'))
+                    ->label(__('app.postal_code'))
+                    ->schema([
+                        TextInput::make('postal_code')
+                            ->label(__('app.postal_code')),
+                    ])
+                    ->query(function ($query, array $data) {
+                        if ($data['postal_code']) {
+                            $query->where('postal_code', $data['postal_code']);
+                        }
+                    }),
             ])
             ->recordActions([
                 ActionGroup::make([

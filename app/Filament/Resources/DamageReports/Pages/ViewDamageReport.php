@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DamageReports\Pages;
 
+use App\Filament\Actions\AddPostalCodeAction;
 use App\Filament\Actions\ChangeStatusToNeedCompletionAction;
 use App\Filament\Actions\MoveDamageReportToNextStageAction;
 use App\Filament\Actions\RecommendPreapprovalAction;
@@ -10,12 +11,14 @@ use App\Filament\Actions\RecommendFeildTaskActivationAction;
 use App\Filament\Actions\RejectDamageReportAction;
 use App\Filament\Resources\DamageReports\DamageReportResource;
 use App\Filament\Resources\DamageReports\Pages\Concerns\ViewDamageReportSections;
+use App\Models\DamageReport;
 use App\Models\DamageReportReview;
 use Filament\Actions\ActionGroup;
 use Filament\Schemas\Components\Grid;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Group;
@@ -23,6 +26,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
+use Livewire\Attributes\On;
 
 class ViewDamageReport extends EditRecord
 {
@@ -254,11 +258,30 @@ class ViewDamageReport extends EditRecord
         return $this->getResource()::getUrl('view', ['record' => $this->record]);
     }
 
+    #[On('forceUpdatePostalCode')]
+    public function forceUpdatePostalCode(int $recordId, string $postalCode): void
+    {
+        $record = DamageReport::find($recordId);
+
+        if ($record) {
+            $record->update(['postal_code' => $postalCode]);
+
+            Notification::make()
+                ->title(__('app.postal_code_added_anyway'))
+                ->success()
+                ->send();
+
+            // Optional: Refresh the table/page data
+            $this->dispatch('refresh');
+        }
+    }
+
     protected function getHeaderActions(): array
     {
         return [
             MoveDamageReportToNextStageAction::make(),
             ActionGroup::make([
+                AddPostalCodeAction::make(),
                 \App\Filament\Actions\ApproveDamageReportAction::make(),
                 \App\Filament\Actions\EscalateDamageReportAction::make(),
                 RecommendRejectionAction::make(),

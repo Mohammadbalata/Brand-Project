@@ -193,6 +193,19 @@ return [
     'full_name' => 'Full Name',
     'avatar' => 'Avatar',
 
+    'add_postal_code' => 'Add Postal Code',
+    'add_postal_code_modal_heading' => 'Add Postal Code',
+    'add_postal_code_modal_submit_action_label' => 'Add',
+    'postal_code_already_exists' => 'Postal Code Already Exists',
+    'postal_code_added_successfully' => 'Postal Code Added Successfully',
+    'postal_code' => 'Postal Code',
+
+    'view_damage_reports' => 'View Damage Reports',
+    'view_damage_reports_modal_heading' => 'View Damage Reports',
+    'damage_reports_with_same_postal_code' => ':count reports have the same postal code',
+    'continue_anyway' => 'Continue Anyway',
+    'postal_code_added_anyway' => 'Postal Code Added Anyway',
+    'damage_reports_with_same_postal_code_body' => ':count reports have the same postal code',
     // Audit Events
     'status_changed' => 'Status Changed',
     'field_task_activated' => 'Field Task Activated',

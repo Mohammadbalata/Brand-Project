@@ -162,6 +162,20 @@ return [
     'recommended_by' => 'أوصى بواسطة',
     'recommendation_type' => 'نوع التوصية',
 
+    'add_postal_code' => 'إضافة رمز بريدي',
+    'add_postal_code_modal_heading' => 'إضافة رمز بريدي',
+    'add_postal_code_modal_submit_action_label' => 'إضافة',
+    'postal_code_already_exists' => 'الرمز البريدي موجود بالفعل',
+    'postal_code_added_successfully' => 'تم إضافة الرمز البريدي بنجاح',
+    'postal_code' => 'الرمز البريدي',
+
+    'view_damage_reports' => 'عرض البلاغات',
+    'view_damage_reports_modal_heading' => 'عرض البلاغات',
+    'damage_reports_with_same_postal_code' => ':count بلاغ لديه نفس الرمز البريدي',
+    'continue_anyway' => 'استمرار على أي حال',
+    'postal_code_added_anyway' => 'تم إضافة الرمز البريدي بنجاح',
+    'damage_reports_with_same_postal_code_body' => ':count بلاغ لديه نفس الرمز البريدي',
+
     'high_priority' => 'أولوية عالية',
     'medium_priority' => 'أولوية متوسطة',
     'low_priority' => 'أولوية منخفضة',

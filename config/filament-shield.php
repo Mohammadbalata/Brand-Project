@@ -281,6 +281,9 @@ return [
         'Escalate:Complaint' => 'تصعيد البلاغ',
         'ViewInternalNotes:Complaint' => 'عرض الملاحظات الداخلية للبلاغ',
         'Reopen:Complaint' => 'إعادة فتح البلاغ',
+
+        // Damage Reports
+        'AddPostalCode:DamageReport' => 'إضافة رمز بريدي',
     ],
 
     /*
