@@ -25,7 +25,7 @@ class CompleteCitizenSignupRequest extends FormRequest
         return [
             'national_id' => 'required|string',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
-            'email' => 'required|email|unique:citizens,email',
+            'email' => 'required|email',
             'first_name' => 'required|string',
             'father_name' => 'required|string',
             'grandfather_name' => 'required|string',

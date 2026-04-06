@@ -19,10 +19,11 @@ class VerifyEmailController extends Controller
     public function verifyEmail(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'national_id' => 'required|string',
+            'email' => 'required|email|unique:citizens,email',
         ]);
 
-        $citizen = Citizen::where('email', $request->email)->first();
+        $citizen = Citizen::where('national_id', $request->national_id)->first();
 
         if (!$citizen) {
             return errorResponse(
@@ -33,6 +34,7 @@ class VerifyEmailController extends Controller
         $code = rand(100000, 999999);
         $citizen->email_verification_code = $code;
         $citizen->email_verification_expires_at = now()->addMinutes(10);
+        $citizen->email = $request->email;
         $citizen->save();
 
         $this->mailService->sendVerifyEmailCodeMail($citizen->email, $code);
@@ -59,17 +61,18 @@ class VerifyEmailController extends Controller
             404);
         }
 
+        if ($citizen->email_verification_expires_at < now()) {
+            return errorResponse(
+                __('app.api.messages.email_verification_code_expired'),
+            400);
+        }
+
         if ($citizen->email_verification_code != $request->code) {
             return errorResponse(
                 __('app.api.messages.invalid_email_verification_code'),
             400);
         }
 
-        if ($citizen->email_verification_expires_at < now()) {
-            return errorResponse(
-                __('app.api.messages.email_verification_code_expired'),
-            400);
-        }
 
         $citizen->email_verified_at = now();
         $citizen->email_verification_code = null;

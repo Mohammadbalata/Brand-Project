@@ -22,7 +22,10 @@ class CitizenAuthService
      */
     public function completeCitizenSignup(CompleteCitizenSignupRequest $request)
     {
-        $citizen = Citizen::where('national_id', $request->national_id)->first();
+        $citizen = Citizen::where('national_id', $request->national_id)
+            ->where('email', $request->email)
+            ->whereNotNull('email_verified_at')
+            ->first();
 
         if (!$citizen) {
             return jsonResponse(false, 401, __('app.api.messages.citizen_not_found'));
@@ -35,11 +38,6 @@ class CitizenAuthService
         if ($citizen->verification_status !== CitizenVerificationStatus::NATIONAL_ID_VERIFIED) {
             return jsonResponse(false, 403, __('app.api.citizen_verification_required'));
         }
-
-        if ($citizen->email_verified_at === null) {
-            return jsonResponse(false, 403, __('app.api.messages.email_not_verified'));
-        }
-
 
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')
