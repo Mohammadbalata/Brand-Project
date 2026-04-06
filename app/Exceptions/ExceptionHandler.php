@@ -44,7 +44,7 @@ class ExceptionHandler
             return jsonResponse(false, 404, trans('app.not_found'));
 
         if ($e instanceof ValidationException)
-            return jsonResponse(false, 422, $e->getMessage());
+            return jsonResponse(false, 422, 'validation error', ['errors' => $e->errors()]);
 
         if ($e instanceof HttpException)
             return jsonResponse(false, $e->getStatusCode(), $e->getMessage(), $e->getData());

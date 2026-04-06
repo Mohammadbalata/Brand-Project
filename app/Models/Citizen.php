@@ -43,6 +43,9 @@ class Citizen extends Authenticatable
         'status',
         'verification_status',
         'current_location',
+        'email_verification_code',
+        'email_verification_expires_at',
+        'email_verified_at',
     ];
 
     /**

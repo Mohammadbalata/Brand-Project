@@ -36,6 +36,10 @@ class CitizenAuthService
             return jsonResponse(false, 403, __('app.api.citizen_verification_required'));
         }
 
+        if ($citizen->email_verified_at === null) {
+            return jsonResponse(false, 403, __('app.api.messages.email_not_verified'));
+        }
+
 
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')
