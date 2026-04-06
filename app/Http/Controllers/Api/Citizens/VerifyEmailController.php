@@ -25,9 +25,9 @@ class VerifyEmailController extends Controller
         $citizen = Citizen::where('email', $request->email)->first();
 
         if (!$citizen) {
-            return errorResponse([
-                'message' => __('app.api.messages.citizen_not_found'),
-            ], 404);
+            return errorResponse(
+                __('app.api.messages.citizen_not_found'),
+            404);
         }
 
         $code = rand(100000, 999999);

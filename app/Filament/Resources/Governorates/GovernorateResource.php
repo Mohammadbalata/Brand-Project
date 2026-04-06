@@ -18,7 +18,7 @@ class GovernorateResource extends Resource
 {
     protected static ?string $model = Governorate::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
     protected static ?string $recordTitleAttribute = 'Governorate';
 
@@ -26,6 +26,11 @@ class GovernorateResource extends Resource
     public static function getNavigationGroup(): ?string
     {
         return __('app.locations');
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return 1;
     }
 
     public static function getModelLabel(): string

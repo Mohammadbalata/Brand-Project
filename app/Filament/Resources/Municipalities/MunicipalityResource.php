@@ -18,7 +18,7 @@ class MunicipalityResource extends Resource
 {
     protected static ?string $model = Municipality::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
     protected static ?string $recordTitleAttribute = 'Municipality';
 
@@ -26,7 +26,12 @@ class MunicipalityResource extends Resource
     {
         return __('app.locations');
     }
-    
+
+    public static function getNavigationSort(): ?int
+    {
+        return 2;
+    }
+
     public static function getModelLabel(): string
     {
         return __('app.municipality');

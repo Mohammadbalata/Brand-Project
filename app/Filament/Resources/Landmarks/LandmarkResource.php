@@ -18,7 +18,7 @@ class LandmarkResource extends Resource
 {
     protected static ?string $model = Landmark::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
     protected static ?string $recordTitleAttribute = 'Landmark';
 
@@ -27,6 +27,11 @@ class LandmarkResource extends Resource
         return __('app.locations');
     }
     
+    public static function getNavigationSort(): ?int
+    {
+        return 4;
+    }
+
     public static function getModelLabel(): string
     {
         return __('app.landmark');

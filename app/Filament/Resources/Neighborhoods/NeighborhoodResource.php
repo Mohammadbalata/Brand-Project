@@ -27,6 +27,11 @@ class NeighborhoodResource extends Resource
         return __('app.locations');
     }
 
+    public static function getNavigationSort(): ?int
+    {
+        return 3;
+    }
+
     public static function getModelLabel(): string
     {
         return __('app.neighborhood');
