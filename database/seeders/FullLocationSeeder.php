@@ -13,9 +13,9 @@ class FullLocationSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->seedGovernorates();
-        $this->seedMunicipalities();
-        $this->seedNeighborhoods();
+        // $this->seedGovernorates();
+        // $this->seedMunicipalities();
+        // $this->seedNeighborhoods();
         $this->seedLandmarks();
     }
 
@@ -91,7 +91,7 @@ class FullLocationSeeder extends Seeder
 
     private function seedLandmarks()
     {
-        $file = fopen(database_path('data/landmarks.csv'), 'r');
+        $file = fopen(database_path('data/new_landmarks.csv'), 'r');
         $skipped = [
             'invalid_row' => 0,
             'missing_governorate' => 0,

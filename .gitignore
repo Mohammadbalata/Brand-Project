@@ -22,4 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
-/database/data
+/database/data/governorates.csv
+/database/data/municipalities.csv
+/database/data/neighborhoods.csv
+/database/data/landmarks.csv
