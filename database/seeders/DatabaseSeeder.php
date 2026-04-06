@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
 
 
         $this->call([
-           FullLocationSeeder::class,
+        //    FullLocationSeeder::class,
         ]);
 
 
