@@ -65,18 +65,33 @@ class CitizenProfileService
     {
         $citizen = $request->user();
 
+        if ($request->accommodation_type === 'outside_gaza') {
+            $data = $this->locationService->buildPayloadForOutsideGaza($request->all(), $citizen->current_location);
+
+            $citizen->update([
+                'current_location' => $data,
+            ]);
+
+            return jsonResponse(
+                true,
+                200,
+                __('app.api.messages.current_location_updated_successfully'),
+                ['citizen' => $citizen]
+            );
+        }
+
         $resolved = $this->locationService->resolve($request->all());
 
         if (!$this->locationService->validate($request->all(), $resolved)) {
             return jsonResponse(false, 400, __('app.api.messages.invalid_location'));
         }
 
-        $data = $this->locationService->buildPayload(
+        $data = $this->locationService->buildPayloadForInsideGaza(
             $request->all(),
             $citizen->current_location,
             $resolved
         );
-        
+
         $citizen->update([
             'current_location' => $data,
         ]);

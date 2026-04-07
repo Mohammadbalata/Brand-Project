@@ -22,15 +22,14 @@ class UpdateCurrentLocationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "latitude" => "required",
-            "longitude" => "required",
+            "accommodation_type" => "required|in:inside_gaza,outside_gaza",
+            "latitude" => "required_if:accommodation_type,inside_gaza",
+            "longitude" => "required_if:accommodation_type,inside_gaza",
             "address" => "required|string",
-            "governorate_id" => "required|exists:governorates,id",
-            "municipality_id" => "required|exists:municipalities,id",
-            "neighborhood_id" => "required|exists:neighborhoods,id",
+            "governorate_id" => "required_if:accommodation_type,inside_gaza|exists:governorates,id",
+            "municipality_id" => "required_if:accommodation_type,inside_gaza|exists:municipalities,id",
+            "neighborhood_id" => "required_if:accommodation_type,inside_gaza|exists:neighborhoods,id",
             "landmark_id" => "nullable|exists:landmarks,id",
-            "street" => "nullable|string",
-            "house_number" => "nullable|string",
         ];
     }
 }

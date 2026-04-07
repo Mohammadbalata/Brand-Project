@@ -34,14 +34,6 @@ class VerifyEmailController extends Controller
             ->first();
 
         if ($existingCitizenWithEmail) {
-
-            if ($existingCitizenWithEmail->email_verified_at === null) {
-                return errorResponse(
-                    __('app.api.messages.email_exists_not_verified'),
-                    400
-                );
-            }
-
             return errorResponse(
                 __('app.api.messages.email_already_registered'),
                 409

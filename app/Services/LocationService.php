@@ -52,7 +52,7 @@ class LocationService
         return true;
     }
 
-    public function buildPayload(array $data, $existingLocation = null, array $resolved = []): array
+    public function buildPayloadForInsideGaza(array $data, $existingLocation = null, array $resolved = []): array
     {
         $governorate = $resolved['governorate'] ?? null;
         $municipality = $resolved['municipality'] ?? null;
@@ -60,6 +60,7 @@ class LocationService
         $landmark = $resolved['landmark'] ?? null;
 
         return [
+            'accommodation_type' => 'in_gaza',
             'latitude' => $data['latitude'] ?? data_get($existingLocation, 'latitude'),
             'longitude' => $data['longitude'] ?? data_get($existingLocation, 'longitude'),
             'address' => $data['address'] ?? data_get($existingLocation, 'address'),
@@ -87,6 +88,16 @@ class LocationService
             'street' => $data['street'] ?? data_get($existingLocation, 'street'),
             'house_number' => $data['house_number'] ?? data_get($existingLocation, 'house_number'),
 
+            'created_at' => data_get($existingLocation, 'created_at', now()),
+            'updated_at' => now(),
+        ];
+    }
+
+    public function buildPayloadForOutsideGaza(array $data, $existingLocation = null): array
+    {
+        return [
+            'accommodation_type' => 'outside_gaza',
+            'address' => $data['address'] ?? data_get($existingLocation, 'address'),
             'created_at' => data_get($existingLocation, 'created_at', now()),
             'updated_at' => now(),
         ];
