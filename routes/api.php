@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\Citizens\PasswordController;
 use App\Http\Controllers\Api\Citizens\VerifyEmailController;
 use App\Http\Controllers\Api\Complaints\ComplaintController;
+use App\Http\Controllers\Api\ContactUs\ContactUsController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
 use App\Http\Controllers\Api\Locations\LocationController;
 use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
@@ -71,6 +72,10 @@ Route::prefix('verify')->group(function () {
     Route::post('/email', [VerifyEmailController::class, 'verifyEmail'])->middleware('throttle:3,1');
     Route::post('/email/code', [VerifyEmailController::class, 'verifyEmailCode'])->middleware('throttle:3,1');
 });
+
+
+Route::post('/contact-us', [ContactUsController::class, 'store'])->middleware('throttle:5,1');
+
 
 
 
