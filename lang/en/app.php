@@ -362,6 +362,13 @@ return [
             'invalid_or_expired_token' => 'Invalid or expired token',
             'password_reset_successful' => 'Password reset successful',
             'citizen_email_already_exists' => 'Email already exists',
+            'too_many_requests' => 'Too many requests. Please try again later.',
+            'endpoint_not_found' => 'Endpoint not found',
+            'resource_not_found' => 'Resource not found',
+            'email_not_verified' => 'Email not verified',
+            'email_not_match' => 'Email not match',
+            'server_error' => 'Server error',
+            'email_already_verified' => 'Email already verified',
 
             'citizen_not_found' => 'Citizen not found',
             'citizen_already_registered' => 'Citizen already registered',

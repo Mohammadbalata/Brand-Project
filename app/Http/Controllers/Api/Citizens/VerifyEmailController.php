@@ -26,16 +26,41 @@ class VerifyEmailController extends Controller
         $citizen = Citizen::where('national_id', $request->national_id)->first();
 
         if (!$citizen) {
+            return errorResponse(__('app.api.messages.citizen_not_found'), 404);
+        }
+
+        $existingCitizenWithEmail = Citizen::where('email', $request->email)
+            ->where('national_id', '!=', $request->national_id)
+            ->first();
+
+        if ($existingCitizenWithEmail) {
+
+            if ($existingCitizenWithEmail->email_verified_at === null) {
+                return errorResponse(
+                    __('app.api.messages.email_exists_not_verified'),
+                    400
+                );
+            }
+
             return errorResponse(
-                __('app.api.messages.citizen_not_found'),
-            404);
+                __('app.api.messages.email_already_registered'),
+                409
+            );
+        }
+
+        if ($citizen->email_verified_at !== null && $citizen->email === $request->email) {
+            return errorResponse(
+                __('app.api.messages.email_already_verified'),
+                400
+            );
         }
 
         $code = rand(100000, 999999);
-        $citizen->email_verification_code = $code;
-        $citizen->email_verification_expires_at = now()->addMinutes(10);
-        $citizen->email = $request->email;
-        $citizen->save();
+        $citizen->update([
+            'email' => $request->email,
+            'email_verification_code' => $code,
+            'email_verification_expires_at' => now()->addMinutes(10),
+        ]);
 
         $this->mailService->sendVerifyEmailCodeMail($citizen->email, $code);
 
@@ -58,19 +83,22 @@ class VerifyEmailController extends Controller
         if (!$citizen) {
             return errorResponse(
                 __('app.api.messages.citizen_not_found'),
-            404);
+                404
+            );
         }
 
         if ($citizen->email_verification_expires_at < now()) {
             return errorResponse(
                 __('app.api.messages.email_verification_code_expired'),
-            400);
+                400
+            );
         }
 
         if ($citizen->email_verification_code != $request->code) {
             return errorResponse(
                 __('app.api.messages.invalid_email_verification_code'),
-            400);
+                400
+            );
         }
 
 

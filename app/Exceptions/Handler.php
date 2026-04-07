@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Throwable;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -47,12 +48,17 @@ class Handler extends ExceptionHandler
         }
 
         if ($exception instanceof ModelNotFoundException) {
-            return jsonResponse(false, 404, 'Resource not found.');
+            return errorResponse(__('app.api.messages.resource_not_found'), 404);
         }
 
         if ($exception instanceof NotFoundHttpException) {
-            return jsonResponse(false, 404, 'Endpoint not found.');
+            return errorResponse(__('app.api.messages.endpoint_not_found'), 404);
         }
+
+        if ($exception instanceof ThrottleRequestsException) {
+            return errorResponse(__('app.api.messages.too_many_requests'), 429);
+        }
+
 
         // Fallback to the default parent handler
         return parent::render($request, $exception);
