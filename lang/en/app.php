@@ -361,6 +361,7 @@ return [
             'reset_password_email_sent' => 'Reset password email sent',
             'invalid_or_expired_token' => 'Invalid or expired token',
             'password_reset_successful' => 'Password reset successful',
+            'citizen_email_already_exists' => 'Email already exists',
 
             'citizen_not_found' => 'Citizen not found',
             'citizen_already_registered' => 'Citizen already registered',

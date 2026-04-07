@@ -50,8 +50,8 @@ return [
     'governorate_name' => 'اسم المحافظة',
     'landmark_name' => 'اسم المعلم',
     'municipality_name' => 'اسم البلدية',
-    
-    
+
+
     'latitude' => 'خط العرض',
     'longitude' => 'خط الطول',
     'damage_report' => 'بلاغ ضرر',
@@ -251,7 +251,7 @@ return [
     'damage_report_moved_to_next_stage' => 'تم نقل بلاغ الضرر إلى المستوى التالي',
     'already_in_final_stage' => 'بلاغ الضرر موجود بالفعل في المستوى التالي',
     'move_damage_report_to_next_stage_action_label' => 'نقل بلاغ الضرر إلى المستوى التالي',
-    
+
 
     // Notifications Messages
     'database_notifications' => [
@@ -354,6 +354,8 @@ return [
             'damage_report_retrieved_successfully' => 'تم الحصول على بلاغ الضرر بنجاح',
             'damage_report_not_found' => 'بلاغ الضرر غير موجود',
             'unable_to_login' => 'هذا الحساب غير نشط',
+            'citizen_email_already_exists' => 'البريد الإلكتروني موجود بالفعل',
+
             'invalid_location' => 'الموقع غير صحيح',
             'reset_password_email_sent' => 'تم إرسال بريد إعادة تعيين كلمة المرور بنجاح',
             'invalid_or_expired_token' => 'الرمز غير صحيح أو منتهي الصلاحية',

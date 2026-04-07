@@ -20,7 +20,7 @@ class VerifyEmailController extends Controller
     {
         $request->validate([
             'national_id' => 'required|string',
-            'email' => 'required|email|unique:citizens,email',
+            'email' => 'required|email',
         ]);
 
         $citizen = Citizen::where('national_id', $request->national_id)->first();
