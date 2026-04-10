@@ -17,10 +17,15 @@ class DamageReportExporter extends Exporter
         return [
             ExportColumn::make('id'),
             ExportColumn::make('report_code'),
+            ExportColumn::make('latitude'),
+            ExportColumn::make('longitude'),
             ExportColumn::make('citizen.full_name'),
+            ExportColumn::make('citizen.national_id'),
+            ExportColumn::make('municipality.name'),
+            ExportColumn::make('governorate.name'),
             ExportColumn::make('neighborhood.name'),
+            ExportColumn::make('landmark.name'),
             ExportColumn::make('landmark'),
-            ExportColumn::make('status'),
             ExportColumn::make('initial_damage_level'),
             ExportColumn::make('created_at'),
         ];
