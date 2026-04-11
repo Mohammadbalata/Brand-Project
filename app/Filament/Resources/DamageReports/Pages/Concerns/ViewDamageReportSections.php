@@ -78,7 +78,7 @@ trait ViewDamageReportSections
                 $this->createVerificationRow('citizen.full_name', 'full_name'),
                 $this->createVerificationRow('citizen.family_members_number', 'family_members_number'),
                 $this->createVerificationRow('neighborhood.name', 'neighborhood'),
-                $this->createVerificationRow('landmark', 'landmark'),
+                $this->createVerificationRow('landmark.name', 'landmark'),
             ]);
     }
     /**
