@@ -69,7 +69,7 @@ class CitizenAuthService
                 'password' => Hash::make($request->password),
                 'family_members_number' => (int) $request->family_members_number,
                 'email' => $request->email,
-                'full_name' => "{$request->first_name} {$request->father_name} {$request->grandfather_name} {$request->family_name}",
+                // 'full_name' => "{$request->first_name} {$request->father_name} {$request->grandfather_name} {$request->family_name}",
                 'phone_number' => $request->phone_number,
                 'whatsapp_number' => $request->whatsapp_number,
                 'alternate_phone_number' => $request->alternate_phone_number,
