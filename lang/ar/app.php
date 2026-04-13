@@ -157,6 +157,7 @@ return [
     'under_review' => 'قيد المراجعة',
     'has_unapproved_recommendations' => 'يوجد توصيات ',
     'pending_review' => 'بحاجة للمراجعة',
+    'main_building_age' => 'عمر المبنى',
     'damage_reports_under_review' => 'تمت المراجعة من قبلي',
     'all' => 'الكل',
     'recommendation' => 'توصية',
@@ -592,4 +593,9 @@ return [
 
     'set_initial_damage_level' => 'تحديد مستوى الضرر الأولي',
     'initial_damage_level_updated_successfully' => 'تم تحديث مستوى الضرر الأولي بنجاح',
+
+    // Review UX helpers
+    'your_reviews_so_far' => 'تمت مراجعة :count حقل بواسطتك',
+    'download_file' => 'تحميل الملف',
+    'cannot_verify_by' => 'لا يمكن التحقق — علّمه',
 ];

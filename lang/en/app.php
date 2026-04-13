@@ -75,6 +75,7 @@ return [
     'not_completed' => 'Not Completed',
     'message' => 'Message',
     'contact_us_messages' => 'Contact Us Messages',
+    'main_building_age' => 'Building Age',
 
     'deleted_at' => 'Deleted At',
     'updated_at' => 'Updated At',
@@ -580,4 +581,9 @@ return [
 
     'set_initial_damage_level' => 'Set Initial Damage Level',
     'initial_damage_level_updated_successfully' => 'Initial damage level updated successfully',
+
+    // Review UX helpers
+    'your_reviews_so_far' => ':count field(s) reviewed by you',
+    'download_file' => 'Download File',
+    'cannot_verify_by' => 'Cannot verify — flagged by',
 ];
