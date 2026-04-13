@@ -68,10 +68,11 @@ Route::prefix('password')->group(function () {
     Route::post('/change', [PasswordController::class, 'changePassword'])->middleware('auth:sanctum');
 });
 
-Route::prefix('verify')->group(function () {
-    Route::post('/email', [VerifyEmailController::class, 'verifyEmail'])->middleware('throttle:3,1');
-    Route::post('/email/code', [VerifyEmailController::class, 'verifyEmailCode'])->middleware('throttle:3,1');
-});
+
+// Route::prefix('verify')->group(function () {
+//     Route::post('/email', [VerifyEmailController::class, 'verifyEmail'])->middleware('throttle:3,1');
+//     Route::post('/email/code', [VerifyEmailController::class, 'verifyEmailCode'])->middleware('throttle:3,1');
+// });
 
 
 Route::post('/contact-us', [ContactUsController::class, 'store'])->middleware('throttle:5,1');

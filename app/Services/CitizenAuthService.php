@@ -28,24 +28,24 @@ class CitizenAuthService
             return errorResponse(__('app.api.messages.citizen_not_found'), 404);
         }
 
-        $existingCitizenWithEmail = Citizen::where('email', $request->email)
-            ->where('id', '!=', $citizen->id)
-            ->first();
+        // $existingCitizenWithEmail = Citizen::where('email', $request->email)
+        //     ->where('id', '!=', $citizen->id)
+        //     ->first();
 
-        if ($existingCitizenWithEmail) {
-            return errorResponse(
-                __('app.api.messages.email_already_registered'),
-                409
-            );
-        }
+        // if ($existingCitizenWithEmail) {
+        //     return errorResponse(
+        //         __('app.api.messages.email_already_registered'),
+        //         409
+        //     );
+        // }
 
-        if ($citizen->email_verified_at === null) {
-            return errorResponse(__('app.api.messages.email_not_verified'), 400);
-        }
+        // if ($citizen->email_verified_at === null) {
+        //     return errorResponse(__('app.api.messages.email_not_verified'), 400);
+        // }
 
-        if ($citizen->email !== $request->email) {
-            return errorResponse(__('app.api.messages.email_not_match'), 400);
-        }
+        // if ($citizen->email !== $request->email) {
+        //     return errorResponse(__('app.api.messages.email_not_match'), 400);
+        // }
 
         if ($citizen->password) {
             return errorResponse(__('app.api.messages.citizen_already_registered'), 409);
@@ -68,6 +68,7 @@ class CitizenAuthService
                 'avatar' => $path ?? $citizen->avatar,
                 'password' => Hash::make($request->password),
                 'family_members_number' => (int) $request->family_members_number,
+                'email' => $request->email,
                 'full_name' => "{$request->first_name} {$request->father_name} {$request->grandfather_name} {$request->family_name}",
                 'phone_number' => $request->phone_number,
                 'whatsapp_number' => $request->whatsapp_number,
