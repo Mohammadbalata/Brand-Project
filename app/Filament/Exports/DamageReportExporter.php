@@ -25,7 +25,6 @@ class DamageReportExporter extends Exporter
             ExportColumn::make('governorate.name'),
             ExportColumn::make('neighborhood.name'),
             ExportColumn::make('landmark.name'),
-            ExportColumn::make('landmark'),
             ExportColumn::make('initial_damage_level'),
             ExportColumn::make('created_at'),
         ];
