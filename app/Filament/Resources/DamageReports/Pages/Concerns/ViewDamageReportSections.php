@@ -19,6 +19,10 @@ use Illuminate\Support\Str;
 
 trait ViewDamageReportSections
 {
+    // ─────────────────────────────────────────────
+    // Tab Container
+    // ─────────────────────────────────────────────
+
     /**
      * Build the tab-based interface for the damage report view.
      */
@@ -33,25 +37,31 @@ trait ViewDamageReportSections
                         $this->statusStepperSection(),
                         $this->reportDetailsSection(),
                     ]),
+
                 // Tab 2: Dynamic Damage Details Analysis
                 Tab::make(__('app.damage_details'))
                     ->icon('heroicon-o-magnifying-glass-circle')
                     ->schema([
                         $this->damageDetailsSection(),
                     ]),
+
                 // Tab 3: Submitting Documents & Media
                 Tab::make(__('app.damage_attachments'))
                     ->icon('heroicon-o-paper-clip')
                     ->schema([
                         $this->damageAttachmentsSection(),
                     ]),
-
             ])
             ->persistTabInQueryString()
             ->columnSpanFull();
     }
+
+    // ─────────────────────────────────────────────
+    // Status Stepper
+    // ─────────────────────────────────────────────
+
     /**
-     * Status stepper component.
+     * Status stepper component — wrapped with extra spacing.
      */
     protected function statusStepperSection(): Group
     {
@@ -61,17 +71,34 @@ trait ViewDamageReportSections
                     ->view('components.status-stepper')
                     ->viewData([
                         'currentStatus' => $this->record->report_process_stage,
+                        'currentReport' => $this->record,
                     ]),
             ])
             ->extraAttributes(['style' => 'margin-bottom: 2rem; margin-top: 1rem;']);
     }
+
+    // ─────────────────────────────────────────────
+    // Report Details Section
+    // ─────────────────────────────────────────────
+
     /**
-     * Report details section — refined grid layout.
+     * Report details section — refined grid layout with progress badge.
      */
     protected function reportDetailsSection(): Section
     {
+        $reviewedCount  = $this->record->reviews()
+            ->where('reviewed_by', Auth::id())
+            ->count();
+
+        $descriptionHtml = new HtmlString(
+            "<span style='font-size:12px;color:#6b7280;font-weight:400;'>"
+                . __('app.your_reviews_so_far', ['count' => $reviewedCount])
+                . "</span>"
+        );
+
         return Section::make(__('app.report_details'))
             ->icon('heroicon-o-document-text')
+            ->description($descriptionHtml)
             ->schema([
                 $this->createVerificationRow('report_code', 'report_code', false),
                 $this->createVerificationRow('status', 'status', false),
@@ -81,20 +108,28 @@ trait ViewDamageReportSections
                 $this->createVerificationRow('landmark.name', 'landmark'),
             ]);
     }
+
+    // ─────────────────────────────────────────────
+    // Map Section
+    // ─────────────────────────────────────────────
+
     /**
-     * Map view section.
+     * Map view section with polished wrapper.
      */
     protected function mapSection(): View
     {
         return View::make('map')
             ->view('components.map-view')
             ->viewData([
-                'latitude' => $this->record->latitude,
+                'latitude'  => $this->record->latitude,
                 'longitude' => $this->record->longitude,
-                'zoom' => 15,
+                'zoom'      => 15,
             ]);
     }
 
+    // ─────────────────────────────────────────────
+    // Damage Details Section (recursive JSON)
+    // ─────────────────────────────────────────────
 
     /**
      * Recursively generate verification rows for any nested JSON data structure.
@@ -104,21 +139,30 @@ trait ViewDamageReportSections
         $components = [];
 
         foreach ($data as $key => $value) {
+            // Skip empty values (empty strings, empty arrays, or null) to keep the UI clean
+            if ($value === '' || $value === [] || $value === null) {
+                continue;
+            }
+
             $currentKey = $prefixKey ? "{$prefixKey}_{$key}" : (string)$key;
-            // 1. Process Label: Convert camelCase to snake_case to match app.php keys
-            $snakeKey = is_numeric($key) ? $key : Str::snake($key);
-            $translatedKey = is_numeric($key) ? "#" . ($key + 1) : __('app.' . $snakeKey);
-            $currentLabel = $prefixLabel ? "{$prefixLabel} › {$translatedKey}" : $translatedKey;
+
+            // Build translated label
+            $snakeKey      = is_numeric($key) ? $key : Str::snake($key);
+            $translatedKey = is_numeric($key) ? '#' . ($key + 1) : __('app.' . $snakeKey);
+            $currentLabel  = $prefixLabel ? "{$prefixLabel} › {$translatedKey}" : $translatedKey;
 
             if (is_array($value) && !empty($value)) {
-                // Determine if we should go deeper or treat this array as a single value
-                $isAssociative = count(array_filter(array_keys($value), 'is_string')) > 0;
+                $isAssociative  = count(array_filter(array_keys($value), 'is_string')) > 0;
                 $hasNestedArrays = count(array_filter($value, 'is_array')) > 0;
 
                 if ($isAssociative || $hasNestedArrays) {
-                    $components = array_merge($components, $this->generateRecursiveComponents($value, $currentKey, $currentLabel));
+                    // Recurse deeper
+                    $components = array_merge(
+                        $components,
+                        $this->generateRecursiveComponents($value, $currentKey, $currentLabel)
+                    );
                 } else {
-                    // Sequential list (array of simple values) - display as a localized comma-separated string
+                    // Sequential list → comma-separated localised string
                     $translatedValues = collect($value)
                         ->map(fn($item) => $this->translateDetailValue($item))
                         ->implode(', ');
@@ -127,7 +171,11 @@ trait ViewDamageReportSections
                 }
             } else {
                 // Leaf value (string, null, numeric, bool)
-                $components[] = $this->createDynamicVerificationOk($currentKey, $currentLabel, $this->translateDetailValue($value));
+                $components[] = $this->createDynamicVerificationOk(
+                    $currentKey,
+                    $currentLabel,
+                    $this->translateDetailValue($value)
+                );
             }
         }
 
@@ -144,16 +192,16 @@ trait ViewDamageReportSections
         }
 
         if (is_string($value)) {
-            // 1. Try to find a translation for the value as a snake_case key
-            $snakeValue = Str::snake($value);
+            $snakeValue     = Str::snake($value);
             $translationKey = "app.{$snakeValue}";
+
             if (Lang::has($translationKey)) {
                 return __($translationKey);
             }
 
-            // 2. Handle cases where the DB might store literal Arabic "نعم" or "لا"
+            // Handle Arabic yes/no stored in DB
             if ($value === 'نعم') return __('app.yes');
-            if ($value === 'لا') return __('app.no');
+            if ($value === 'لا')  return __('app.no');
         }
 
         return $value;
@@ -165,50 +213,110 @@ trait ViewDamageReportSections
     protected function damageDetailsSection(): Section
     {
         return Section::make(__('app.damage_details'))
+            ->icon('heroicon-o-magnifying-glass-circle')
             ->schema(function (Model $record) {
                 $details = $record->damage_details ?? [];
 
                 if (empty($details)) {
-                    return [TextEntry::make('no_details')->state(__('app.no_details'))];
+                    return [
+                        TextEntry::make('no_details')
+                            ->hiddenLabel()
+                            ->state(__('app.no_details'))
+                            ->extraAttributes([
+                                'style' => 'color:#6b7280;font-style:italic;text-align:center;padding:16px 0;',
+                            ]),
+                    ];
                 }
 
                 return $this->generateRecursiveComponents($details);
             });
     }
+
+    // ─────────────────────────────────────────────
+    // Attachments Section
+    // ─────────────────────────────────────────────
+
     /**
-     * Damage attachments section — media gallery.
+     * Attachment category → accent colour mapping for visual variety.
+     */
+    protected function getCategoryAccent(string $category): array
+    {
+        return match (strtolower($category)) {
+            'front'        => ['bg' => '#eff6ff', 'border' => '#bfdbfe', 'text' => '#1d4ed8'],
+            'back'         => ['bg' => '#f5f3ff', 'border' => '#ddd6fe', 'text' => '#6d28d9'],
+            'inside'       => ['bg' => '#fdf4ff', 'border' => '#f5d0fe', 'text' => '#86198f'],
+            'damage'       => ['bg' => '#fff7ed', 'border' => '#fed7aa', 'text' => '#c2410c'],
+            'document'     => ['bg' => '#f0fdf4', 'border' => '#bbf7d0', 'text' => '#15803d'],
+            default        => ['bg' => '#f8fafc', 'border' => '#e2e8f0', 'text' => '#475569'],
+        };
+    }
+
+    /**
+     * Damage attachments section — media gallery with richer card layout.
      */
     protected function damageAttachmentsSection(): Section
     {
-        return
-            Section::make(__('app.damage_attachments'))
+        return Section::make(__('app.damage_attachments'))
+            ->icon('heroicon-o-photo')
             ->schema(function (Model $record) {
                 $attachments = $record->damageAttachments ?? [];
-                return collect($attachments)->map(function ($attachment, $index) {
-                    $isImage = $attachment['file_url'] && preg_match('/\.(jpg|jpeg|png|gif)$/i', $attachment['file_url']);
-                    $category = $attachment['category'] ?? 'General';
-                    $key = 'attachment_' . $attachment['id'];
+
+                if (empty($attachments)) {
+                    return [
+                        TextEntry::make('no_attachments')
+                            ->hiddenLabel()
+                            ->state(__('app.no_attachments') ?? __('app.no_details'))
+                            ->extraAttributes([
+                                'style' => 'color:#6b7280;font-style:italic;text-align:center;padding:16px 0;',
+                            ]),
+                    ];
+                }
+
+                return collect($attachments)->map(function ($attachment) {
+                    $fileUrl  = $attachment['file_url'] ?? '';
+                    $isImage  = $fileUrl && preg_match('/\.(jpg|jpeg|png|gif|webp)$/i', $fileUrl);
+                    $category = $attachment['category'] ?? 'general';
+                    $key      = 'attachment_' . $attachment['id'];
+                    $accent   = $this->getCategoryAccent($category);
+
+                    // Category badge HTML
+                    $categoryBadge = "<span style='display:inline-flex;align-items:center;padding:2px 9px;"
+                        . "border-radius:9999px;"
+                        . "background:{$accent['bg']};border:1px solid {$accent['border']};"
+                        . "font-size:11px;font-weight:600;color:{$accent['text']};'>"
+                        . e(__('app.' . $category))
+                        . "</span>";
+
+                    // Media content
+                    $mediaContent = $isImage
+                        ? "<div style='margin-top:6px;border-radius:8px;overflow:hidden;max-width:220px;box-shadow:0 2px 8px rgba(0,0,0,.1);'>"
+                        . "<img src='{$fileUrl}' style='width:100%;max-height:140px;object-fit:cover;display:block;'"
+                        . " loading='lazy' onerror=\"this.style.display='none'\" />"
+                        . "</div>"
+                        : "<a href='{$fileUrl}' target='_blank'"
+                        . " style='display:inline-flex;align-items:center;gap:6px;margin-top:6px;"
+                        . "padding:6px 12px;border-radius:8px;border:1px solid #e2e8f0;"
+                        . "font-size:13px;color:#2563eb;font-weight:500;text-decoration:none;"
+                        . "background:#eff6ff;transition:background .2s;'"
+                        . " onmouseover=\"this.style.background='#dbeafe'\""
+                        . " onmouseout=\"this.style.background='#eff6ff'\">"
+                        . "⬇ " . __('app.download_file', [], null) . "</a>";
 
                     return Group::make()
                         ->schema([
                             Grid::make(12)
                                 ->schema([
-                                    // Label
+                                    // Category label + media preview
                                     TextEntry::make('lbl_' . $key)
                                         ->hiddenLabel()
-                                        ->state(__('app.' . $category))
-                                        ->extraAttributes(['class' => 'font-bold'])
-                                        ->columnSpan(2),
+                                        ->state(new HtmlString($categoryBadge . $mediaContent))
+                                        ->columnSpan(4),
 
-                                    // content
-                                    TextEntry::make('display_' . $key)
+                                    // My current review badge
+                                    TextEntry::make('my_review_att_badge_' . $key)
                                         ->hiddenLabel()
-                                        ->state(
-                                            $isImage
-                                                ? new HtmlString("<img src='{$attachment['file_url']}' style='max-height: 100px; border-radius: 6px;' />")
-                                                : new HtmlString("<a href='{$attachment['file_url']}' target='_blank' class='text-primary-600 underline'>Download File</a>")
-                                        )
-                                        ->columnSpan(3),
+                                        ->state(fn() => $this->buildMyReviewStatusBadge($this->getCurrentUserReviewForField($key)))
+                                        ->columnSpan(2),
 
                                     // Radio
                                     Radio::make("reviews.{$key}.is_checked")
@@ -216,26 +324,30 @@ trait ViewDamageReportSections
                                         ->inline()
                                         ->boolean()
                                         ->options([
-                                            true => __('app.recommend_approve'),
+                                            true  => __('app.recommend_approve'),
                                             false => __('app.pass'),
                                         ])
-                                        ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
+                                        ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', Auth::id())->isNotEmpty())
                                         ->columnSpan(3),
 
                                     // Note
                                     TextInput::make("reviews.{$key}.note")
                                         ->hiddenLabel()
                                         ->placeholder(__('app.note'))
-                                        ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', \Illuminate\Support\Facades\Auth::id())->isNotEmpty())
-                                        ->columnSpan(4),
-                                ])->extraAttributes(['class' => 'items-center']),
+                                        ->disabled(fn($record) => $record->reviews->where('field_name', $key)->where('reviewed_by', Auth::id())->isNotEmpty())
+                                        ->columnSpan(3),
+                                ])->extraAttributes(['style' => 'align-items: center;']),
 
-                            // Other Reviews Summary
+                            // Other reviewers' feedback
                             TextEntry::make('summary_' . $key)
                                 ->hiddenLabel()
                                 ->state(fn() => new HtmlString($this->getOthersReviewsHtml($key)))
                                 ->visible(fn() => !empty($this->getOthersReviewsHtml($key))),
-                        ])->extraAttributes(['class' => 'border-b pb-4 mb-4']);
+                        ])
+                        ->extraAttributes([
+                            'style' => 'border-bottom:1px solid var(--gray-100,#f3f4f6);'
+                                . 'padding-bottom:16px;margin-bottom:16px;',
+                        ]);
                 })->toArray();
             });
     }
