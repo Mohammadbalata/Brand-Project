@@ -76,6 +76,8 @@ return [
     'message' => 'Message',
     'contact_us_messages' => 'Contact Us Messages',
     'main_building_age' => 'Building Age',
+    'report_process_stage' => 'Report Process Stage',
+    'under_system_admin_review' => 'Under System Admin Review',
 
     'deleted_at' => 'Deleted At',
     'updated_at' => 'Updated At',

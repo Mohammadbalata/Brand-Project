@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DamageReports\Tables;
 
+use App\Enums\DamageReportProcessStage;
 use App\Enums\DamageReportStatus;
 use App\Filament\Exports\DamageReportExporter;
 use Filament\Actions\ActionGroup;
@@ -56,10 +57,14 @@ class DamageReportsTable
 
             ])
             ->filters([
-                TrashedFilter::make(),
                 SelectFilter::make('status')
                     ->label(__('app.status'))
                     ->options(DamageReportStatus::options())
+                    ->searchable()
+                    ->preload(),
+                SelectFilter::make('report_process_stage')
+                    ->label(__('app.report_process_stage'))
+                    ->options(DamageReportProcessStage::options())
                     ->searchable()
                     ->preload(),
                 SelectFilter::make('postal_code')

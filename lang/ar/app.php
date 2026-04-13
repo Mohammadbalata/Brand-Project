@@ -210,6 +210,8 @@ return [
     'reject_damage_report' => 'رفض البلاغ',
     'reject_damage_report_modal_heading' => 'رفض البلاغ',
     'reject_damage_report_modal_submit_action_label' => 'رفض البلاغ',
+    'report_process_stage' => 'مرحلة معالجة البلاغ',
+    'under_system_admin_review' => 'قيد المراجعة من قبل مسؤول النظام',
 
     // Audit Events
     'status_changed' => 'تغير الحالة',
