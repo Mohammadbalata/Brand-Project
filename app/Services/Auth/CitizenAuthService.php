@@ -7,8 +7,6 @@ use App\Http\Requests\Citizen\CompleteCitizenSignupRequest;
 use App\Models\Citizen;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 class CitizenAuthService
 {
