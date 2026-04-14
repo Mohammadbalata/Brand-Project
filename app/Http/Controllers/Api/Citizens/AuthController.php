@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api\Citizens;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Citizen\CompleteCitizenSignupRequest;
+use App\Services\Auth\CitizenAuthService;
 use Illuminate\Http\Request;
-use App\Services\CitizenAuthService;
 
 class AuthController extends Controller
 {

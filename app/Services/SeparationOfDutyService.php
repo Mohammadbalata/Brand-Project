@@ -39,7 +39,7 @@ class SeparationOfDutyService
      */
     public static function validateDistrictSupervisorCannotModifyFieldTaskReport(User $user): void
     {
-        if ($user->hasRole('district_supervisor')) {
+        if ($user->hasRole(AdminRoles::DISTRICT_SUPERVISOR->value)) {
             throw new SeparationOfDutyException(
                 'District supervisors cannot modify field reports.'
             );

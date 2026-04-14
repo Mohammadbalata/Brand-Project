@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\SMS;
 
 use App\Models\Citizen;
 use App\Models\Otp;

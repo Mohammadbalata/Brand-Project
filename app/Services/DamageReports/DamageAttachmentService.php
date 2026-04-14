@@ -1,7 +1,7 @@
 <?php
 
 
-namespace App\Services;
+namespace App\Services\DamageReports;
 
 use App\Models\DamageAttachment;
 use App\Models\DamageReport;

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdminRoles;
 use App\Enums\ComplaintStatus;
 use App\Enums\ComplaintType;
 use App\Enums\ResolutionType;
@@ -214,9 +215,9 @@ class Complaint extends Model
     public function getCurrentHandlerRoleAttribute(): string
     {
         return match ($this->current_level) {
-            1 => 'district_supervisor',
-            2 => 'general_supervisor',
-            3 => 'super_admin',
+            1 => AdminRoles::DISTRICT_SUPERVISOR->value,
+            2 => AdminRoles::GENERAL_SUPERVISOR->value,
+            3 => AdminRoles::SUPER_ADMIN->value,
             default => 'unknown',
         };
     }

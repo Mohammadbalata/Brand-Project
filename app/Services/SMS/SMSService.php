@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\SMS;
 
 use Illuminate\Support\Facades\Http;
 
-class SmSService
+class SMSService
 {
     protected $baseUrl;
     protected $username;

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Complaints;
 
+use App\Enums\AdminRoles;
 use App\Enums\ComplaintStatus;
 use App\Filament\Resources\Complaints\Pages\ListComplaints;
 use App\Filament\Resources\Complaints\Pages\ViewComplaint;
@@ -63,12 +64,12 @@ class ComplaintResource extends Resource
         }
 
         // Super admins and general supervisors see all complaints
-        if ($user->is_super_admin || $user->hasRole('general_supervisor')) {
+        if ($user->is_super_admin || $user->hasRole(AdminRoles::GENERAL_SUPERVISOR->value)) {
             return parent::getEloquentQuery();
         }
 
         // District supervisors see complaints in their neighborhood
-        if ($user->hasRole('district_supervisor')) {
+        if ($user->hasRole(AdminRoles::DISTRICT_SUPERVISOR->value)) {
             return parent::getEloquentQuery()
                 ->where('neighborhood_id', $user->neighborhood_id);
         }

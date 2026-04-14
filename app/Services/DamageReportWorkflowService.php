@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AdminRoles;
 use App\Enums\DamageReportStatus;
 use App\Exceptions\InvalidTransitionException;
 use App\Exceptions\SeparationOfDutyException;
@@ -17,50 +18,50 @@ class DamageReportWorkflowService
      * Each key is a "from" status, with an array of allowed "to" statuses.
      */
     protected static array $transitions = [
-        'SUBMITTED' => [
-            'UNDER_REVIEW',
-            'NEED_COMPLETION',
-            'PRE_APPROVED',
-            'REJECTED',
-            'FIELD_VERIFICATION_REQUIRED',
-            'ESCALATED',
+        DamageReportStatus::SUBMITTED->value => [
+            DamageReportStatus::UNDER_REVIEW->value,
+            DamageReportStatus::NEED_COMPLETION->value,
+            DamageReportStatus::PRE_APPROVED->value,
+            DamageReportStatus::REJECTED->value,
+            DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value,
+            DamageReportStatus::ESCALATED->value,
         ],
-        'UNDER_REVIEW' => [
-            'NEED_COMPLETION',
-            'PRE_APPROVED',
-            'REJECTED',
-            'FIELD_VERIFICATION_REQUIRED',
-            'ESCALATED',
+        DamageReportStatus::UNDER_REVIEW->value => [
+            DamageReportStatus::NEED_COMPLETION->value,
+            DamageReportStatus::PRE_APPROVED->value,
+            DamageReportStatus::REJECTED->value,
+            DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value,
+            DamageReportStatus::ESCALATED->value,
         ],
-        'NEED_COMPLETION' => [
-            'SUBMITTED',
-            'UNDER_REVIEW',
+        DamageReportStatus::NEED_COMPLETION->value => [
+            DamageReportStatus::SUBMITTED->value,
+            DamageReportStatus::UNDER_REVIEW->value,
         ],
-        'PRE_APPROVED' => [
-            'APPROVED',
-            'FIELD_VERIFICATION_REQUIRED',
-            'ESCALATED',
+        DamageReportStatus::PRE_APPROVED->value => [
+            DamageReportStatus::APPROVED->value,
+            DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value,
+            DamageReportStatus::ESCALATED->value,
         ],
-        'FIELD_VERIFICATION_REQUIRED' => [
-            'FIELD_VERIFICATION_IN_PROGRESS',
-            'ESCALATED',
+        DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value => [
+            DamageReportStatus::FIELD_VERIFICATION_IN_PROGRESS->value,
+            DamageReportStatus::ESCALATED->value,
         ],
-        'FIELD_VERIFICATION_IN_PROGRESS' => [
-            'FIELD_VERIFIED',
-            'ESCALATED',
+        DamageReportStatus::FIELD_VERIFICATION_IN_PROGRESS->value => [
+            DamageReportStatus::FIELD_VERIFIED->value,
+            DamageReportStatus::ESCALATED->value,
         ],
-        'FIELD_VERIFIED' => [
-            'APPROVED',
-            'REJECTED',
-            'ESCALATED',
+        DamageReportStatus::FIELD_VERIFIED->value => [
+            DamageReportStatus::APPROVED->value,
+            DamageReportStatus::REJECTED->value,
+            DamageReportStatus::ESCALATED->value,
         ],
-        'APPROVED' => [],
-        'REJECTED' => [
-            'ESCALATED',
+        DamageReportStatus::APPROVED->value => [],
+        DamageReportStatus::REJECTED->value => [
+            DamageReportStatus::ESCALATED->value,
         ],
-        'ESCALATED' => [
-            'APPROVED',
-            'REJECTED',
+        DamageReportStatus::ESCALATED->value => [
+            DamageReportStatus::APPROVED->value,
+            DamageReportStatus::REJECTED->value,
         ],
     ];
 
@@ -70,45 +71,45 @@ class DamageReportWorkflowService
      */
     protected static array $transitionRoles = [
         // District Supervisor (مشرف حي) can move to UNDER_REVIEW, NEED_COMPLETION
-        'SUBMITTED->UNDER_REVIEW' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'SUBMITTED->NEED_COMPLETION' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'SUBMITTED->PRE_APPROVED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'SUBMITTED->REJECTED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'SUBMITTED->FIELD_VERIFICATION_REQUIRED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'SUBMITTED->ESCALATED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
+        DamageReportStatus::SUBMITTED->value . '->' . DamageReportStatus::UNDER_REVIEW->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::SUBMITTED->value . '->' . DamageReportStatus::NEED_COMPLETION->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::SUBMITTED->value . '->' . DamageReportStatus::PRE_APPROVED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::SUBMITTED->value . '->' . DamageReportStatus::REJECTED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::SUBMITTED->value . '->' . DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::SUBMITTED->value . '->' . DamageReportStatus::ESCALATED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
 
-        'UNDER_REVIEW->NEED_COMPLETION' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'UNDER_REVIEW->PRE_APPROVED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'UNDER_REVIEW->REJECTED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'UNDER_REVIEW->FIELD_VERIFICATION_REQUIRED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'UNDER_REVIEW->ESCALATED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
+        DamageReportStatus::UNDER_REVIEW->value . '->' . DamageReportStatus::NEED_COMPLETION->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::UNDER_REVIEW->value . '->' . DamageReportStatus::PRE_APPROVED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::UNDER_REVIEW->value . '->' . DamageReportStatus::REJECTED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::UNDER_REVIEW->value . '->' . DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::UNDER_REVIEW->value . '->' . DamageReportStatus::ESCALATED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
 
-        'NEED_COMPLETION->SUBMITTED' => ['district_supervisor', 'general_supervisor', 'super_admin'],
-        'NEED_COMPLETION->UNDER_REVIEW' => ['district_supervisor', 'general_supervisor', 'super_admin'],
+        DamageReportStatus::NEED_COMPLETION->value . '->' . DamageReportStatus::SUBMITTED->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::NEED_COMPLETION->value . '->' . DamageReportStatus::UNDER_REVIEW->value => [AdminRoles::DISTRICT_SUPERVISOR->value, AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
 
-        'PRE_APPROVED->APPROVED' => ['general_supervisor', 'super_admin'],
-        'PRE_APPROVED->FIELD_VERIFICATION_REQUIRED' => ['general_supervisor', 'super_admin'],
-        'PRE_APPROVED->ESCALATED' => ['general_supervisor', 'super_admin'],
+        DamageReportStatus::PRE_APPROVED->value . '->' . DamageReportStatus::APPROVED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::PRE_APPROVED->value . '->' . DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::PRE_APPROVED->value . '->' . DamageReportStatus::ESCALATED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
 
         // Only general_supervisor (مشرف الأحياء) can activate field verification
-        'FIELD_VERIFICATION_REQUIRED->FIELD_VERIFICATION_IN_PROGRESS' => ['general_supervisor', 'super_admin'],
-        'FIELD_VERIFICATION_REQUIRED->ESCALATED' => ['general_supervisor', 'super_admin'],
+        DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value . '->' . DamageReportStatus::FIELD_VERIFICATION_IN_PROGRESS->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::FIELD_VERIFICATION_REQUIRED->value . '->' . DamageReportStatus::ESCALATED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
 
         // Only FIELD_TEAM (عضو فريق ميداني) can complete field task (moves to FIELD_VERIFIED)
-        'FIELD_VERIFICATION_IN_PROGRESS->FIELD_VERIFIED' => ['field_team_member'],
-        'FIELD_VERIFICATION_IN_PROGRESS->ESCALATED' => ['general_supervisor', 'super_admin'],
+        DamageReportStatus::FIELD_VERIFICATION_IN_PROGRESS->value . '->' . DamageReportStatus::FIELD_VERIFIED->value => [AdminRoles::FIELD_TEAM_MEMBER->value],
+        DamageReportStatus::FIELD_VERIFICATION_IN_PROGRESS->value . '->' . DamageReportStatus::ESCALATED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
 
         // Only general_supervisor (مشرف الأحياء) can approve field result
-        'FIELD_VERIFIED->APPROVED' => ['general_supervisor', 'super_admin'],
-        'FIELD_VERIFIED->REJECTED' => ['general_supervisor', 'super_admin'],
-        'FIELD_VERIFIED->ESCALATED' => ['general_supervisor', 'super_admin'],
+        DamageReportStatus::FIELD_VERIFIED->value . '->' . DamageReportStatus::APPROVED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::FIELD_VERIFIED->value . '->' . DamageReportStatus::REJECTED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::FIELD_VERIFIED->value . '->' . DamageReportStatus::ESCALATED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
 
         // Escalated — only super_admin (مشرف النظام) can finalize
-        'ESCALATED->APPROVED' => ['super_admin'],
-        'ESCALATED->REJECTED' => ['super_admin'],
+        DamageReportStatus::ESCALATED->value . '->' . DamageReportStatus::APPROVED->value => [AdminRoles::SUPER_ADMIN->value],
+        DamageReportStatus::ESCALATED->value . '->' . DamageReportStatus::REJECTED->value => [AdminRoles::SUPER_ADMIN->value],
 
         // REJECTED can be escalated
-        'REJECTED->ESCALATED' => ['general_supervisor', 'super_admin'],
+        DamageReportStatus::REJECTED->value . '->' . DamageReportStatus::ESCALATED->value => [AdminRoles::GENERAL_SUPERVISOR->value, AdminRoles::SUPER_ADMIN->value],
     ];
 
     /**

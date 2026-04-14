@@ -3,18 +3,13 @@
 namespace App\Http\Controllers\Api\Citizens;
 
 use App\Http\Controllers\Controller;
-use App\Services\CitizenVerificationService;
+use App\Services\Auth\CitizenVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
 class CitizenVerificationController extends Controller
 {
-    protected $verificationService;
-
-    public function __construct(CitizenVerificationService $verificationService)
-    {
-        $this->verificationService = $verificationService;
-    }
+    public function __construct(protected CitizenVerificationService $verificationService) {}
 
     /**
      * Verify national ID and get security questions

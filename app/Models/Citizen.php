@@ -65,7 +65,7 @@ class Citizen extends Authenticatable
      */
     protected $casts = [
         'current_location' => 'array',
-        'date_of_birth' => 'date',
+        'date_of_birth' => 'date:Y-m-d',
         'marital_status' => MaritalStatus::class,
         'status' => CitizenStatus::class,
         'gender' => GenderStatus::class,

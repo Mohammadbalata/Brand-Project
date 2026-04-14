@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Enums\AdminRoles;
 use Filament\Panel;
 use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -64,31 +65,31 @@ class User extends Authenticatable implements FilamentUser
 
     public function getIsSuperAdminAttribute(): bool
     {
-        return $this->roles->contains('name', 'super_admin') ||
+        return $this->roles->contains('name', AdminRoles::SUPER_ADMIN->value) ||
             $this->roles->contains('name', 'مشرف النظام');
     }
 
     public function getIsFieldTeamMemberAttribute(): bool
     {
-        return $this->roles->contains('name', 'field_team_member') ||
+        return $this->roles->contains('name', AdminRoles::FIELD_TEAM_MEMBER->value) ||
             $this->roles->contains('name', 'عضو فريق ميداني');
     }
 
     public function getIsGeneralSupervisorAttribute(): bool
     {
-        return $this->roles->contains('name', 'general_supervisor') ||
+        return $this->roles->contains('name', AdminRoles::GENERAL_SUPERVISOR->value) ||
             $this->roles->contains('name', 'مشرف عام');
     }
 
     public function getIsDistrictSupervisorAttribute(): bool
     {
-        return $this->roles->contains('name', 'district_supervisor') ||
+        return $this->roles->contains('name', AdminRoles::DISTRICT_SUPERVISOR->value) ||
             $this->roles->contains('name', 'مشرف منطقة');
     }
 
     public function getIsGisReviewerAttribute(): bool
     {
-        return $this->roles->contains('name', 'gis_reviewer') ||
+        return $this->roles->contains('name', AdminRoles::GIS_REVIEWER->value) ||
             $this->roles->contains('name', 'مقيّم نظم المعلومات الجغرافية');
     }
 

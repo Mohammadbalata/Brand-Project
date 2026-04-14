@@ -8,10 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use App\Http\Requests\Citizen\UpdateCurrentLocationRequest;
 use App\Models\Citizen;
-use App\Models\Governorate;
-use App\Models\Landmark;
-use App\Models\Municipality;
-use App\Models\Neighborhood;
 
 class CitizenProfileService
 {

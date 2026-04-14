@@ -1,18 +1,13 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Auth;
 
 use App\Enums\CitizenVerificationStatus;
 use App\Http\Requests\Citizen\CompleteCitizenSignupRequest;
 use App\Models\Citizen;
-use App\Services\StorageService;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
-use Symfony\Component\HttpKernel\Exception\ForbiddenHttpException;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 class CitizenAuthService

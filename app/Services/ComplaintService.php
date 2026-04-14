@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AdminRoles;
 use App\Enums\ComplaintStatus;
 use App\Models\Complaint;
 use App\Models\Citizen;
@@ -14,9 +15,9 @@ class ComplaintService
     private const SLA_HOURS = 72; // 3 days
 
     private const LEVEL_ROLES = [
-        1 => 'district_supervisor',
-        2 => 'general_supervisor',
-        3 => 'super_admin',
+        1 => AdminRoles::DISTRICT_SUPERVISOR->value,
+        2 => AdminRoles::GENERAL_SUPERVISOR->value,
+        3 => AdminRoles::SUPER_ADMIN->value,
     ];
 
     /**

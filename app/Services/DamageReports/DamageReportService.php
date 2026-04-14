@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\DamageReports;
 
 use App\Enums\DamageReportProcessStage;
 use App\Enums\DamageReportStatus;

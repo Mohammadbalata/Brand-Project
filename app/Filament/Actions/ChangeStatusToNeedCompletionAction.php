@@ -20,8 +20,7 @@ class ChangeStatusToNeedCompletionAction extends Action
 
         $this->label(__('app.change_to_need_completion'))
             ->visible(fn($record): bool =>
-            checkPermission('ChangeStatus:DamageReport')
-                && $record->status == DamageReportStatus::SUBMITTED)
+            checkPermission('ChangeStatus:DamageReport'))
             ->icon('heroicon-o-exclamation-circle')
             ->color('warning')
             ->requiresConfirmation()

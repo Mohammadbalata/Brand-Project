@@ -100,9 +100,9 @@ enum DamageReportProcessStage: string implements HasLabel, HasColor
     public static function fromRole(string $role): ?self
     {
         return match ($role) {
-            'district_supervisor' => self::UNDER_DISTRICT_SUPERVISOR_REVIEW,
-            'gis_reviewer' => self::UNDER_GIS_REVIEW,
-            'general_supervisor' => self::UNDER_GENERAL_SUPERVISOR_REVIEW,
+            AdminRoles::DISTRICT_SUPERVISOR->value => self::UNDER_DISTRICT_SUPERVISOR_REVIEW,
+            AdminRoles::GIS_REVIEWER->value => self::UNDER_GIS_REVIEW,
+            AdminRoles::GENERAL_SUPERVISOR->value => self::UNDER_GENERAL_SUPERVISOR_REVIEW,
             default => null,
         };
     }

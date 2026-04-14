@@ -3,6 +3,10 @@
 namespace App\Filament\Resources\DamageReports\Pages;
 
 use App\Filament\Actions\AddPostalCodeAction;
+use App\Filament\Actions\ApproveDamageReportAction;
+use App\Filament\Actions\EscalateDamageReportAction;
+use App\Filament\Actions\ActivateFieldTaskAction;
+use App\Filament\Actions\SetInitialDamageLevelAction;
 use App\Filament\Actions\ChangeStatusToNeedCompletionAction;
 use App\Filament\Actions\MoveDamageReportToNextStageAction;
 use App\Filament\Actions\RecommendPreapprovalAction;
@@ -460,15 +464,15 @@ class ViewDamageReport extends EditRecord
             MoveDamageReportToNextStageAction::make(),
             ActionGroup::make([
                 AddPostalCodeAction::make(),
-                \App\Filament\Actions\ApproveDamageReportAction::make(),
-                \App\Filament\Actions\EscalateDamageReportAction::make(),
+                ApproveDamageReportAction::make(),
+                EscalateDamageReportAction::make(),
                 RecommendRejectionAction::make(),
                 RecommendPreapprovalAction::make(),
                 RecommendFeildTaskActivationAction::make(),
                 RejectDamageReportAction::make(),
                 ChangeStatusToNeedCompletionAction::make(),
-                \App\Filament\Actions\ActivateFieldTaskAction::make(),
-                \App\Filament\Actions\SetInitialDamageLevelAction::make(),
+                ActivateFieldTaskAction::make(),
+                SetInitialDamageLevelAction::make(),
             ]),
         ];
     }

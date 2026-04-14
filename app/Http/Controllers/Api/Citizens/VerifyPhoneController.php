@@ -4,20 +4,16 @@ namespace App\Http\Controllers\Api\Citizens;
 
 use App\Http\Controllers\Controller;
 use App\Models\Citizen;
-use App\Services\OtpService;
-use App\Services\SmSService;
+use App\Services\SMS\OtpService;
+use App\Services\SMS\SMSService;
 use Illuminate\Http\Request;
 
 class VerifyPhoneController extends Controller
 {
-    protected $smsService;
-    protected $otpService;
-
-    public function __construct(SmSService $smsService, OtpService $otpService)
-    {
-        $this->smsService = $smsService;
-        $this->otpService = $otpService;
-    }
+    public function __construct(
+        protected SMSService $smsService,
+        protected OtpService $otpService
+    ) {}
 
     public function sendCode(Request $request)
     {
