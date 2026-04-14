@@ -19,7 +19,7 @@ class SmSService
 
     public function sendOtp($phone, $code)
     {
-        $message = __('app.verify_phone_code_sent', ['code' => $code]);
+        $message = __('app.verify_phone_code_message', ['code' => $code]);
         return Http::get("{$this->baseUrl}/sendbulksms.php", [
             'user_name' => $this->username,
             'user_pass' => $this->password,

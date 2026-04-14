@@ -410,6 +410,11 @@ return [
             'neighborhood_not_found' => 'Neighborhood not found',
             'municipality_not_found' => 'Municipality not found',
             'governorate_not_found' => 'Governorate not found',
+            'phone_number_not_verified' => 'Phone number not verified',
+            'phone_number_not_match' => 'Phone number not match',
+            'verify_phone_code_sent' => 'Verify phone code sent successfully',
+            'invalid_phone_verification_code' => 'Invalid phone verification code',
+            'phone_verified_successfully' => 'Phone verified successfully',
         ],
 
         'validation_messages' => [
@@ -611,6 +616,6 @@ return [
     'cannot_verify_by' => 'Cannot verify — flagged by',
 
     // SMS
-    'verify_phone_code_sent' => 'Your verification code is :code',
+    'verify_phone_code_message' => 'Your verification code is :code',
 
 ];

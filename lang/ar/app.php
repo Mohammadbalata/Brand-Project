@@ -411,7 +411,9 @@ return [
 
             'phone_number_not_verified' => 'رقم الهاتف غير موثوق',
             'phone_number_not_match' => 'رقم الهاتف غير صحيح',
-            
+            'verify_phone_code_sent' => 'تم إرسال رمز التحقق من الهاتف بنجاح',
+            'invalid_phone_verification_code' => 'رمز التحقق من الهاتف غير صحيح',
+            'phone_verified_successfully' => 'تم التحقق من الهاتف بنجاح',
 
             
         ],
