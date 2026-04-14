@@ -106,11 +106,20 @@ class EscalateComplaints extends Command
 
         $query = User::role($roleName)->where('is_active', true);
 
-        // Level 1 (district_supervisor): match by neighborhood_id
+        // Level 1 (district_supervisor): match by neighborhood via pivot table
         if ($level === 1 && $neighborhoodId) {
-            $query->where('neighborhood_id', $neighborhoodId);
+            $query->whereHas('neighborhoods', function ($q) use ($neighborhoodId) {
+                $q->where('neighborhoods.id', $neighborhoodId);
+            });
         }
 
-        return $query->first();
+        $assignee = $query->first();
+
+        // Fallback: if no supervisor found at this level, try the next level up
+        if (!$assignee && $level < 3) {
+            return $this->findAssignee($level + 1, $neighborhoodId);
+        }
+
+        return $assignee;
     }
 }

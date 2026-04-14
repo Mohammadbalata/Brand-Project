@@ -33,13 +33,23 @@ class ComplaintService
             return jsonResponse(false, 404, __('app.damage_report_not_found'));
         }
 
-        // Prevent duplicate complaints (1 per damage_report per citizen)
-        $existingComplaint = Complaint::where('citizen_id', $citizen->id)
-            ->where('damage_report_id', $data['damage_report_id'])
-            ->first();
+        // Prevent duplicate complaints (1 active complaint per damage_report per citizen)
+        // Objections are not restricted; complaints are blocked only if a non-closed one exists
+        $type = $data['type'] ?? 'COMPLAINT';
 
-        if ($existingComplaint) {
-            return jsonResponse(false, 409, __('app.complaint_already_exists'));
+        if ($type === 'COMPLAINT') {
+            $existingComplaint = Complaint::where('citizen_id', $citizen->id)
+                ->where('damage_report_id', $data['damage_report_id'])
+                ->where('type', 'COMPLAINT')
+                ->where('status', '!=', ComplaintStatus::CLOSED)
+                ->first();
+
+            if ($existingComplaint) {
+                if (in_array($existingComplaint->status, [ComplaintStatus::RESOLVED, ComplaintStatus::REJECTED])) {
+                    return jsonResponse(false, 409, __('app.complaint_close_previous_first'));
+                }
+                return jsonResponse(false, 409, __('app.complaint_already_exists'));
+            }
         }
 
         $complaint = DB::transaction(function () use ($citizen, $data, $damageReport) {
@@ -52,6 +62,7 @@ class ComplaintService
                 'damage_report_id' => $data['damage_report_id'],
                 'neighborhood_id' => $neighborhoodId,
                 'description' => $data['description'],
+                'type' => $data['type'] ?? 'COMPLAINT',
                 'status' => ComplaintStatus::PENDING->value,
                 'current_level' => 1,
                 'assigned_to_user_id' => $assignee?->id,
@@ -170,13 +181,20 @@ class ComplaintService
 
         $query = User::role($roleName)->where('is_active', true);
 
-        // Level 1 (district_supervisor): match by neighborhood_id
+        // Level 1 (district_supervisor): match by neighborhood via pivot table
         if ($level === 1 && $neighborhoodId) {
             $query->whereHas('neighborhoods', function ($q) use ($neighborhoodId) {
                 $q->where('neighborhoods.id', $neighborhoodId);
             });
         }
 
-        return $query->first();
+        $assignee = $query->first();
+
+        // Fallback: if no supervisor found at this level, try the next level up
+        if (!$assignee && $level < 3) {
+            return $this->findAssignee($level + 1, $neighborhoodId);
+        }
+
+        return $assignee;
     }
 }

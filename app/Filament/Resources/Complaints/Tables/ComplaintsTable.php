@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Complaints\Tables;
 
 use App\Enums\ComplaintStatus;
+use App\Enums\ComplaintType;
 use App\Enums\ResolutionType;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -23,6 +24,11 @@ class ComplaintsTable
                     ->label(__('app.complaint_code'))
                     ->searchable()
                     ->copyable()
+                    ->sortable(),
+
+                TextColumn::make('type')
+                    ->label(__('app.complaint_type'))
+                    ->badge()
                     ->sortable(),
 
                 TextColumn::make('citizen.full_name')
@@ -81,6 +87,12 @@ class ComplaintsTable
             ->defaultSort('created_at', 'desc')
             ->filters([
                 TrashedFilter::make(),
+
+                SelectFilter::make('type')
+                    ->label(__('app.complaint_type'))
+                    ->options(ComplaintType::options())
+                    ->searchable()
+                    ->preload(),
 
                 SelectFilter::make('status')
                     ->label(__('app.status'))

@@ -16,6 +16,7 @@ class CreateComplaintRequest extends FormRequest
         return [
             'damage_report_id' => 'required|integer|exists:damage_reports,id',
             'description' => 'required|string|min:10|max:2000',
+            'type' => 'sometimes|string|in:COMPLAINT,OBJECTION',
         ];
     }
 }

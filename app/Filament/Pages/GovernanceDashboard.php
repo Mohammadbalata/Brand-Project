@@ -8,15 +8,29 @@ use App\Models\DamageReport;
 use App\Models\FieldTask;
 use App\Models\GisFlag;
 use Illuminate\Support\Facades\DB;
+use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
 
 class GovernanceDashboard extends BaseDashboard
 {
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-home';
 
-    
+
 
     protected string $view = 'filament.pages.governance-dashboard';
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('downloadReport')
+                ->label(__('app.download_report'))
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('primary')
+                ->url(route('dashboard.report.pdf'))
+                ->openUrlInNewTab()
+                ->visible(fn() => checkPermission('View:GovernanceDashboard')),
+        ];
+    }
 
     public function getViewData(): array
     {
