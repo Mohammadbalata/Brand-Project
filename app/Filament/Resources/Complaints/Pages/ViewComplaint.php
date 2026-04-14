@@ -47,6 +47,10 @@ class ViewComplaint extends ViewRecord
                                 ->label(__('app.status'))
                                 ->badge(),
 
+                            TextEntry::make('type')
+                                ->label(__('app.complaint_type'))
+                                ->badge(),
+
                             TextEntry::make('current_level')
                                 ->label(__('app.complaint_current_level'))
                                 ->formatStateUsing(fn($state) => match ($state) {

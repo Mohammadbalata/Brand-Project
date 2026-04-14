@@ -1,2 +1,7 @@
 *.sqlite*
 TestDataSeeder.php
+RolesAndPermissionsSeeder.php
+DatabaseSeeder.php
+NeighborhoodsSeeder.php
+LandmarkSeeder.php
+FullLocationSeeder.php

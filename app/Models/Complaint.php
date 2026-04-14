@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ComplaintStatus;
+use App\Enums\ComplaintType;
 use App\Enums\ResolutionType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -21,6 +22,7 @@ class Complaint extends Model
         'damage_report_id',
         'neighborhood_id',
         'description',
+        'type',
         'status',
         'current_level',
         'assigned_to_user_id',
@@ -36,6 +38,7 @@ class Complaint extends Model
 
     protected $casts = [
         'status' => ComplaintStatus::class,
+        'type' => ComplaintType::class,
         'resolution_type' => ResolutionType::class,
         'sla_deadline' => 'datetime',
         'responded_at' => 'datetime',
