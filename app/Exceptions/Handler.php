@@ -47,11 +47,11 @@ class Handler extends ExceptionHandler
         }
 
         if ($exception instanceof ModelNotFoundException) {
-            return jsonResponse(false, 404, 'Resource not found.');
+            return errorResponse(__('app.api.messages.resource_not_found'), 404);
         }
 
         if ($exception instanceof NotFoundHttpException) {
-            return jsonResponse(false, 404, 'Endpoint not found.');
+            return errorResponse(__('app.api.messages.endpoint_not_found'), 404);
         }
 
         // Fallback to the default parent handler

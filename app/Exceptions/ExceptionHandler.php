@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Access\AuthorizationException;
 use App\Exceptions\HttpException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
@@ -44,10 +45,13 @@ class ExceptionHandler
             return jsonResponse(false, 404, trans('app.not_found'));
 
         if ($e instanceof ValidationException)
-            return jsonResponse(false, 422, $e->getMessage());
+            return jsonResponse(false, 422, 'validation error', ['errors' => $e->errors()]);
 
         if ($e instanceof HttpException)
             return jsonResponse(false, $e->getStatusCode(), $e->getMessage(), $e->getData());
+
+        if ($e instanceof ThrottleRequestsException)
+            return jsonResponse(false, 429, trans('app.api.messages.too_many_requests'));
 
         return jsonResponse(false, 500, $e->getMessage());
     }

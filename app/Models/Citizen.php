@@ -31,6 +31,7 @@ class Citizen extends Authenticatable
         'phone_number',
         'email',
         'whatsapp_number',
+        'alternate_phone_number',
         'password',
         'mother_name',
         'family_members_number',
@@ -42,6 +43,9 @@ class Citizen extends Authenticatable
         'status',
         'verification_status',
         'current_location',
+        'email_verification_code',
+        'email_verification_expires_at',
+        'email_verified_at',
     ];
 
     /**

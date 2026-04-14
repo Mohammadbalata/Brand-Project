@@ -10,7 +10,7 @@ class Neighborhood extends Model
     public $incrementing = true;
 
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'municipality_id', 'latitude', 'longitude'];
 
     public function damageReports()
     {
@@ -20,5 +20,14 @@ class Neighborhood extends Model
     public function users()
     {
         return $this->belongsToMany(User::class, 'neighborhood_user');
+    }
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class);
+    }
+
+    public function landmarks()
+    {
+        return $this->hasMany(Landmark::class);
     }
 }

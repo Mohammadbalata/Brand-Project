@@ -4,8 +4,10 @@ namespace App\Filament\Actions;
 
 use App\Enums\DamageReportProcessStage;
 use App\Filament\Resources\DamageReports\DamageReportResource;
+use App\Services\AuditService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
+use Illuminate\Support\Facades\Auth;
 
 class MoveDamageReportToNextStageAction extends Action
 {
@@ -54,6 +56,13 @@ class MoveDamageReportToNextStageAction extends Action
             return;
         }
 
+        AuditService::logMoveDamageReportToNextStage(
+            subject: $record,
+            oldStage: $currentStage->value,
+            newStage: $nextStage->value,
+            reason: $data['notes'],
+        );
+
         $record->report_process_stage = $nextStage;
 
         $record->status = $nextStage->toStatus();
@@ -79,14 +88,16 @@ class MoveDamageReportToNextStageAction extends Action
 
         $admin = authPanelUser();
 
-        $roleStageMap = [
-            'district_supervisor' => DamageReportProcessStage::UNDER_DISTRICT_SUPERVISOR_REVIEW,
-            'gis_reviewer' => DamageReportProcessStage::UNDER_GIS_REVIEW,
-            'general_supervisor' => DamageReportProcessStage::UNDER_GENERAL_SUPERVISOR_REVIEW,
-        ];
+        $reviews = $record->reviews()
+            ->where('reviewed_by', Auth::id())
+            ->get();
 
-        foreach ($roleStageMap as $role => $stage) {
-            if ($admin->hasRole($role) && $record->report_process_stage === $stage) {
+        if ($reviews->count() < 2) {
+            return false;
+        }
+
+        foreach ($admin->getRoleNames() as $role) {
+            if ($record->report_process_stage === DamageReportProcessStage::fromRole($role)) {
                 return true;
             }
         }

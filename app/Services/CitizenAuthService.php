@@ -25,36 +25,54 @@ class CitizenAuthService
         $citizen = Citizen::where('national_id', $request->national_id)->first();
 
         if (!$citizen) {
-            return jsonResponse(false, 401, __('app.api.messages.citizen_not_found'));
+            return errorResponse(__('app.api.messages.citizen_not_found'), 404);
         }
 
+        // $existingCitizenWithEmail = Citizen::where('email', $request->email)
+        //     ->where('id', '!=', $citizen->id)
+        //     ->first();
+
+        // if ($existingCitizenWithEmail) {
+        //     return errorResponse(
+        //         __('app.api.messages.email_already_registered'),
+        //         409
+        //     );
+        // }
+
+        // if ($citizen->email_verified_at === null) {
+        //     return errorResponse(__('app.api.messages.email_not_verified'), 400);
+        // }
+
+        // if ($citizen->email !== $request->email) {
+        //     return errorResponse(__('app.api.messages.email_not_match'), 400);
+        // }
+
         if ($citizen->password) {
-            return jsonResponse(false, 409, __('app.api.messages.citizen_already_registered'));
+            return errorResponse(__('app.api.messages.citizen_already_registered'), 409);
         }
 
         if ($citizen->verification_status !== CitizenVerificationStatus::NATIONAL_ID_VERIFIED) {
-            return jsonResponse(false, 403, __('app.api.citizen_verification_required'));
+            return errorResponse(__('app.api.citizen_verification_required'), 403);
         }
 
-
+        $path = null;
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')
                 ->store('avatars', config('filesystems.default'));
         }
 
-        $hashed = Hash::make($request->password);
-
         try {
             DB::beginTransaction();
 
             $citizen->update([
-                'avatar' => $path ?? null,
-                'password' => $hashed,
-                'family_members_number' => (int)$request->family_members_number,
-                'full_name' => "{$request->first_name} {$request->father_name} {$request->grandfather_name} {$request->family_name}",
-                'phone_number' => $request->phone_number,
+                'avatar' => $path ?? $citizen->avatar,
+                'password' => Hash::make($request->password),
+                'family_members_number' => (int) $request->family_members_number,
                 'email' => $request->email,
+                // 'full_name' => "{$request->first_name} {$request->father_name} {$request->grandfather_name} {$request->family_name}",
+                'phone_number' => $request->phone_number,
                 'whatsapp_number' => $request->whatsapp_number,
+                'alternate_phone_number' => $request->alternate_phone_number,
                 'verification_status' => CitizenVerificationStatus::QUESTIONS_VERIFIED,
             ]);
 
@@ -69,21 +87,11 @@ class CitizenAuthService
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
 
-            // Handle unique constraint violations
-            if ($e->getCode() === '23000') { // SQLSTATE 23000 = integrity constraint violation
-                $msg = $e->getMessage();
-                if (str_contains($msg, 'email')) {
-                    return jsonResponse(false, 409, __('app.api.validation_messages.email_already_registered'));
-                }
-                if (str_contains($msg, 'phone_number')) {
-                    return jsonResponse(false, 409, __('app.api.validation_messages.phone_number_already_registered'));
-                }
-                if (str_contains($msg, 'whatsapp_number')) {
-                    return jsonResponse(false, 409, __('app.api.validation_messages.whatsapp_number_already_registered'));
-                }
+            if ($e->getCode() === '23000') {
                 return jsonResponse(false, 409, __('app.api.validation_messages.data_already_registered'));
             }
-            return jsonResponse(false, 500, $e->getMessage());
+
+            return jsonResponse(false, 500, __('app.api.messages.server_error'));
         }
     }
 

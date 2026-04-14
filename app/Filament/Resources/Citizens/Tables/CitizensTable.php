@@ -72,13 +72,13 @@ class CitizensTable
             ])
             ->recordActions([
                 ActionGroup::make([
-                    EditAction::make(),
+                //    EditAction::make(),
                     // ViewAction::make(),
                 ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                  //  DeleteBulkAction::make(),
                 ]),
             ]);
     }

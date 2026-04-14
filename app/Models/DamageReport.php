@@ -22,13 +22,16 @@ class DamageReport extends Model
         'latitude',
         'longitude',
         'address',
-        'landmark',
+        'landmark_id',
+        'municipality_id',
+        'governorate_id',
         'description',
         'status',
         'initial_damage_level',
         'damage_details',
         'reject_reason',
         'report_process_stage',
+        'postal_code',
     ];
 
     protected $casts = [
@@ -68,6 +71,21 @@ class DamageReport extends Model
     public function neighborhood()
     {
         return $this->belongsTo(Neighborhood::class);
+    }
+
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class);
+    }
+
+    public function governorate()
+    {
+        return $this->belongsTo(Governorate::class);
+    }
+
+    public function landmark()
+    {
+        return $this->belongsTo(Landmark::class);
     }
 
     public function notes()

@@ -23,8 +23,13 @@ class NeighborhoodsTable
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('name_en')
-                    ->label(__('app.neighborhood_name_en'))
+                TextColumn::make('municipality.name')
+                    ->label(__('app.municipality'))
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('municipality.governorate.name')
+                    ->label(__('app.governorate'))
                     ->searchable()
                     ->sortable(),
 
@@ -38,12 +43,15 @@ class NeighborhoodsTable
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                // EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    // DeleteBulkAction::make(),
                 ]),
             ]);
     }
 }
+// 
+// php artisan filament:upgrade
+// 

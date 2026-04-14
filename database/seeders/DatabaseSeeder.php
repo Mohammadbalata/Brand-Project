@@ -17,21 +17,21 @@ class DatabaseSeeder extends Seeder
 
 
         $this->call([
-            // NeighborhoodSeeder::class,
+        //    FullLocationSeeder::class,
         ]);
 
 
-        $user = User::create([
-            'name' => 'Super Admin',
-            'email' => 'superadmin@example.com',
-            'password' => bcrypt('password'),
-            'is_active' => true,
-        ]);
+        // $user = User::create([
+        //     'name' => 'Super Admin',
+        //     'email' => 'superadmin@example.com',
+        //     'password' => bcrypt('password'),
+        //     'is_active' => true,
+        // ]);
 
 
-        $user->assignRole('super_admin');
+        // $user->assignRole('super_admin');
 
-        $user->save();
+        // $user->save();
 
 
         // Citizen::create([

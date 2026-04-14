@@ -8,10 +8,15 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use App\Http\Requests\Citizen\UpdateCurrentLocationRequest;
 use App\Models\Citizen;
+use App\Models\Governorate;
+use App\Models\Landmark;
+use App\Models\Municipality;
 use App\Models\Neighborhood;
 
 class CitizenProfileService
 {
+
+    public function __construct(protected LocationService $locationService) {}
 
     public function getCitizenProfile($citizen)
     {
@@ -19,7 +24,7 @@ class CitizenProfileService
             true,
             200,
             __('app.api.messages.citizen_profile_retrieved_successfully'),
-            ['citizen' => $citizen,]
+            ['citizen' => $citizen]
         );
     }
 
@@ -56,6 +61,49 @@ class CitizenProfileService
         }
     }
 
+    public function updateCurrentLocation(UpdateCurrentLocationRequest $request)
+    {
+        $citizen = $request->user();
+
+        if ($request->accommodation_type === 'outside_gaza') {
+            $data = $this->locationService->buildPayloadForOutsideGaza($request->all(), $citizen->current_location);
+
+            $citizen->update([
+                'current_location' => $data,
+            ]);
+
+            return jsonResponse(
+                true,
+                200,
+                __('app.api.messages.current_location_updated_successfully'),
+                ['citizen' => $citizen]
+            );
+        }
+
+        $resolved = $this->locationService->resolve($request->all());
+
+        if (!$this->locationService->validate($request->all(), $resolved)) {
+            return jsonResponse(false, 400, __('app.api.messages.invalid_location'));
+        }
+
+        $data = $this->locationService->buildPayloadForInsideGaza(
+            $request->all(),
+            $citizen->current_location,
+            $resolved
+        );
+
+        $citizen->update([
+            'current_location' => $data,
+        ]);
+
+        return jsonResponse(
+            true,
+            200,
+            __('app.api.messages.current_location_updated_successfully'),
+            ['citizen' => $citizen]
+        );
+    }
+
     /**
      * Prepare data from request, handling files and special fields.
      */
@@ -70,6 +118,11 @@ class CitizenProfileService
         if ($request->hasFile('avatar')) {
             $data['avatar'] = $request->file('avatar')->store('avatars', config('filesystems.default'));
         }
+
+        // Handle alternate_phone_number
+        // if ($request->has('alternate_phone_number')) {
+        //     $data['alternate_phone_number'] = $request->alternate_phone_number;
+        // }
 
         // Handle Full Name construction from components
         $data['full_name'] = $this->formatFullName($request, $citizen);
@@ -117,34 +170,5 @@ class CitizenProfileService
         }
 
         throw $e;
-    }
-
-    public function updateCurrentLocation(UpdateCurrentLocationRequest $request)
-    {
-        $citizen = $request->user();
-
-        $neighborhood = Neighborhood::where('id', $request->neighborhood_id)->select('id', 'name', 'name_en')->first();
-        $data = [
-            'latitude' => $request->latitude ?? ($citizen->current_location['latitude'] ?? null),
-            'longitude' => $request->longitude ?? ($citizen->current_location['longitude'] ?? null),
-            'address' => $request->address ?? ($citizen->current_location['address'] ?? null),
-            'neighborhood' => $neighborhood ?? ($citizen->current_location['neighborhood'] ?? null),
-            'landmark' => $request->landmark ?? ($citizen->current_location['landmark'] ?? null),
-            'street' => $request->street ?? ($citizen->current_location['street'] ?? null),
-            'house_number' => $request->house_number ?? ($citizen->current_location['house_number'] ?? null),
-            'created_at' => $citizen->current_location ? $citizen->current_location['created_at'] : now(),
-            'updated_at' => now(),
-        ];
-
-        $citizen->update([
-            'current_location' => $data,
-        ]);
-
-        return jsonResponse(
-            true,
-            200,
-            __('app.api.messages.current_location_updated_successfully'),
-            ['citizen' => $citizen]
-        );
     }
 }

@@ -50,16 +50,13 @@ class ListDamageReports extends ListRecords
             return $query->whereRaw('1=0');
         }
 
-        $map = [
-            'district_supervisor' => DamageReportProcessStage::UNDER_DISTRICT_SUPERVISOR_REVIEW,
-            'gis_reviewer' => DamageReportProcessStage::UNDER_GIS_REVIEW,
-            'general_supervisor' => DamageReportProcessStage::UNDER_GENERAL_SUPERVISOR_REVIEW,
-        ];
+        $stages = $user->getRoleNames()
+            ->map(fn($role) => DamageReportProcessStage::fromRole($role))
+            ->filter()
+            ->values();
 
-        $stage = collect($map)->get($user->getRoleNames()->first());
-
-        if ($stage) {
-            return $query->where('report_process_stage', $stage);
+        if ($stages->isNotEmpty()) {
+            return $query->whereIn('report_process_stage', $stages);
         }
 
         return $query;

@@ -7,6 +7,7 @@ use App\Models\CivilRegistry;
 use App\Enums\CitizenVerificationStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -41,7 +42,7 @@ class CitizenVerificationService
         }
 
         // Upsert citizen record (atomic, race-condition safe via firstOrCreate)
-        [$citizen, $message] = $this->upsertCitizenToNationalVerified($nationalId);
+        [$citizen, $message] = $this->upsertCitizenToNationalVerified($person);
 
         // $citizen could be a JsonResponse if blocked (already fully verified)
         if ($citizen instanceof JsonResponse) {
@@ -99,7 +100,11 @@ class CitizenVerificationService
             'verification_status' => CitizenVerificationStatus::NATIONAL_ID_VERIFIED,
         ]);
 
-        return jsonResponse(true, 200, 'تم التحقق من الأسئلة الأمنية بنجاح. يمكنك الآن إكمال التسجيل.');
+
+
+        return jsonResponse(true, 200, 'تم التحقق من الأسئلة الأمنية بنجاح. يمكنك الآن إكمال التسجيل.', [
+            'citizen' => $this->seperateFullName($citizen->full_name),
+        ]);
     }
 
     // ============================================
@@ -138,10 +143,10 @@ class CitizenVerificationService
      * @param string $nationalId
      * @return array [Citizen|JsonResponse, string]
      */
-    private function upsertCitizenToNationalVerified(string $nationalId): array
+    private function upsertCitizenToNationalVerified($person): array
     {
         // Check if citizen already exists and is fully verified first
-        $existing = Citizen::where('national_id', $nationalId)->first();
+        $existing = Citizen::where('national_id', $person->national_id)->first();
 
         if ($existing) {
             if ($existing->verification_status === CitizenVerificationStatus::QUESTIONS_VERIFIED && $existing->password) {
@@ -153,12 +158,15 @@ class CitizenVerificationService
 
             return [$existing, 'تم التحقق من الرقم الوطني للمواطن الموجود'];
         }
-
+        Log::info($person);
         // firstOrCreate is atomic — handles race conditions without try/catch
         [$citizen, $created] = [
             Citizen::firstOrCreate(
-                ['national_id' => $nationalId],
-                ['verification_status' => CitizenVerificationStatus::NATIONAL_ID_VERIFIED]
+                ['national_id' => $person->national_id],
+                [
+                    'full_name' => "{$person->first_name} {$person->father_name} {$person->grandfather_name} {$person->last_name}",
+                    'verification_status' => CitizenVerificationStatus::NATIONAL_ID_VERIFIED
+                ]
             ),
             true,
         ];
@@ -556,5 +564,17 @@ class CitizenVerificationService
     {
         $shuffled = collect($questions)->shuffle()->toArray();
         return array_slice($shuffled, 0, min($count, count($shuffled)));
+    }
+
+
+    private function seperateFullName(string $fullName): array
+    {
+        $names = explode(' ', $fullName);
+        return [
+            'first_name' => $names[0],
+            'father_name' => $names[1],
+            'grandfather_name' => $names[2],
+            'last_name' => $names[3],
+        ];
     }
 }

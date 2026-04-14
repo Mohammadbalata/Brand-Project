@@ -7,7 +7,9 @@ use App\Services\GisService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\View;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -108,3 +110,32 @@ class SpatialCorrectionRequestsRelationManager extends RelationManager
             ]);
     }
 }
+
+/*
+->headerActions([
+                Action::make('propose')
+                    ->label(__('app.propose_correction'))
+                    ->visible(
+                        checkPermission('Propose:SpatialCorrection')
+                    )
+                    ->mountUsing(fn($form) => $form->fill([
+                        'new_latitude' => $this->getOwnerRecord()->latitude,
+                        'new_longitude' => $this->getOwnerRecord()->longitude,
+                    ]))
+                    ->schema([
+                        TextInput::make('new_latitude')
+                            ->required()
+                            ->hidden(),
+                        TextInput::make('new_longitude')
+                            ->required()
+                            ->hidden(),
+
+                        View::make('map')
+                            ->view('components.map-picker')
+                            ->viewData([
+                                'lat' => $this->getOwnerRecord()->latitude,
+                                'lng' => $this->getOwnerRecord()->longitude,
+                            ])
+                            ->columnSpanFull()
+                    ])
+*/

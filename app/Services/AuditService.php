@@ -66,6 +66,28 @@ class AuditService
     }
 
     /**
+     * Log move damage report to next stage.
+     */
+    public static function logMoveDamageReportToNextStage(
+        Model $subject,
+        string $oldStage,
+        string $newStage,
+        string $reason,
+        string $logName = 'damage_report'
+    ): \Spatie\Activitylog\Models\Activity {
+        return static::log(
+            logName: $logName,
+            event: 'move_to_next_stage',
+            subject: $subject,
+            properties: [
+                'old_stage' => $oldStage,
+                'new_stage' => $newStage,
+            ],
+            reason: $reason,
+        );
+    }
+
+    /**
      * Log a field task activation.
      */
     public static function logFieldTaskActivation(

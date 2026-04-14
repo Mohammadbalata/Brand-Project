@@ -39,7 +39,7 @@ class UsersTable
                     ->disabled(
                         fn(User $record) =>
                         Auth::id() === $record->id
-                            || ! Auth::user()?->can('Update:User')
+                            || ! checkPermission('Update:User')
                             || $record->is_super_admin
                     ),
 
@@ -61,13 +61,13 @@ class UsersTable
                     ->multiple(),
             ])
             ->recordActions([
-                EditAction::make(),
+                // EditAction::make(),
             ])
             ->toolbarActions([
-                DeleteBulkAction::make()->visible(
-                    checkPermission('Delete:User')
-                ),
-                ExportBulkAction::make(),
+                // DeleteBulkAction::make()->visible(
+                //     checkPermission('Delete:User')
+                // ),
+                // ExportBulkAction::make(),
             ]);
     }
 }

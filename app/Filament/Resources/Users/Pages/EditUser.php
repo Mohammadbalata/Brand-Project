@@ -13,10 +13,10 @@ class EditUser extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->visible(
-                checkPermission('Delete:User') &&
-                authPanelUser()->id !== $this->record->id 
-            ),
+            // DeleteAction::make()->visible(
+            //     checkPermission('Delete:User') &&
+            //     authPanelUser()->id !== $this->record->id 
+            // ),
         ];
     }
 }

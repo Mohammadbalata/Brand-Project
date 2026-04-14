@@ -21,6 +21,17 @@ class NeighborhoodResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
 
     protected static ?string $recordTitleAttribute = 'Neighborhood';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('app.locations');
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return 3;
+    }
+
     public static function getModelLabel(): string
     {
         return __('app.neighborhood');
@@ -55,8 +66,8 @@ class NeighborhoodResource extends Resource
     {
         return [
             'index' => ListNeighborhoods::route('/'),
-            'create' => CreateNeighborhood::route('/create'),
-            'edit' => EditNeighborhood::route('/{record}/edit'),
+            // 'create' => CreateNeighborhood::route('/create'),
+            // 'edit' => EditNeighborhood::route('/{record}/edit'),
         ];
     }
 }

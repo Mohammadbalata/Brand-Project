@@ -172,7 +172,9 @@ class ComplaintService
 
         // Level 1 (district_supervisor): match by neighborhood_id
         if ($level === 1 && $neighborhoodId) {
-            $query->where('neighborhood_id', $neighborhoodId);
+            $query->whereHas('neighborhoods', function ($q) use ($neighborhoodId) {
+                $q->where('neighborhoods.id', $neighborhoodId);
+            });
         }
 
         return $query->first();

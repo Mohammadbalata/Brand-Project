@@ -104,6 +104,8 @@ class CivilRegistry extends Model
             'id',
             'national_id',
             'first_name',
+            'father_name',
+            'grandfather_name',
             'last_name',
             'birth_date',
             'gender',
