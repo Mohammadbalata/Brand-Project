@@ -567,14 +567,17 @@ class CitizenVerificationService
     }
 
 
-    private function seperateFullName(string $fullName): array
+    private function seperateFullName(?string $fullName): array
     {
+        if (!$fullName) {
+            return [];
+        }
         $names = explode(' ', $fullName);
         return [
-            'first_name' => $names[0],
-            'father_name' => $names[1],
-            'grandfather_name' => $names[2],
-            'last_name' => $names[3],
+            'first_name' => $names[0] ?? '',
+            'father_name' => $names[1] ?? '',
+            'grandfather_name' => $names[2] ?? '',
+            'last_name' => $names[3] ?? '',
         ];
     }
 }
