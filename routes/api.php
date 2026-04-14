@@ -75,10 +75,10 @@ Route::prefix('password')->group(function () {
 //     Route::post('/email/code', [VerifyEmailController::class, 'verifyEmailCode'])->middleware('throttle:3,1');
 // });
 
-// Route::prefix('otp')->group(function () {
-//     Route::post('/send', [VerifyPhoneController::class, 'sendOtp'])->middleware('throttle:3,1');
-//     Route::post('/verify', [VerifyPhoneController::class, 'verifyOtp'])->middleware('throttle:3,1');
-// });
+Route::prefix('otp')->group(function () {
+    Route::post('/send', [VerifyPhoneController::class, 'sendCode'])->middleware('throttle:3,1');
+    Route::post('/verify', [VerifyPhoneController::class, 'verifyCode'])->middleware('throttle:3,1');
+});
 
 
 Route::post('/contact-us', [ContactUsController::class, 'store'])->middleware('throttle:5,1');

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Citizen;
 use App\Models\Otp;
 
 class OtpService
@@ -11,7 +12,7 @@ class OtpService
         $code = rand(100000, 999999);
 
         return Otp::updateOrCreate(
-            ['phone' => $phone],
+            ['phone_number' => $phone],
             [
                 'code' => $code,
                 'expires_at' => now()->addMinutes(5),
@@ -22,7 +23,7 @@ class OtpService
 
     public function verify($phone, $code)
     {
-        $otp = Otp::where('phone', $phone)->first();
+        $otp = Otp::where('phone_number', $phone)->first();
 
         if (!$otp) return false;
 
@@ -34,6 +35,14 @@ class OtpService
             $otp->increment('attempts');
             return false;
         }
+
+        $citizen = Citizen::where('phone_number', $phone)->first();
+
+        if (!$citizen) return false;
+
+        $citizen->update([
+            'phone_verified_at' => now(),
+        ]);
 
         $otp->delete();
         return true;

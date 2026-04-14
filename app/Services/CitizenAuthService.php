@@ -28,24 +28,13 @@ class CitizenAuthService
             return errorResponse(__('app.api.messages.citizen_not_found'), 404);
         }
 
-        // $existingCitizenWithEmail = Citizen::where('email', $request->email)
-        //     ->where('id', '!=', $citizen->id)
-        //     ->first();
+        if ($citizen->phone_verified_at === null) {
+            return errorResponse(__('app.api.messages.phone_number_not_verified'), 400);
+        }
 
-        // if ($existingCitizenWithEmail) {
-        //     return errorResponse(
-        //         __('app.api.messages.email_already_registered'),
-        //         409
-        //     );
-        // }
-
-        // if ($citizen->email_verified_at === null) {
-        //     return errorResponse(__('app.api.messages.email_not_verified'), 400);
-        // }
-
-        // if ($citizen->email !== $request->email) {
-        //     return errorResponse(__('app.api.messages.email_not_match'), 400);
-        // }
+        if ($citizen->phone_number !== $request->phone_number) {
+            return errorResponse(__('app.api.messages.phone_number_not_match'), 400);
+        }
 
         if ($citizen->password) {
             return errorResponse(__('app.api.messages.citizen_already_registered'), 409);

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('otps', function (Blueprint $table) {
             $table->id();
-            $table->string('phone')->index();
+            $table->string('phone_number')->index();
             $table->string('code');
             $table->timestamp('expires_at');
             $table->unsignedTinyInteger('attempts')->default(0);

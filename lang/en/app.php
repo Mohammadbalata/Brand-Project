@@ -609,4 +609,8 @@ return [
     'your_reviews_so_far' => ':count field(s) reviewed by you',
     'download_file' => 'Download File',
     'cannot_verify_by' => 'Cannot verify — flagged by',
+
+    // SMS
+    'verify_phone_code_sent' => 'Your verification code is :code',
+
 ];

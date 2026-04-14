@@ -9,19 +9,19 @@ use Illuminate\Support\Facades\Storage;
 
 class DamageAttachmentService
 {
-    public function handleAll(DamageReport $report, $files, $replace = false)
+    public function handleAll(DamageReport $report, $request, $replace = false)
     {
-        $this->handleSingle($report, $files, 'before_damage_image', $replace);
-        $this->handleSingle($report, $files, 'after_damage_image', $replace);
-        $this->handleMultiple($report, $files, 'ownership_documents', $replace);
+        $this->handleSingle($report, $request, 'before_damage_image', 'before_damage_images', $replace);
+        $this->handleSingle($report, $request, 'after_damage_image', 'after_damage_images', $replace);
+        $this->handleMultiple($report, $request, 'ownership_documents', 'ownership_documents', false);
     }
 
-    private function handleSingle($report, $files, $key, $replace)
+    private function handleSingle($report, $request, $key, $folder, $replace)
     {
-        if (!$files->hasFile($key)) return;
+        if (!$request->hasFile($key)) return;
 
-        $file = $files->file($key);
-        $path = $file->store($key);
+        $file = $request->file($key);
+        $path = $file->store($folder, config('filesystems.default'));
 
         $this->store($report, $path, $file->getClientMimeType(), $key);
 
@@ -30,12 +30,12 @@ class DamageAttachmentService
         }
     }
 
-    private function handleMultiple($report, $files, $key, $replace)
+    private function handleMultiple($report, $request, $key, $folder, $replace)
     {
-        if (!$files->hasFile($key)) return;
+        if (!$request->hasFile($key)) return;
 
-        foreach ($files->file($key) as $file) {
-            $path = $file->store($key);
+        foreach ($request->file($key) as $file) {
+            $path = $file->store($folder, config('filesystems.default'));
 
             $this->store($report, $path, $file->getClientMimeType(), $key);
         }

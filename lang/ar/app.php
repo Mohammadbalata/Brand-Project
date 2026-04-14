@@ -408,6 +408,12 @@ return [
             'neighborhood_not_found' => 'الحي غير موجود',
             'municipality_not_found' => 'البلدية غير موجودة',
             'governorate_not_found' => 'المحافظة غير موجودة',
+
+            'phone_number_not_verified' => 'رقم الهاتف غير موثوق',
+            'phone_number_not_match' => 'رقم الهاتف غير صحيح',
+            
+
+            
         ],
 
         'validation_messages' => [
@@ -622,4 +628,7 @@ return [
     'your_reviews_so_far' => 'تمت مراجعة :count حقل بواسطتك',
     'download_file' => 'تحميل الملف',
     'cannot_verify_by' => 'لا يمكن التحقق — علّمه',
+
+    // SMS
+    'verify_phone_code_sent' => 'رمز التحقق الخاص بك هو :code',
 ];

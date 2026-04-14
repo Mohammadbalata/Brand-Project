@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Otp extends Model
 {
     protected $fillable = [
-        'phone',
+        'phone_number',
         'code',
         'expires_at',
         'attempts'
