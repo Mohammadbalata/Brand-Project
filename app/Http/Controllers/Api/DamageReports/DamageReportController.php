@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\DamageReports;
 use App\Http\Requests\DamageReports\CreateDamageReportRequest;
 use App\Http\Requests\DamageReports\UpdateDamageReportRequest;
 use App\Models\DamageReport;
-use App\Services\DamageReportService;
+use App\Services\DamageReports\DamageReportService;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Request;
 
