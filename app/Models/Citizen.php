@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable; // Needed for Sanctum login
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class Citizen extends Authenticatable
@@ -46,8 +45,6 @@ class Citizen extends Authenticatable
         'email_verification_code',
         'email_verification_expires_at',
         'email_verified_at',
-        'phone_verification_code',
-        'phone_verification_expires_at',
         'phone_verified_at',
     ];
 
@@ -112,5 +109,15 @@ class Citizen extends Authenticatable
     public function civilRegistry()
     {
         return $this->belongsTo(CivilRegistry::class, 'national_id', 'national_id');
+    }
+
+    public function isPhoneVerified()
+    {
+        return $this->phone_verified_at !== null;
+    }
+
+    public function isEmailVerified()
+    {
+        return $this->email_verified_at !== null;
     }
 }

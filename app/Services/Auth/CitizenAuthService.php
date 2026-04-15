@@ -21,12 +21,16 @@ class CitizenAuthService
             return errorResponse(__('app.api.messages.citizen_not_found'), 404);
         }
 
-        if ($citizen->phone_verified_at === null) {
-            return errorResponse(__('app.api.messages.phone_number_not_verified'), 400);
+        if ($citizen->phone_number && $citizen->phone_number !== $request->phone_number) {
+            return errorResponse(__('app.api.messages.phone_number_not_match'), 400);
         }
 
-        if ($citizen->phone_number !== $request->phone_number) {
-            return errorResponse(__('app.api.messages.phone_number_not_match'), 400);
+        if ($citizen->email && $citizen->email !== $request->email) {
+            return errorResponse(__('app.api.messages.email_not_match'), 400);
+        }
+
+        if (!($citizen->isPhoneVerified() || $citizen->isEmailVerified())) {
+            return errorResponse(__('app.api.messages.email_or_phone_number_must_be_verified'), 400);
         }
 
         if ($citizen->password) {

@@ -353,6 +353,7 @@ return [
     //Api Labels
     'api' => [
         'messages' => [
+            'email_or_phone_number_must_be_verified' => 'يجب التحقق من البريد الإلكتروني أو رقم الهاتف',
             'citizen_profile_retrieved_successfully' => 'تم الحصول على الملف الشخصي بنجاح',
             'my_damage_reports_retrieved_successfully' => 'تم الحصول على بلاغات الضرر الخاصة بك بنجاح',
             'citizen_profile_updated_successfully' => 'تم تحديث الملف الشخصي بنجاح',

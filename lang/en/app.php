@@ -354,6 +354,7 @@ return [
 
     'api' => [
         'messages' => [
+            'email_or_phone_number_must_be_verified' => 'Email or phone number must be verified',
             'citizen_profile_retrieved_successfully' => 'Citizen profile retrieved successfully',
             'my_damage_reports_retrieved_successfully' => 'My damage reports retrieved successfully',
             'citizen_profile_updated_successfully' => 'Citizen profile updated successfully',
