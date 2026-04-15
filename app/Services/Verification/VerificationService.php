@@ -2,7 +2,6 @@
 
 namespace App\Services\Verification;
 
-use App\Enums\VerificationChannels;
 use App\Models\VerificationCode;
 
 
@@ -12,7 +11,7 @@ class VerificationService
         protected VerificationChannelManager $manager
     ) {}
 
-    public function send(VerificationChannels $type, string $target): void
+    public function send(string $type, string $national_id, string $target): void
     {
         $code = rand(100000, 999999);
 
@@ -24,15 +23,15 @@ class VerificationService
         ]);
 
         $this->manager->channel($type)->send($target, $code);
+        $this->manager->channel($type)->saveTarget($national_id, $target);
     }
 
-    public function verify(VerificationChannels $type, string $target, string $code): bool
+    public function verify(string $type, string $target, string $code): bool
     {
         $record = VerificationCode::where([
             'type' => $type,
             'target' => $target,
-            'code' => $code
-        ])->first();
+        ])->latest()->first();
 
         if (!$record) return false;
 
@@ -40,7 +39,7 @@ class VerificationService
 
         if ($record->attempts >= 5) return false;
 
-        if ($record->code != $code) {
+        if ($record->code !== $code) {
             $record->increment('attempts');
             return false;
         }

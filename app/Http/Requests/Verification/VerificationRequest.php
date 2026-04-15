@@ -65,8 +65,8 @@ class VerificationRequest extends FormRequest
     {
         return match ($this->type) {
             VerificationChannels::email->value => 'required|string|email|unique:citizens,email,' . $this->national_id . ',national_id',
-            VerificationChannels::sms->value => 'required|string|phone|unique:citizens,phone_number,' . $this->national_id . ',national_id',
-            VerificationChannels::whatsapp->value => 'required|string|phone|unique:citizens,whatsapp_number,' . $this->national_id . ',national_id',
+            VerificationChannels::sms->value => 'required|string|unique:citizens,phone_number,' . $this->national_id . ',national_id',
+            VerificationChannels::whatsapp->value => 'required|string|unique:citizens,whatsapp_number,' . $this->national_id . ',national_id',
         };
     }
 }

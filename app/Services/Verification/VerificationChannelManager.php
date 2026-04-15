@@ -9,12 +9,12 @@ use App\Services\Verification\Channels\WhatsAppVerificationChannel;
 
 class VerificationChannelManager
 {
-    public function channel(VerificationChannels $type)
+    public function channel(string $type)
     {
         return match ($type) {
-            VerificationChannels::email => app(EmailVerificationChannel::class),
-            VerificationChannels::sms  => app(SmsVerificationChannel::class),
-            // VerificationChannels::whatsapp  => app(WhatsAppVerificationChannel::class),
+            VerificationChannels::email->value => app(EmailVerificationChannel::class),
+            VerificationChannels::sms->value  => app(SmsVerificationChannel::class),
+            // VerificationChannels::whatsapp->value  => app(WhatsAppVerificationChannel::class),
             default => throw new \Exception("Unsupported channel"),
         };
     }

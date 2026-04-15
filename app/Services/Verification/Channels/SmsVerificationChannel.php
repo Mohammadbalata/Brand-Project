@@ -17,6 +17,17 @@ class SmsVerificationChannel implements VerificationChannelInterface
         $this->smsService->sendVerifyPhoneCode($target, $code);
     }
 
+    public function saveTarget(string $national_id, string $target): void
+    {
+        $citizen = Citizen::where('national_id', $national_id)->first();
+        if (!$citizen) {
+            return;
+        }
+        $citizen->update([
+            'phone_number' => $target,
+        ]);
+    }
+
     public function markAsVerified(string $target): void
     {
         $citizen = Citizen::where('phone_number', $target)->first();

@@ -22,7 +22,7 @@ class VerificationController extends Controller
             return errorResponse(__('app.api.messages.citizen_not_found'), 404);
         }
 
-        $this->verificationService->send($request->type, $request->target);
+        $this->verificationService->send($request->type, $request->national_id, $request->target);
 
         return successResponse(
             __('app.api.messages.verification_code_sent'),

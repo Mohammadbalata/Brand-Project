@@ -6,5 +6,7 @@ interface VerificationChannelInterface
 {
     public function send(string $target, string $code): void;
 
+    public function saveTarget(string $national_id, string $target): void;
+
     public function markAsVerified(string $target): void;
 }

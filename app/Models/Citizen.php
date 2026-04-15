@@ -119,4 +119,9 @@ class Citizen extends Authenticatable
     {
         return $this->email_verified_at !== null;
     }
+
+    public function isWhatsappVerified()
+    {
+        return $this->whatsapp_verified_at !== null;
+    }
 }

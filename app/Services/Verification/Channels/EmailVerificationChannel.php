@@ -18,6 +18,17 @@ class EmailVerificationChannel implements VerificationChannelInterface
         $this->mailService->sendVerifyEmailCodeMail($target, $code);
     }
 
+    public function saveTarget(string $national_id, string $target): void
+    {
+        $citizen = Citizen::where('national_id', $national_id)->first();
+        if (!$citizen) {
+            return;
+        }
+        $citizen->update([
+            'email' => $target,
+        ]);
+    }
+
     public function markAsVerified(string $target): void
     {
         $citizen = Citizen::where('email', $target)->first();
