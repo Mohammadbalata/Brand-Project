@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Citizens\AuthController;
 use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\Citizens\PasswordController;
+use App\Http\Controllers\Api\Citizens\VerificationController;
 use App\Http\Controllers\Api\Citizens\VerifyEmailController;
 use App\Http\Controllers\Api\Citizens\VerifyPhoneController;
 use App\Http\Controllers\Api\Complaints\ComplaintController;
@@ -78,6 +79,11 @@ Route::prefix('verify')->group(function () {
 Route::prefix('otp')->group(function () {
     Route::post('/send', [VerifyPhoneController::class, 'sendCode'])->middleware('throttle:3,1');
     Route::post('/verify', [VerifyPhoneController::class, 'verifyCode'])->middleware('throttle:3,1');
+});
+
+Route::prefix('verification')->group(function () {
+    Route::post('/send', [VerificationController::class, 'sendCode'])->middleware('throttle:3,1');
+    Route::post('/verify', [VerificationController::class, 'verifyCode'])->middleware('throttle:3,1');
 });
 
 

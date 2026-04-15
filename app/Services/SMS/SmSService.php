@@ -4,7 +4,7 @@ namespace App\Services\SMS;
 
 use Illuminate\Support\Facades\Http;
 
-class SMSService
+class SmSService
 {
     protected $baseUrl;
     protected $username;
@@ -17,9 +17,8 @@ class SMSService
         $this->password = config('services.sms.password');
     }
 
-    public function sendOtp($phone, $code)
+    public function send(string $phone, string $message)
     {
-        $message = __('app.verify_phone_code_message', ['code' => $code]);
         return Http::get("{$this->baseUrl}/sendbulksms.php", [
             'user_name' => $this->username,
             'user_pass' => $this->password,
@@ -28,5 +27,11 @@ class SMSService
             'type' => 0,
             'text' => $message,
         ])->body();
+    }
+
+    public function sendVerifyPhoneCode($phone, $code)
+    {
+        $message = __('app.verify_phone_code_message', ['code' => $code]);
+        return $this->send($phone, $message);
     }
 }

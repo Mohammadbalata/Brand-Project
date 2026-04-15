@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Api\Citizens;
 use App\Http\Controllers\Controller;
 use App\Models\Citizen;
 use App\Services\SMS\OtpService;
-use App\Services\SMS\SMSService;
+use App\Services\SMS\SmSService;
 use Illuminate\Http\Request;
 
 class VerifyPhoneController extends Controller
 {
     public function __construct(
-        protected SMSService $smsService,
+        protected SmSService $smsService,
         protected OtpService $otpService
     ) {}
 
@@ -30,7 +30,7 @@ class VerifyPhoneController extends Controller
 
         $otp = $this->otpService->generate($request->phone_number);
 
-        $this->smsService->sendOtp($request->phone_number, $otp->code);
+        $this->smsService->sendVerifyPhoneCode($request->phone_number, $otp->code);
 
         $citizen->update([
             'phone_number' => $request->phone_number,
