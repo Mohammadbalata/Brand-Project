@@ -24,7 +24,7 @@ class VerificationRequest extends FormRequest
     {
         return [
             'national_id' => 'required|string',
-            'type' => 'required|in:' . VerificationChannels::email->value . ',' . VerificationChannels::sms->value . ',' . VerificationChannels::whatsapp->value,
+            'type' => 'required|in:' . VerificationChannels::getImplodedArray(),
             'target' => $this->getTargetValidationRule(),
         ];
     }
@@ -34,8 +34,11 @@ class VerificationRequest extends FormRequest
         return [
             'national_id.required' => __('app.api.messages.national_id_required'),
             'type.required' => __('app.api.messages.type_required'),
+            'type.in' => __('app.api.validation_messages.invalid_type'),
             'target.required' => $this->getTargetRequiredMessage(),
             'target.unique' => $this->getTargetUniqueMessage(),
+            'target.email' => __('app.api.validation_messages.email_invalid'),
+            'target.regex' => __('app.api.validation_messages.invalid_number_format'),
         ];
     }
 
@@ -64,9 +67,26 @@ class VerificationRequest extends FormRequest
     public function getTargetValidationRule()
     {
         return match ($this->type) {
-            VerificationChannels::email->value => 'required|string|email|unique:citizens,email,' . $this->national_id . ',national_id',
-            VerificationChannels::sms->value => 'required|string|unique:citizens,phone_number,' . $this->national_id . ',national_id',
-            VerificationChannels::whatsapp->value => 'required|string|unique:citizens,whatsapp_number,' . $this->national_id . ',national_id',
+            VerificationChannels::email->value => [
+                'required',
+                'string',
+                'email',
+                'unique:citizens,email,' . $this->national_id . ',national_id',
+            ],
+
+            VerificationChannels::sms->value => [
+                'required',
+                'string',
+                'regex:/^(059|056)\d{7}$/',
+                'unique:citizens,phone_number,' . $this->national_id . ',national_id',
+            ],
+
+            VerificationChannels::whatsapp->value => [
+                'required',
+                'string',
+                'regex:/^\+[1-9]\d{7,14}$/',
+                'unique:citizens,whatsapp_number,' . $this->national_id . ',national_id',
+            ],
         };
     }
 }

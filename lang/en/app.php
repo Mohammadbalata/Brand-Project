@@ -448,6 +448,11 @@ return [
             'email_already_registered' => 'Email already registered',
             'whatsapp_number_already_registered' => 'Whatsapp number already registered',
             'data_already_registered' => 'Data already registered',
+            'code_required' => 'Code is required',
+            'code_min' => 'Code must be 6 digits',
+            'code_max' => 'Code must be 6 digits',
+            'invalid_number_format' => 'Invalid number format',
+            'invalid_type' => 'Invalid Type'
         ],
     ],
     'spatial_correction_requests' => 'Spatial Correction Requests',
@@ -589,7 +594,7 @@ return [
     'general_supervisor' => 'General Supervisor',
 
     // Complaint Notifications
-    'complaint_ownership_taken' => 'Complaint assigned to you successfully.',
+    'complaint_ownership_taken' => 'Complaint assign    ed to you successfully.',
     'complaint_responded_successfully' => 'Complaint resolved successfully.',
     'complaint_rejected_successfully' => 'Complaint rejected.',
     'complaint_escalated_successfully' => 'Complaint escalated successfully.',

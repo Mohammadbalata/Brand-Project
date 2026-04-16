@@ -449,6 +449,12 @@ return [
             'email_already_registered' => 'البريد الإلكتروني مسجل بالفعل',
             'whatsapp_number_already_registered' => 'رقم الواتساب مسجل بالفعل',
             'data_already_registered' => 'البيانات مسجلة بالفعل',
+            'code_required' => 'الرمز مطلوب',
+            'code_min' => 'الرمز يجب أن يكون 6 أرقام',
+            'code_max' => 'الرمز يجب أن يكون 6 أرقام',
+            'invalid_number_format' => 'الرقم غير صحيح',
+            'invalid_type' => 'نوع خاطئ'
+
         ],
     ],
     'spatial_correction_requests' => 'طلبات التصحيح المكاني',
