@@ -4,13 +4,11 @@ use App\Http\Controllers\Api\Citizens\AuthController;
 use App\Http\Controllers\Api\Citizens\CitizenProfileController;
 use App\Http\Controllers\Api\Citizens\CitizenVerificationController;
 use App\Http\Controllers\Api\Citizens\PasswordController;
-use App\Http\Controllers\Api\Citizens\VerifyEmailController;
-use App\Http\Controllers\Api\Citizens\VerifyPhoneController;
+use App\Http\Controllers\Api\Citizens\VerificationController;
 use App\Http\Controllers\Api\Complaints\ComplaintController;
 use App\Http\Controllers\Api\ContactUs\ContactUsController;
 use App\Http\Controllers\Api\DamageReports\DamageReportController;
 use App\Http\Controllers\Api\Locations\LocationController;
-use App\Http\Controllers\Api\Neighborhoods\NeighborhoodController;
 use App\Http\Controllers\Api\NoteReplies\NoteReplyController;
 use App\Models\Citizen;
 use Illuminate\Http\Request;
@@ -70,19 +68,13 @@ Route::prefix('password')->group(function () {
 });
 
 
-Route::prefix('verify')->group(function () {
-    Route::post('/email', [VerifyEmailController::class, 'verifyEmail'])->middleware('throttle:3,1');
-    Route::post('/email/code', [VerifyEmailController::class, 'verifyEmailCode'])->middleware('throttle:3,1');
-});
-
-Route::prefix('otp')->group(function () {
-    Route::post('/send', [VerifyPhoneController::class, 'sendCode'])->middleware('throttle:3,1');
-    Route::post('/verify', [VerifyPhoneController::class, 'verifyCode'])->middleware('throttle:3,1');
+Route::prefix('verification')->group(function () {
+    Route::post('/send', [VerificationController::class, 'sendCode'])->middleware('throttle:3,1');
+    Route::post('/verify', [VerificationController::class, 'verifyCode'])->middleware('throttle:3,1');
 });
 
 
 Route::post('/contact-us', [ContactUsController::class, 'store'])->middleware('throttle:5,1');
-
 
 Route::post('/delete-citizen', function (Request $request) {
     $request->validate([

@@ -42,10 +42,9 @@ class Citizen extends Authenticatable
         'status',
         'verification_status',
         'current_location',
-        'email_verification_code',
-        'email_verification_expires_at',
         'email_verified_at',
         'phone_verified_at',
+        'whatsapp_verified_at',
     ];
 
     /**
@@ -119,5 +118,10 @@ class Citizen extends Authenticatable
     public function isEmailVerified()
     {
         return $this->email_verified_at !== null;
+    }
+
+    public function isWhatsappVerified()
+    {
+        return $this->whatsapp_verified_at !== null;
     }
 }

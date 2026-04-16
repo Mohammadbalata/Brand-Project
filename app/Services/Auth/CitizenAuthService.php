@@ -21,16 +21,20 @@ class CitizenAuthService
             return errorResponse(__('app.api.messages.citizen_not_found'), 404);
         }
 
-        if ($citizen->phone_number && $citizen->phone_number !== $request->phone_number) {
-            return errorResponse(__('app.api.messages.phone_number_not_match'), 400);
-        }
-
-        if ($citizen->email && $citizen->email !== $request->email) {
+        if ($request->email && $citizen->isEmailVerified() && $citizen->email !== $request->email) {
             return errorResponse(__('app.api.messages.email_not_match'), 400);
         }
 
-        if (!($citizen->isPhoneVerified() || $citizen->isEmailVerified())) {
-            return errorResponse(__('app.api.messages.email_or_phone_number_must_be_verified'), 400);
+        if ($request->phone_number && $citizen->isPhoneVerified() && $citizen->phone_number !== $request->phone_number) {
+            return errorResponse(__('app.api.messages.phone_number_not_match'), 400);
+        }
+
+        if ($request->whatsapp_number && $citizen->isWhatsappVerified() && $citizen->whatsapp_number !== $request->whatsapp_number) {
+            return errorResponse(__('app.api.messages.whatsapp_number_not_match'), 400);
+        }
+
+        if (!($citizen->isPhoneVerified() || $citizen->isEmailVerified() || $citizen->isWhatsappVerified())) {
+            return errorResponse(__('app.api.messages.email_or_phone_number_or_whatsapp_number_must_be_verified'), 400);
         }
 
         if ($citizen->password) {
@@ -54,10 +58,10 @@ class CitizenAuthService
                 'avatar' => $path ?? $citizen->avatar,
                 'password' => Hash::make($request->password),
                 'family_members_number' => (int) $request->family_members_number,
-                'email' => $request->email,
+                'email' => $request->email ?? $citizen->email,
                 // 'full_name' => "{$request->first_name} {$request->father_name} {$request->grandfather_name} {$request->family_name}",
-                'phone_number' => $request->phone_number,
-                'whatsapp_number' => $request->whatsapp_number,
+                'phone_number' => $request->phone_number ?? $citizen->phone_number,
+                'whatsapp_number' => $request->whatsapp_number ?? $citizen->whatsapp_number,
                 'alternate_phone_number' => $request->alternate_phone_number,
                 'verification_status' => CitizenVerificationStatus::QUESTIONS_VERIFIED,
             ]);

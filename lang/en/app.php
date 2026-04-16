@@ -354,7 +354,7 @@ return [
 
     'api' => [
         'messages' => [
-            'email_or_phone_number_must_be_verified' => 'Email or phone number must be verified',
+            'email_or_phone_number_or_whatsapp_number_must_be_verified' => 'Email or phone number or whatsapp number must be verified',
             'citizen_profile_retrieved_successfully' => 'Citizen profile retrieved successfully',
             'my_damage_reports_retrieved_successfully' => 'My damage reports retrieved successfully',
             'citizen_profile_updated_successfully' => 'Citizen profile updated successfully',
@@ -364,6 +364,7 @@ return [
             'damage_report_not_found' => 'Damage report not found',
             'unable_to_login' => 'This account is not active',
             'invalid_location' => 'Invalid location',
+            'already_verified' => 'Already verified',
             'reset_password_email_sent' => 'Reset password email sent',
             'invalid_or_expired_token' => 'Invalid or expired token',
             'password_reset_successful' => 'Password reset successful',
@@ -375,6 +376,10 @@ return [
             'email_not_match' => 'Email not match',
             'server_error' => 'Server error',
             'email_already_verified' => 'Email already verified',
+            'verification_code_sent' => 'Verification Code Sent',
+            'verification_code_verified' => 'Verification Code Verified',
+            'invalid_verification_code' => 'Invalid Verification Code',
+            'verification_code_expired' => 'Verification Code Expired',
 
             'citizen_not_found' => 'Citizen not found',
             'citizen_already_registered' => 'Citizen already registered',

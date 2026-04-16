@@ -353,7 +353,7 @@ return [
     //Api Labels
     'api' => [
         'messages' => [
-            'email_or_phone_number_must_be_verified' => 'يجب التحقق من البريد الإلكتروني أو رقم الهاتف',
+            'email_or_phone_number_or_whatsapp_number_must_be_verified' => 'يجب التحقق من البريد الإلكتروني أو رقم الهاتف أو رقم الواتساب',
             'citizen_profile_retrieved_successfully' => 'تم الحصول على الملف الشخصي بنجاح',
             'my_damage_reports_retrieved_successfully' => 'تم الحصول على بلاغات الضرر الخاصة بك بنجاح',
             'citizen_profile_updated_successfully' => 'تم تحديث الملف الشخصي بنجاح',
@@ -362,6 +362,11 @@ return [
             'damage_report_retrieved_successfully' => 'تم الحصول على بلاغ الضرر بنجاح',
             'damage_report_not_found' => 'بلاغ الضرر غير موجود',
             'unable_to_login' => 'هذا الحساب غير نشط',
+            'verification_code_verified' => 'تم التحقق من رمز التحقق بنجاح',
+            'invalid_verification_code' => 'رمز التحقق غير صحيح',
+            'verification_code_expired' => 'رمز التحقق منتهي الصلاحية',
+            'already_verified' => 'تم التحقق مسبقاً',
+
             'citizen_email_already_exists' => 'البريد الإلكتروني موجود بالفعل',
             'too_many_requests' => 'عدد المحاولات كبير. حاول مرة أخرى لاحقاً.',
             'endpoint_not_found' => 'المسار غير موجود',
@@ -409,7 +414,7 @@ return [
             'neighborhood_not_found' => 'الحي غير موجود',
             'municipality_not_found' => 'البلدية غير موجودة',
             'governorate_not_found' => 'المحافظة غير موجودة',
-
+            'verification_code_sent' => 'تم ارسال الرمز',
             'phone_number_not_verified' => 'رقم الهاتف غير موثوق',
             'phone_number_not_match' => 'رقم الهاتف غير صحيح',
             'verify_phone_code_sent' => 'تم إرسال رمز التحقق من الهاتف بنجاح',
