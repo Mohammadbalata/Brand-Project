@@ -3,15 +3,16 @@
 namespace App\Services\Verification;
 
 use App\Models\VerificationCode;
-
+use App\Repositories\CitizenRepository;
 
 class VerificationService
 {
     public function __construct(
-        protected VerificationChannelManager $manager
+        protected VerificationChannelManager $manager,
+        protected CitizenRepository $citizenRepository
     ) {}
 
-    public function send(string $type, string $national_id, string $target): void
+    public function send(string $national_id, string $type, string $target): void
     {
         $code = rand(100000, 999999);
 

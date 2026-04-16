@@ -365,6 +365,7 @@ return [
             'verification_code_verified' => 'تم التحقق من رمز التحقق بنجاح',
             'invalid_verification_code' => 'رمز التحقق غير صحيح',
             'verification_code_expired' => 'رمز التحقق منتهي الصلاحية',
+            'already_verified' => 'تم التحقق مسبقاً',
 
             'citizen_email_already_exists' => 'البريد الإلكتروني موجود بالفعل',
             'too_many_requests' => 'عدد المحاولات كبير. حاول مرة أخرى لاحقاً.',
