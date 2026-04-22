@@ -207,8 +207,8 @@ class CitizenVerificationService
         if ($person->birth_date) {
             $questions[] = [
                 'key'         => "personal_{$person->id}_bd",
-                'question'    => 'ما هو تاريخ ميلادك؟ (يوم/شهر/سنة)',
-                'en_question' => 'What is your birth date? (DD/MM/YYYY)',
+                'question'    => 'ما هو تاريخ ميلادك؟ (شهر/يوم/سنة)',
+                'en_question' => 'What is your birth date? (mm/dd/yyyy)',
             ];
         }
 
@@ -245,8 +245,8 @@ class CitizenVerificationService
                 if ($son->birth_date) {
                     $questions[] = [
                         'key'         => "son_{$index}_{$son->id}_bd",
-                        'question'    => "ما هو تاريخ ميلاد ابنك {$son->first_name}؟ (يوم/شهر/سنة)",
-                        'en_question' => "What is the birth date of your son ({$son->first_name})? (DD/MM/YYYY)",
+                        'question'    => "ما هو تاريخ ميلاد ابنك {$son->first_name}؟ (شهر/يوم/سنة)",
+                        'en_question' => "What is the birth date of your son ({$son->first_name})? (mm/dd/yyyy)",
                     ];
                 }
             }
@@ -264,8 +264,8 @@ class CitizenVerificationService
                 if ($daughter->birth_date) {
                     $questions[] = [
                         'key'         => "daughter_{$index}_{$daughter->id}_bd",
-                        'question'    => "ما هو تاريخ ميلاد ابنتك {$daughter->first_name}؟ (يوم/شهر/سنة)",
-                        'en_question' => "What is the birth date of your daughter ({$daughter->first_name})? (DD/MM/YYYY)",
+                        'question'    => "ما هو تاريخ ميلاد ابنتك {$daughter->first_name}؟ (شهر/يوم/سنة)",
+                        'en_question' => "What is the birth date of your daughter ({$daughter->first_name})? (mm/dd/yyyy)",
                     ];
                 }
             }
@@ -303,8 +303,8 @@ class CitizenVerificationService
         if ($spouse->birth_date) {
             $questions[] = [
                 'key'         => "spouse_{$spouse->id}_bd",
-                'question'    => 'ما هو تاريخ ميلاد زوجك/زوجتك؟ (يوم/شهر/سنة)',
-                'en_question' => "What is the birth date of your spouse ({$spouse->first_name})? (DD/MM/YYYY)",
+                'question'    => 'ما هو تاريخ ميلاد زوجك/زوجتك؟ (شهر/يوم/سنة)',
+                'en_question' => "What is the birth date of your spouse ({$spouse->first_name})? (mm/dd/yyyy)",
             ];
         }
     }
@@ -331,8 +331,8 @@ class CitizenVerificationService
             if ($father->birth_date) {
                 $questions[] = [
                     'key'         => "father_{$father->id}_bd",
-                    'question'    => 'ما هو تاريخ ميلاد والدك؟ (يوم/شهر/سنة)',
-                    'en_question' => "What is the birth date of your father ({$father->first_name})? (DD/MM/YYYY)",
+                    'question'    => 'ما هو تاريخ ميلاد والدك؟ (شهر/يوم/سنة)',
+                    'en_question' => "What is the birth date of your father ({$father->first_name})? (mm/dd/yyyy)",
                 ];
             }
         }
@@ -349,8 +349,8 @@ class CitizenVerificationService
             if ($mother->birth_date) {
                 $questions[] = [
                     'key'         => "mother_{$mother->id}_bd",
-                    'question'    => 'ما هو تاريخ ميلاد والدتك؟ (يوم/شهر/سنة)',
-                    'en_question' => "What is the birth date of your mother ({$mother->first_name})? (DD/MM/YYYY)",
+                    'question'    => 'ما هو تاريخ ميلاد والدتك؟ (شهر/يوم/سنة)',
+                    'en_question' => "What is the birth date of your mother ({$mother->first_name})? (mm/dd/yyyy)",
                 ];
             }
         }
@@ -397,8 +397,8 @@ class CitizenVerificationService
                 if ($sibling->birth_date) {
                     $questions[] = [
                         'key'         => "sibling_{$index}_{$sibling->id}_bd",
-                        'question'    => "ما هو تاريخ ميلاد {$siblingArabic} {$sibling->first_name}؟ (يوم/شهر/سنة)",
-                        'en_question' => "What is the birth date of your {$siblingType} ({$sibling->first_name})? (DD/MM/YYYY)",
+                        'question'    => "ما هو تاريخ ميلاد {$siblingArabic} {$sibling->first_name}؟ (شهر/يوم/سنة)",
+                        'en_question' => "What is the birth date of your {$siblingType} ({$sibling->first_name})? (mm/dd/yyyy)",
                     ];
                 }
             }

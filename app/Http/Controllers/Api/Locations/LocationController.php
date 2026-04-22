@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\Locations;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\LandmarkCollection;
 use App\Models\Governorate;
+use App\Models\Landmark;
 use App\Models\Municipality;
 use App\Models\Neighborhood;
 use Illuminate\Http\Request;
@@ -81,26 +83,38 @@ class LocationController extends Controller
 
     public function getLanmarksOfNeighborhood(Request $request)
     {
-        $request->validate([
-            'neighborhood_id' => 'required|integer|exists:neighborhoods,id'
+        $validated = $request->validate([
+            'neighborhood_id' => 'required|exists:neighborhoods,id',
+            'search' => 'nullable|string|max:255',
+            'per_page' => 'nullable|integer|min:1|max:100',
+            'page' => 'nullable|integer|min:1',
         ]);
 
-        $neighborhood = Neighborhood::find($request->neighborhood_id);
+        $perPage = $validated['per_page'] ?? 10;
+        $page = $validated['page'] ?? 1;
+        $neighborhoodId = $validated['neighborhood_id'];
+        $search = $validated['search'] ?? null;
 
-        if (!$neighborhood) {
-            return errorResponse(__('app.api.messages.neighborhood_not_found'), 401);
-        }
+        $landmarkIds = Cache::remember(
+            "landmarks:neighborhood:{$neighborhoodId}:ids",
+            now()->addMinutes(30),
+            fn() => Landmark::where('neighborhood_id', $neighborhoodId)->pluck('id')
+        );
 
-        $landmarks = Cache::get('landmarks_of_neighborhood_' . $request->neighborhood_id);
-        if (!$landmarks) {
-            $landmarks = $neighborhood->landmarks()->select('id', 'name', 'latitude', 'longitude')->get();
-            Cache::put('landmarks_of_neighborhood_' . $request->neighborhood_id, $landmarks, now()->addDay());
-        }
+        $query = Landmark::query()
+            ->whereIn('id', $landmarkIds)
+            ->select('id', 'name', 'latitude', 'longitude')
+            ->when($search, function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            });
+
+        $landmarks = $query->paginate($perPage, ['*'], 'page', $page);
+
         return jsonResponse(
             true,
             200,
             __('app.api.messages.landmarks_retrieved_successfully'),
-            ['landmarks' => $landmarks],
+            ['landmarks' => new LandmarkCollection($landmarks)]
         );
     }
 
