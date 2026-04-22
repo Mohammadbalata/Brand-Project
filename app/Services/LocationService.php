@@ -97,7 +97,7 @@ class LocationService
     {
         return [
             'accommodation_place' => 'outside_gaza',
-            'address' => $data['address'] ,
+            'address' => $data['address'] ?? data_get($existingLocation, 'address'),
         ];
     }
 }

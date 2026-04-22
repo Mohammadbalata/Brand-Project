@@ -3,17 +3,15 @@
 namespace App\Services;
 
 use App\Enums\CitizenVerificationStatus;
-use App\Filament\Resources\Citizens\CitizenResource;
 use App\Http\Requests\Citizen\UpdateCitizenProfileRequest;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use App\Http\Requests\Citizen\UpdateCurrentLocationRequest;
+use App\Http\Resources\CitizenResource;
 use App\Models\Citizen;
 
 class CitizenProfileService
 {
-
-    public function __construct(protected LocationService $locationService) {}
 
     public function getCitizenProfile($citizen)
     {
@@ -78,7 +76,7 @@ class CitizenProfileService
                 true,
                 200,
                 __('app.api.messages.current_location_updated_successfully'),
-                ['citizen' => $citizen]
+                ['citizen' => CitizenResource::make($citizen)]
             );
         }
 
@@ -104,13 +102,19 @@ class CitizenProfileService
             'longitude' => $request->longitude,
             'address' => $request->address,
         ]);
-
         $citizen->save();
+
+        $citizen->load(
+            'governorate:id,name',
+            'municipality:id,name,governorate_id',
+            'neighborhood:id,name,municipality_id',
+            'landmark:id,name,neighborhood_id'
+        );
         return jsonResponse(
             true,
             200,
             __('app.api.messages.current_location_updated_successfully'),
-            ['citizen' => $citizen]
+            ['citizen' => CitizenResource::make($citizen)]
         );
     }
 
