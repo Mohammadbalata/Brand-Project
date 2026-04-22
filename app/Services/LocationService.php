@@ -96,10 +96,8 @@ class LocationService
     public function buildPayloadForOutsideGaza(array $data, $existingLocation = null): array
     {
         return [
-            'accommodation_type' => 'outside_gaza',
-            'address' => $data['address'] ?? data_get($existingLocation, 'address'),
-            'created_at' => data_get($existingLocation, 'created_at', now()),
-            'updated_at' => now(),
+            'accommodation_place' => 'outside_gaza',
+            'address' => $data['address'] ,
         ];
     }
 }

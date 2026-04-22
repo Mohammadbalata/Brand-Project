@@ -41,7 +41,14 @@ class Citizen extends Authenticatable
         'marital_status',
         'status',
         'verification_status',
-        'current_location',
+        'accommodation_place',
+        'governorate_id',
+        'municipality_id',
+        'neighborhood_id',
+        'landmark_id',
+        'latitude',
+        'longitude',
+        'address',
         'email_verified_at',
         'phone_verified_at',
         'whatsapp_verified_at',
@@ -100,6 +107,26 @@ class Citizen extends Authenticatable
     public function complaints()
     {
         return $this->hasMany(Complaint::class);
+    }
+
+    public function governorate()
+    {
+        return $this->belongsTo(Governorate::class);
+    }
+
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class);
+    }
+
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
+    }
+
+    public function landmark()
+    {
+        return $this->belongsTo(Landmark::class);
     }
 
     /**
