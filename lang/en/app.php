@@ -346,6 +346,11 @@ return [
     'other_room_type' => 'Other Room Type',
     'construction_type' => 'Construction Type',
     'export_damage_report' => 'Export Damage Report',
+    'additional_permissions' => 'Additional Permissions',
+    'additional_permissions_hint' => 'Permissions granted to this user on top of their role. Role-inherited permissions are shown disabled.',
+    'custom_permissions' => 'Custom Permissions',
+    'inherited_from_role' => 'Inherited from role',
+    'super_admin_has_all_permissions' => 'Super admin already has all permissions.',
 
     'preaproval' => 'Preaproval',
     'rejection' => 'Rejection',

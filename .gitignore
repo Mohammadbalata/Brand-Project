@@ -24,3 +24,4 @@ Homestead.yaml
 Thumbs.db
 *:Zone.Identifier
 /database/data
+.claude/
