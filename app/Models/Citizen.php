@@ -6,6 +6,7 @@ use App\Enums\CitizenStatus;
 use App\Enums\CitizenVerificationStatus;
 use App\Enums\GenderStatus;
 use App\Enums\MaritalStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable; // Needed for Sanctum login
 use Illuminate\Notifications\Notifiable;
@@ -94,6 +95,23 @@ class Citizen extends Authenticatable
         }
 
         return Storage::url($this->avatar);
+    }
+
+    // ── Scopes ──
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->is_super_admin) {
+            return $query;
+        }
+
+        $neighborhoodIds = $user->getAssignedNeighborhoodIds();
+
+        if ($neighborhoodIds->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereIn('neighborhood_id', $neighborhoodIds);
     }
 
     /**

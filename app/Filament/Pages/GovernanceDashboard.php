@@ -7,6 +7,8 @@ use App\Enums\FieldTaskStatus;
 use App\Models\DamageReport;
 use App\Models\FieldTask;
 use App\Models\GisFlag;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -32,6 +34,38 @@ class GovernanceDashboard extends BaseDashboard
         ];
     }
 
+    protected function baseReportQuery(): Builder
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        if ($user->is_super_admin) {
+            return DamageReport::query();
+        }
+
+        return DamageReport::visibleTo($user);
+    }
+
+    protected function baseFieldTaskQuery(): Builder
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        if ($user->is_super_admin) {
+            return FieldTask::query();
+        }
+
+        $neighborhoodIds = $user->getAssignedNeighborhoodIds();
+
+        if ($neighborhoodIds->isEmpty()) {
+            return FieldTask::whereRaw('1 = 0');
+        }
+
+        return FieldTask::whereHas('damageReport', fn (Builder $q) =>
+            $q->whereIn('neighborhood_id', $neighborhoodIds)
+        );
+    }
+
     public function getViewData(): array
     {
         return [
@@ -40,9 +74,9 @@ class GovernanceDashboard extends BaseDashboard
             'gisConflictRate' => $this->getGisConflictRate(),
             'escalationStats' => $this->getEscalationStats(),
             'qcSamplingRate' => config('governance.qc_sampling_rate', 7),
-            'totalReports' => DamageReport::count(),
-            'totalFieldTasks' => FieldTask::count(),
-            'overdueFieldTasks' => FieldTask::where('sla_violated', true)->count(),
+            'totalReports' => $this->baseReportQuery()->count(),
+            'totalFieldTasks' => $this->baseFieldTaskQuery()->count(),
+            'overdueFieldTasks' => $this->baseFieldTaskQuery()->where('sla_violated', true)->count(),
             'reportsTrend' => $this->getReportsTrend(),
             'damageLevelDistribution' => $this->getDamageLevelDistribution(),
             'neighborhoodDistribution' => $this->getNeighborhoodDistribution(),
@@ -55,7 +89,7 @@ class GovernanceDashboard extends BaseDashboard
         foreach (DamageReportStatus::cases() as $status) {
             $counts[$status->value] = [
                 'label' => $status->getLabel(),
-                'count' => DamageReport::where('status', $status->value)->count(),
+                'count' => $this->baseReportQuery()->where('status', $status->value)->count(),
                 'color' => $status->getColor(),
             ];
         }
@@ -64,9 +98,9 @@ class GovernanceDashboard extends BaseDashboard
 
     protected function getSlaPerformance(): array
     {
-        $totalTasks = FieldTask::count();
-        $violatedTasks = FieldTask::where('sla_violated', true)->count();
-        $completedOnTime = FieldTask::whereIn('status', [
+        $totalTasks = $this->baseFieldTaskQuery()->count();
+        $violatedTasks = $this->baseFieldTaskQuery()->where('sla_violated', true)->count();
+        $completedOnTime = $this->baseFieldTaskQuery()->whereIn('status', [
             FieldTaskStatus::COMPLETED->value,
             FieldTaskStatus::APPROVED->value,
         ])->where('sla_violated', false)->count();
@@ -81,8 +115,23 @@ class GovernanceDashboard extends BaseDashboard
 
     protected function getGisConflictRate(): array
     {
-        $totalReports = DamageReport::count();
-        $flaggedReports = GisFlag::distinct('damage_report_id')->count('damage_report_id');
+        $totalReports = $this->baseReportQuery()->count();
+
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $flaggedQuery = GisFlag::query();
+
+        if (!$user->is_super_admin) {
+            $neighborhoodIds = $user->getAssignedNeighborhoodIds();
+            if ($neighborhoodIds->isEmpty()) {
+                return ['total_reports' => 0, 'flagged_reports' => 0, 'rate' => 0];
+            }
+            $flaggedQuery->whereHas('damageReport', fn (Builder $q) =>
+                $q->whereIn('neighborhood_id', $neighborhoodIds)
+            );
+        }
+
+        $flaggedReports = $flaggedQuery->distinct('damage_report_id')->count('damage_report_id');
 
         return [
             'total_reports' => $totalReports,
@@ -93,7 +142,7 @@ class GovernanceDashboard extends BaseDashboard
 
     protected function getEscalationStats(): array
     {
-        $escalatedTotal = DamageReport::where('status', DamageReportStatus::ESCALATED->value)->count();
+        $escalatedTotal = $this->baseReportQuery()->where('status', DamageReportStatus::ESCALATED->value)->count();
 
         return [
             'total' => $escalatedTotal,
@@ -107,7 +156,7 @@ class GovernanceDashboard extends BaseDashboard
         $trend = [];
         for ($i = $days - 1; $i >= 0; $i--) {
             $date = now()->subDays($i)->format('Y-m-d');
-            $count = DamageReport::whereDate('created_at', $date)->count();
+            $count = $this->baseReportQuery()->whereDate('created_at', $date)->count();
             $trend[] = [
                 'date' => now()->subDays($i)->format('M d'),
                 'count' => $count,
@@ -118,7 +167,8 @@ class GovernanceDashboard extends BaseDashboard
 
     protected function getDamageLevelDistribution(): array
     {
-        return DamageReport::groupBy('initial_damage_level')
+        return $this->baseReportQuery()
+            ->groupBy('initial_damage_level')
             ->select('initial_damage_level', DB::raw('count(*) as count'))
             ->get()
             ->map(fn($item) => [
@@ -131,7 +181,8 @@ class GovernanceDashboard extends BaseDashboard
 
     protected function getNeighborhoodDistribution(): array
     {
-        return DamageReport::join('neighborhoods', 'damage_reports.neighborhood_id', '=', 'neighborhoods.id')
+        return $this->baseReportQuery()
+            ->join('neighborhoods', 'damage_reports.neighborhood_id', '=', 'neighborhoods.id')
             ->groupBy("neighborhoods.name")
             ->select("neighborhoods.name as label", DB::raw('count(*) as count'))
             ->orderByDesc('count')

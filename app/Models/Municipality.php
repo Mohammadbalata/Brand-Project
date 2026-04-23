@@ -21,4 +21,9 @@ class Municipality extends Model
     {
         return $this->hasMany(Neighborhood::class);
     }
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'municipality_user');
+    }
 }

@@ -181,6 +181,8 @@ return [
     'field_verified' => 'Field Verified',
     'approved' => 'Approved',
     'escalated' => 'Escalated',
+    'location_scope' => 'Location Scope',
+    'select_location_scope' => 'Select Location Scope',
     'correct' => 'Correct',
     'partial' => 'Partial',
     'recommend_approve' => 'Recommend Approval',
@@ -624,4 +626,10 @@ return [
     // SMS
     'verify_phone_code_message' => 'Your verification code is :code',
 
+    // Citizen View Page
+    'personal_info' => 'Personal Information',
+    'location_info' => 'Location Information',
+    'contact_info' => 'Contact Information',
+    'alternate_phone_number' => 'Alternate Phone Number',
+    'accommodation_place' => 'Accommodation Place',
 ];

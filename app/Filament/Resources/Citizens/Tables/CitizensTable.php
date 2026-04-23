@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Citizens\Tables;
 use App\Filament\Filters\LocationFilter;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
@@ -37,6 +38,10 @@ class CitizensTable
                     ->searchable(),
                 ToggleColumn::make('is_active')
                     ->label(__('app.is_active')),
+                TextColumn::make('neighborhood.name')
+                    ->label(__('app.neighborhood'))
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('gender')
                     ->label(__('app.gender'))
                     ->badge()
@@ -57,13 +62,11 @@ class CitizensTable
             ])
             ->recordActions([
                 ActionGroup::make([
-                    //    EditAction::make(),
-                    // ViewAction::make(),
+                    ViewAction::make(),
                 ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    //  DeleteBulkAction::make(),
                 ]),
             ]);
     }
