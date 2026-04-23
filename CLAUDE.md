@@ -54,8 +54,3 @@ Gaza Damage Assessment — Laravel 12 + Filament 4 admin panel with Spatie Shiel
 - Never commit to `main` directly — work on `mosbah-branch`
 - After pulling: `composer install && npm install && php artisan migrate && php artisan optimize:clear`
 - If migrations or permissions changed, also run `php artisan shield:generate --all`
-
-<!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
-<!-- SPECKIT END -->

@@ -332,6 +332,11 @@ return [
     'mixed_usage' => 'استخدام مختلط',
     'units_count' => 'عدد الوحدات',
     'export_damage_report' => 'تصدير بلاغ الضرر',
+    'additional_permissions' => 'صلاحيات إضافية',
+    'additional_permissions_hint' => 'صلاحيات تُمنح لهذا المستخدم فوق صلاحيات دوره. الصلاحيات الموروثة من الدور تظهر معطّلة.',
+    'custom_permissions' => 'الصلاحيات المخصصة',
+    'inherited_from_role' => 'موروثة من الدور',
+    'super_admin_has_all_permissions' => 'مشرف النظام يملك جميع الصلاحيات.',
     'room_type' => 'نوع الغرفة',
     'other_room_type' => 'نوع غرفة آخر',
 

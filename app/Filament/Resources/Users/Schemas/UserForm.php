@@ -5,10 +5,14 @@ namespace App\Filament\Resources\Users\Schemas;
 use App\Models\Governorate;
 use App\Models\Municipality;
 use App\Models\Neighborhood;
+use App\Models\User;
+use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
+use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -113,5 +117,81 @@ class UserForm
                     ->saveRelationshipsUsing(fn($record, $state) => $record->syncRoles($state))
                     ->searchable(),
             ]);
+    }
+
+    /**
+     * Build the permissions matrix for the row-action modal. Each CheckboxList
+     * is hydrated from the user's current permissions (direct + inherited) and
+     * inherited ones are disabled so the admin can't toggle them off here.
+     */
+    public static function permissionsMatrix(): Component
+    {
+        $tabs = RoleResource::getShieldFormComponents();
+
+        self::applyRowActionOverlay($tabs);
+
+        return $tabs;
+    }
+
+    private static function applyRowActionOverlay(Component $root): void
+    {
+        $walk = function ($node) use (&$walk): void {
+            if ($node instanceof CheckboxList) {
+                $node->afterStateHydrated(function (CheckboxList $component, ?User $record): void {
+                    if (! $record) {
+                        return;
+                    }
+
+                    $optionNames = array_keys($component->getOptions());
+
+                    $owned = array_values(array_unique(array_merge(
+                        $record->permissions->pluck('name')->all(),
+                        $record->getPermissionsViaRoles()->pluck('name')->all(),
+                    )));
+
+                    $component->state(array_values(array_intersect($optionNames, $owned)));
+                });
+
+                $node->disableOptionWhen(function (string $value, ?User $record): bool {
+                    if (! $record) {
+                        return false;
+                    }
+
+                    static $cache = [];
+                    $key = $record->getKey();
+                    $cache[$key] ??= $record->getPermissionsViaRoles()->pluck('name')->all();
+
+                    return in_array($value, $cache[$key], true);
+                });
+
+                // Include disabled (inherited) options in the `in:` rule —
+                // by default Filament only allows enabled options, which
+                // rejects the pre-checked inherited values.
+                $node->in(fn(CheckboxList $component) => array_keys($component->getOptions()));
+
+                return;
+            }
+
+            if (! is_object($node)) {
+                return;
+            }
+
+            try {
+                $property = new \ReflectionProperty($node, 'childComponents');
+            } catch (\ReflectionException) {
+                return;
+            }
+
+            $property->setAccessible(true);
+            $buckets = $property->getValue($node) ?? [];
+
+            foreach ($buckets as $components) {
+                foreach ((array) $components as $child) {
+                    $walk($child);
+                }
+            }
+        };
+
+        $walk($root);
     }
 }
