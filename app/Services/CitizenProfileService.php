@@ -7,12 +7,11 @@ use App\Http\Requests\Citizen\UpdateCitizenProfileRequest;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use App\Http\Requests\Citizen\UpdateCurrentLocationRequest;
+use App\Http\Resources\CitizenResource;
 use App\Models\Citizen;
 
 class CitizenProfileService
 {
-
-    public function __construct(protected LocationService $locationService) {}
 
     public function getCitizenProfile($citizen)
     {
@@ -61,42 +60,61 @@ class CitizenProfileService
     {
         $citizen = $request->user();
 
-        if ($request->accommodation_type === 'outside_gaza') {
-            $data = $this->locationService->buildPayloadForOutsideGaza($request->all(), $citizen->current_location);
-
+        if ($request->accommodation_place === 'outside_gaza') {
             $citizen->update([
-                'current_location' => $data,
+                'accommodation_place' => 'outside_gaza',
+                'address' => $request->address,
+                'governorate_id' => null,
+                'municipality_id' => null,
+                'neighborhood_id' => null,
+                'landmark_id' => null,
+                'latitude' => null,
+                'longitude' => null,
             ]);
 
             return jsonResponse(
                 true,
                 200,
                 __('app.api.messages.current_location_updated_successfully'),
-                ['citizen' => $citizen]
+                ['citizen' => CitizenResource::make($citizen)]
             );
         }
 
-        $resolved = $this->locationService->resolve($request->all());
+        $isValidLocation = isValidLocation(
+            $request->governorate_id,
+            $request->municipality_id,
+            $request->neighborhood_id,
+            $request->landmark_id
+        );
 
-        if (!$this->locationService->validate($request->all(), $resolved)) {
+        if (!$isValidLocation) {
             return jsonResponse(false, 400, __('app.api.messages.invalid_location'));
         }
 
-        $data = $this->locationService->buildPayloadForInsideGaza(
-            $request->all(),
-            $citizen->current_location,
-            $resolved
-        );
 
         $citizen->update([
-            'current_location' => $data,
+            'accommodation_place' => 'inside_gaza',
+            'governorate_id' => $request->governorate_id,
+            'municipality_id' => $request->municipality_id,
+            'neighborhood_id' => $request->neighborhood_id,
+            'landmark_id' => $request->landmark_id,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+            'address' => $request->address,
         ]);
+        $citizen->save();
 
+        $citizen->load(
+            'governorate:id,name',
+            'municipality:id,name,governorate_id',
+            'neighborhood:id,name,municipality_id',
+            'landmark:id,name,neighborhood_id'
+        );
         return jsonResponse(
             true,
             200,
             __('app.api.messages.current_location_updated_successfully'),
-            ['citizen' => $citizen]
+            ['citizen' => CitizenResource::make($citizen)]
         );
     }
 

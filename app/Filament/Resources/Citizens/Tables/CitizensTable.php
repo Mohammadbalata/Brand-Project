@@ -2,23 +2,20 @@
 
 namespace App\Filament\Resources\Citizens\Tables;
 
-use App\Models\Neighborhood;
+use App\Filament\Filters\LocationFilter;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class CitizensTable
 {
     public static function configure(Table $table): Table
     {
+
         return $table
             ->columns([
                 TextColumn::make('national_id')
@@ -41,6 +38,10 @@ class CitizensTable
                     ->searchable(),
                 ToggleColumn::make('is_active')
                     ->label(__('app.is_active')),
+                TextColumn::make('neighborhood.name')
+                    ->label(__('app.neighborhood'))
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('gender')
                     ->label(__('app.gender'))
                     ->badge()
@@ -55,30 +56,17 @@ class CitizensTable
                     ->label(__('app.status'))
                     ->badge()
                     ->toggleable(isToggledHiddenByDefault: true),
-
             ])
             ->filters([
-                SelectFilter::make('neighborhood_id')
-                    ->label(__('app.neighborhood'))
-                    ->options(
-                        Neighborhood::all()->pluck('name', 'id')->toArray(),
-                    )
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query->when(
-                            $data['value'],
-                            fn(Builder $query, $value): Builder => $query->where('current_location->neighborhood->id', $value)
-                        );
-                    }),
+                LocationFilter::make(),
             ])
             ->recordActions([
                 ActionGroup::make([
-                //    EditAction::make(),
-                    // ViewAction::make(),
+                    ViewAction::make(),
                 ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                  //  DeleteBulkAction::make(),
                 ]),
             ]);
     }

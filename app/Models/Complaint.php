@@ -6,6 +6,7 @@ use App\Enums\AdminRoles;
 use App\Enums\ComplaintStatus;
 use App\Enums\ComplaintType;
 use App\Enums\ResolutionType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
@@ -91,6 +92,21 @@ class Complaint extends Model
     }
 
     // ── Scopes ──
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->is_super_admin) {
+            return $query;
+        }
+
+        $neighborhoodIds = $user->getAssignedNeighborhoodIds();
+
+        if ($neighborhoodIds->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereIn('neighborhood_id', $neighborhoodIds);
+    }
 
     public function scopePending($query)
     {

@@ -51,12 +51,11 @@ class DamageReportResource extends Resource
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        if ($user->is_super_admin || $user->neighborhoods()->count() == 0) {
+        if ($user->is_super_admin) {
             return parent::getEloquentQuery();
         }
 
-        return parent::getEloquentQuery()
-            ->whereIn('neighborhood_id', $user->neighborhoods()->pluck('neighborhoods.id'));
+        return parent::getEloquentQuery()->visibleTo($user);
     }
 
 

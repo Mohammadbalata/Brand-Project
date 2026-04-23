@@ -173,7 +173,8 @@ return [
     'postal_code_already_exists' => 'الرمز البريدي موجود بالفعل',
     'postal_code_added_successfully' => 'تم إضافة الرمز البريدي بنجاح',
     'postal_code' => 'الرمز البريدي',
-
+    'location_scope' => 'النطاق الجغرافي',
+    'select_location_scope' => 'اختر النطاق الجغرافي',
     'view_damage_reports' => 'عرض البلاغات',
     'view_damage_reports_modal_heading' => 'عرض البلاغات',
     'damage_reports_with_same_postal_code' => ':count بلاغ لديه نفس الرمز البريدي',
@@ -645,4 +646,11 @@ return [
 
     // SMS
     'verify_phone_code_sent' => 'رمز التحقق الخاص بك هو :code',
+
+    // Citizen View Page
+    'personal_info' => 'المعلومات الشخصية',
+    'location_info' => 'معلومات الموقع',
+    'contact_info' => 'معلومات التواصل',
+    'alternate_phone_number' => 'رقم هاتف بديل',
+    'accommodation_place' => 'مكان الإقامة',
 ];

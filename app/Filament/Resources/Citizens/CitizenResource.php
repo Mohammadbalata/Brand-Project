@@ -14,6 +14,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class CitizenResource extends Resource
 {
@@ -35,6 +37,19 @@ class CitizenResource extends Resource
     {
         return __('app.citizens');
     }
+
+    public static function getEloquentQuery(): Builder
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        if ($user->is_super_admin) {
+            return parent::getEloquentQuery();
+        }
+
+        return parent::getEloquentQuery()->visibleTo($user);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return CitizenForm::configure($schema);

@@ -6,6 +6,7 @@ use App\Enums\CitizenStatus;
 use App\Enums\CitizenVerificationStatus;
 use App\Enums\GenderStatus;
 use App\Enums\MaritalStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable; // Needed for Sanctum login
 use Illuminate\Notifications\Notifiable;
@@ -41,7 +42,14 @@ class Citizen extends Authenticatable
         'marital_status',
         'status',
         'verification_status',
-        'current_location',
+        'accommodation_place',
+        'governorate_id',
+        'municipality_id',
+        'neighborhood_id',
+        'landmark_id',
+        'latitude',
+        'longitude',
+        'address',
         'email_verified_at',
         'phone_verified_at',
         'whatsapp_verified_at',
@@ -89,6 +97,23 @@ class Citizen extends Authenticatable
         return Storage::url($this->avatar);
     }
 
+    // ── Scopes ──
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->is_super_admin) {
+            return $query;
+        }
+
+        $neighborhoodIds = $user->getAssignedNeighborhoodIds();
+
+        if ($neighborhoodIds->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereIn('neighborhood_id', $neighborhoodIds);
+    }
+
     /**
      * Relations
      */
@@ -100,6 +125,26 @@ class Citizen extends Authenticatable
     public function complaints()
     {
         return $this->hasMany(Complaint::class);
+    }
+
+    public function governorate()
+    {
+        return $this->belongsTo(Governorate::class);
+    }
+
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class);
+    }
+
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
+    }
+
+    public function landmark()
+    {
+        return $this->belongsTo(Landmark::class);
     }
 
     /**

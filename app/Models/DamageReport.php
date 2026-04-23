@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DamageReportStatus;
 use App\Enums\DamageReportProcessStage;
 use App\Enums\InitialDamageLevel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Activity;
@@ -58,6 +59,25 @@ class DamageReport extends Model
 
 
 
+
+    /* =====================
+     | Scopes
+     ===================== */
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->is_super_admin) {
+            return $query;
+        }
+
+        $neighborhoodIds = $user->getAssignedNeighborhoodIds();
+
+        if ($neighborhoodIds->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereIn('neighborhood_id', $neighborhoodIds);
+    }
 
     /* =====================
      | Relationships

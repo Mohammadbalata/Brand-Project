@@ -10,6 +10,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser
@@ -116,10 +117,46 @@ class User extends Authenticatable implements FilamentUser
             'field_team_id'   // FK في field_team_members
         );
     }
-    // Relations
+    // Location relationships
+    public function governorates()
+    {
+        return $this->belongsToMany(Governorate::class, 'governorate_user');
+    }
+
+    public function municipalities()
+    {
+        return $this->belongsToMany(Municipality::class, 'municipality_user');
+    }
+
     public function neighborhoods()
     {
         return $this->belongsToMany(Neighborhood::class, 'neighborhood_user');
+    }
+
+    public function getLocationScopeAttribute(): ?string
+    {
+        if ($this->governorates()->exists()) return 'governorate';
+        if ($this->municipalities()->exists()) return 'municipality';
+        if ($this->neighborhoods()->exists()) return 'neighborhood';
+        return null;
+    }
+
+    public function getAssignedNeighborhoodIds(): Collection
+    {
+        if ($this->governorates()->exists()) {
+            return Neighborhood::whereHas('municipality', fn ($q) =>
+                $q->whereIn('governorate_id', $this->governorates()->pluck('governorates.id'))
+            )->pluck('id');
+        }
+
+        if ($this->municipalities()->exists()) {
+            return Neighborhood::whereIn(
+                'municipality_id',
+                $this->municipalities()->pluck('municipalities.id')
+            )->pluck('id');
+        }
+
+        return $this->neighborhoods()->pluck('neighborhoods.id');
     }
 
     public function fieldTasks()
